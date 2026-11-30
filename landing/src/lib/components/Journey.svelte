@@ -327,13 +327,13 @@
 		<header class="hero">
 			<div class="copy" bind:this={heroCopy}>
 				<p class="eyebrow"><span class="sun-dot"></span>{tr('Pendamping ibadah harian', 'Daily worship companion')}</p>
-				<h1 class="disp">{tr('Teman ibadah dari Subuh sampai Isya', 'Your companion from Fajr to Isha')}</h1>
+				<h1 class="disp">{tr('Teman ibadahmu sehari-hari', 'Your daily Muslim companion')}</h1>
 				<p class="lead">
 					{#if isEn()}
-						Prayer times, a prayer log, duas, dhikr, the <span class="nw">Qur'an,</span> and qibla in one app. Light, no account, and it keeps working offline.
+						Prayer times, a prayer log, duas, dhikr, the <span class="nw">Qur'an,</span> and qibla. Everything you need each day, in one light app that works offline.
 					{:else}
-						Jadwal salat, catatan salat, doa, dzikir, <span class="nw">Al-Qur'an,</span> dan kiblat dalam satu aplikasi. Ringan, tanpa akun, dan tetap
-						jalan tanpa internet.
+						Jadwal salat, catatan salat, doa, dzikir, <span class="nw">Al-Qur'an,</span> dan kiblat. Semua yang kamu butuhkan tiap hari, ringan, dan bisa
+						offline.
 					{/if}
 				</p>
 				<div class="cta">

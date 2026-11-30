@@ -14,19 +14,29 @@
 
 	// Pakai tujuan navigasi selagi halaman dimuat, supaya pil langsung bergerak saat tab diketuk.
 	const path = $derived(navigating.to?.url.pathname ?? page.url.pathname);
-	const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+	const activeIdx = $derived(items.findIndex((it) => (it.href === '/' ? path === '/' : path.startsWith(it.href))));
 </script>
 
 <!--
 	Pil melebar: hanya tab aktif yang menampilkan label. Tab lain cukup ikon,
 	jadi lima tab tetap lega. Label tab nonaktif disembunyikan secara visual saja
-	(lebar 0), sehingga pembaca layar tetap membacanya sebagai nama tautan.
+	(transparan), sehingga pembaca layar tetap membacanya sebagai nama tautan.
+
+	Semua gerak memakai transform dan opacity saja (dihitung dari indeks lewat variabel CSS), bukan
+	lebar atau flex-grow. Dengan begitu animasinya dijalankan GPU dan tetap mulus walau halaman baru
+	sedang dipasang di thread utama.
 -->
-<nav aria-label={tr('Navigasi utama', 'Main navigation')} data-tour="nav">
-	{#each items as it (it.href)}
-		<a href={it.href} aria-current={active(it.href) ? 'page' : undefined}>
-			<Icon name={it.icon} />
-			<span class="txt">{it.label}</span>
+<nav aria-label={tr('Navigasi utama', 'Main navigation')} data-tour="nav" style:--ai={activeIdx} style:--grow={activeIdx < 0 ? 1 : 2.4}>
+	<span class="pill" class:hide={activeIdx < 0} aria-hidden="true"></span>
+	{#each items as it, i (it.href)}
+		<a
+			href={it.href}
+			aria-current={i === activeIdx ? 'page' : undefined}
+			style:--i={i}
+			style:--on={i === activeIdx ? 1 : 0}
+			style:--after={activeIdx >= 0 && i > activeIdx ? 1 : 0}
+		>
+			<span class="c"><span class="g"><Icon name={it.icon} /><span class="txt">{it.label}</span></span></span>
 		</a>
 	{/each}
 </nav>
@@ -44,48 +54,79 @@
 		background: var(--nav-bg);
 		backdrop-filter: blur(14px);
 		-webkit-backdrop-filter: blur(14px);
-		display: flex;
-		gap: 2px;
 		padding: 7px;
 		box-shadow: 0 18px 40px -16px var(--nav-shadow);
 		view-transition-name: bottom-nav;
+		/* 100cqw di dalam nav = lebar isi nav, dasar hitungan posisi tab */
+		container-type: inline-size;
+	}
+	.pill,
+	a {
+		/* lebar tab biasa (u) dan tab aktif (w-on); jarak antartab 2px */
+		--u: calc((100cqw - 8px) / (4 + var(--grow)));
+		--w-on: calc(var(--u) * var(--grow));
+		position: absolute;
+		top: 7px;
+		bottom: 7px;
+		left: 0;
+		border-radius: 999px;
+	}
+	.pill {
+		width: var(--w-on);
+		background: var(--nav-active);
+		transform: translateX(calc(7px + var(--ai) * (var(--u) + 2px)));
+		transition:
+			transform 0.45s var(--ease),
+			opacity 0.25s;
+		will-change: transform;
+	}
+	.pill.hide {
+		opacity: 0;
 	}
 	a {
-		flex: 1 1 0;
-		min-width: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: 999px;
+		--w: calc(var(--u) + var(--on) * (var(--w-on) - var(--u)));
+		width: var(--w);
+		transform: translateX(calc(7px + var(--i) * (var(--u) + 2px) + var(--after) * (var(--w-on) - var(--u))));
 		font-size: 12.5px;
 		font-weight: 700;
 		text-decoration: none;
 		color: var(--nav-ink);
-		overflow: hidden;
 		transition:
-			flex-grow 0.45s var(--ease),
-			background 0.3s var(--ease),
+			transform 0.45s var(--ease),
 			color 0.3s var(--ease);
+		will-change: transform;
 	}
 	a[aria-current='page'] {
-		flex-grow: 2.4;
 		color: var(--ink);
-		background: var(--nav-active);
+	}
+	/* Isi tab selebar tab aktif dan selalu berpusat di tengah tab, supaya tidak meloncat saat lebar tab berganti. */
+	.c {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: var(--w-on);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transform: translateX(calc((var(--w) - var(--w-on)) / 2));
+		transition: transform 0.45s var(--ease);
+		pointer-events: none;
+	}
+	/* Tab nonaktif: ikon (20px) yang berada di tengah, label tersembunyi di kanannya. */
+	.g {
+		display: inline-flex;
+		align-items: center;
+		transform: translateX(calc((1 - var(--on)) * (50% - 10px)));
+		transition: transform 0.45s var(--ease);
 	}
 	.txt {
-		max-width: 0;
-		opacity: 0;
-		overflow: hidden;
+		margin-left: 7px;
 		white-space: nowrap;
-		transition:
-			max-width 0.45s var(--ease),
-			margin 0.45s var(--ease),
-			opacity 0.2s var(--ease);
+		opacity: var(--on);
+		transition: opacity 0.15s var(--ease);
 	}
 	a[aria-current='page'] .txt {
-		max-width: 90px;
-		margin-left: 7px;
-		opacity: 1;
-		transition-delay: 0s, 0s, 0.12s;
+		transition: opacity 0.25s 0.15s var(--ease);
 	}
 </style>

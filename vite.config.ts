@@ -1,10 +1,14 @@
 import adapter from '@sveltejs/adapter-static';
 import { withPwa } from '@vite-pwa/sveltekit';
 import { defineConfig } from 'vite';
+// Versi aplikasi dan commit build-nya, ditampilkan di halaman Lainnya.
+import { commit, version } from './scripts/build-info.mjs';
 
-// SvelteKit 3: konfigurasi kit tinggal di sini (svelte.config.js sudah tidak dipakai).
-// withPwa membungkus plugin sveltekit() sekaligus memasang service worker + manifest.
 export default defineConfig({
+	define: {
+		__APP_VERSION__: JSON.stringify(version),
+		__APP_COMMIT__: JSON.stringify(commit())
+	},
 	plugins: [
 		withPwa(
 			{

@@ -11,7 +11,7 @@
 	import { SITE_URL } from '#lib/config.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
 
-	const title = $derived(tr('Muslims Daily: teman ibadah dari Subuh sampai Isya', 'Muslims Daily: your companion from Fajr to Isha'));
+	const title = $derived(tr('Muslims Daily: teman ibadahmu sehari-hari', 'Muslims Daily: your daily Muslim companion'));
 	const description = $derived(
 		tr(
 			"Jadwal salat, catatan salat, doa, dzikir, Al-Qur'an, dan kiblat dalam satu aplikasi. Ringan, tanpa akun, tanpa iklan, dan tetap jalan tanpa internet.",

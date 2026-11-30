@@ -204,6 +204,7 @@
 	<span class="grow">{tr('Kredit', 'Credits')}</span>
 	<Icon name="chevron" size={16} />
 </button>
+<p class="ver num">Muslims Daily v{__APP_VERSION__}{__APP_COMMIT__ ? ` · ${__APP_COMMIT__}` : ''}</p>
 
 <dialog
 	bind:this={creditsDlg}
@@ -334,6 +335,12 @@
 		gap: 14px;
 		align-items: center;
 		padding: 16px;
+	}
+	.ver {
+		margin: 14px 0 0;
+		text-align: center;
+		font-size: 12px;
+		color: var(--ink3, var(--ink2));
 	}
 	.credits-btn {
 		margin-top: 12px;

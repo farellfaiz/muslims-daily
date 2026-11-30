@@ -60,6 +60,9 @@
 	// Transisi halus antarhalaman (didukung Chrome/Edge/Safari terbaru; browser lain langsung pindah).
 	onNavigate((nav) => {
 		if (!document.startViewTransition || nav.from?.url.pathname === nav.to?.url.pathname) return;
+		// Selama tour, kartu dan sorotannya bergerak sendiri. Crossfade justru memotret kartu lama dan
+		// baru bersamaan sehingga keduanya tampil dobel dan halaman terasa macet.
+		if (tour.active) return;
 		return new Promise((resolve) => {
 			// Pengaman: bila frame tidak segera digambar, navigasi tetap jalan tanpa animasi.
 			const timer = setTimeout(resolve, 250);

@@ -107,7 +107,7 @@
 				<div class="pane">
 					{#if step === 0}
 						<h1 class="disp">Assalamu'alaikum</h1>
-						<p class="lead">{tr('Selamat datang di Muslims Daily, teman ibadah dari Subuh sampai Isya.', 'Welcome to Muslims Daily, your daily Muslim companion from Fajr to Isha.')}</p>
+						<p class="lead">{tr('Selamat datang di Muslims Daily, teman ibadahmu sehari-hari.', 'Welcome to Muslims Daily, your daily Muslim companion.')}</p>
 						<div class="langs">
 							<div class="seg" role="group" aria-label={tr('Bahasa', 'Language')}>
 								{#each LANGS as l (l.code)}
@@ -166,10 +166,21 @@
 		z-index: 60;
 		display: flex;
 		flex-direction: column;
-		background: var(--paper);
+		/* Di luar kolom sama dengan latar aplikasi: biru langit dengan pola bintang tipis. */
+		background: var(--sky);
 		outline: none;
 	}
+	.ob::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: var(--pattern-o, 0.5);
+		background-image: var(--pattern);
+	}
 	.col {
+		position: relative;
+		background: var(--paper);
 		flex: 1;
 		min-height: 0;
 		width: 100%;
@@ -178,6 +189,13 @@
 		display: flex;
 		flex-direction: column;
 		padding: env(safe-area-inset-top, 0px) 22px calc(16px + var(--safe-b));
+	}
+	@media (min-width: 520px) {
+		.col {
+			box-shadow:
+				0 0 0 1px var(--line),
+				0 30px 80px -30px var(--frame-shadow);
+		}
 	}
 	.bar {
 		flex: none;

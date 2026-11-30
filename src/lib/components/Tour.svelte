@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
 	import { tour } from '#lib/state/tour.svelte.ts';
-	import { cardTop, spotlight, type Box } from '#lib/tour.ts';
+	import { cardTop, spotlight, TOUR_STEPS, type Box } from '#lib/tour.ts';
 	import { isEn, tr } from '#lib/i18n.svelte.ts';
 
 	// Sorotan: cari elemen langkah ini (pindah halaman dulu bila perlu), gulir ke tengah, lalu ukur terus.
@@ -54,6 +54,10 @@
 			// pathname dibaca tanpa dilacak: efek ini hanya berjalan ulang saat langkah berganti
 			const here = untrack(() => page.url.pathname);
 			if (step.route && here !== step.route) {
+				// Sorotan dan kartu lama disembunyikan dulu supaya tidak tertinggal di halaman baru.
+				spot = null;
+				// Gulir halus dari langkah sebelumnya dihentikan, supaya tidak terbawa ke halaman baru.
+				scrollTo({ top: scrollY, behavior: 'instant' });
 				tourNav = true;
 				try {
 					await goto(step.route);
@@ -79,6 +83,16 @@
 			nextBtn?.focus({ preventScroll: true });
 		})();
 		return () => (cancelled = true);
+	});
+
+	// Halaman langkah sebelum dan sesudahnya diunduh lebih dulu (kode + data), jadi pindah halaman
+	// saat menekan Lanjut atau kembali tidak perlu menunggu jaringan.
+	$effect(() => {
+		if (!tour.active) return;
+		const here = tour.current.route;
+		for (const s of [TOUR_STEPS[tour.step + 1], TOUR_STEPS[tour.step - 1]]) {
+			if (s?.route && s.route !== here) preloadData(s.route).catch(() => {});
+		}
 	});
 
 	// Ukur tiap frame selama tour berjalan: ikut gulir, animasi, dan perubahan ukuran layar.

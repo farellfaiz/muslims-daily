@@ -1,6 +1,10 @@
 // Lihat https://svelte.dev/docs/kit/types#app.d.ts
 declare global {
 	namespace App {}
+	/** versi dari package.json, disuntikkan saat build (vite.config.ts) */
+	const __APP_VERSION__: string;
+	/** hash commit pendek build ini, kosong bila tidak diketahui */
+	const __APP_COMMIT__: string;
 	interface Window {
 		/** dipanggil saat aplikasi siap; splash di app.html lalu menutup diri */
 		__splashDone?: () => void;
