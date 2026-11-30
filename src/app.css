@@ -231,6 +231,19 @@ a {
 .num {
 	font-variant-numeric: tabular-nums;
 }
+/* huruf Arab pilihan pengguna (Lainnya > Huruf Arab, src/lib/arabicFont.ts) */
+:root[data-arfont='scheherazade'] {
+	--f-ar: 'Scheherazade New', 'Amiri', serif;
+	--f-quran: 'Scheherazade New', 'Amiri Quran', serif;
+}
+:root[data-arfont='noto'] {
+	--f-ar: 'Noto Naskh Arabic', 'Amiri', serif;
+	--f-quran: 'Noto Naskh Arabic', 'Amiri Quran', serif;
+}
+:root[data-arfont='harmattan'] {
+	--f-ar: 'Harmattan', 'Amiri', serif;
+	--f-quran: 'Harmattan', 'Amiri Quran', serif;
+}
 .ar {
 	font-family: var(--f-ar);
 	direction: rtl;

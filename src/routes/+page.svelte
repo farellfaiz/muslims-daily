@@ -52,6 +52,34 @@
 		if (track && ayat && featured) fade();
 	});
 	const goSlide = (i: number) => track?.scrollTo({ left: i ? track.scrollWidth : 0, behavior: 'smooth' });
+
+	// Mouse (laptop): geser dengan menarik. Tanpa ini browser malah menyeret link kartu (drag and drop).
+	// Sentuhan tetap memakai gulir bawaan; snap dimatikan selama menarik lalu kartu dipilih dari arah tarikan.
+	let drag: { x: number; left: number; from: number; moved: boolean } | null = null;
+	function dragStart(e: PointerEvent) {
+		if (e.pointerType !== 'mouse' || e.button !== 0 || !track) return;
+		drag = { x: e.clientX, left: track.scrollLeft, from: slide, moved: false };
+		track.style.scrollSnapType = 'none';
+		addEventListener('pointermove', dragMove);
+		addEventListener('pointerup', dragEnd, { once: true });
+	}
+	function dragMove(e: PointerEvent) {
+		if (!drag || !track) return;
+		const dx = e.clientX - drag.x;
+		if (Math.abs(dx) > 5) drag.moved = true;
+		track.scrollLeft = drag.left - dx;
+	}
+	function dragEnd(e: PointerEvent) {
+		removeEventListener('pointermove', dragMove);
+		if (!drag || !track) return;
+		const dx = e.clientX - drag.x;
+		const to = dx < -40 ? 1 : dx > 40 ? 0 : drag.from;
+		track.style.scrollSnapType = '';
+		goSlide(to);
+		// klik yang mengakhiri tarikan tidak membuka kartu
+		if (drag.moved) track.addEventListener('click', (c) => c.preventDefault(), { capture: true, once: true });
+		drag = null;
+	}
 	const featured = $derived(dayStr && daily.length ? doaOfTheDay(daily, new Date(dayStr)) : undefined);
 </script>
 
@@ -106,9 +134,9 @@
 		<a href="/doa" class="label more">{tr('Lihat semua', 'See all')}</a>
 	{/if}
 </div>
-<div class="swipe" bind:this={track} onscroll={onSwipe}>
+<div class="swipe" role="group" aria-roledescription="carousel" aria-label={tr('Ayat dan doa hari ini', 'Verse and dua of the day')} bind:this={track} onscroll={onSwipe} onpointerdown={dragStart}>
 	{#if ayat}
-		<a class="card feature ayat press" href="/quran/{ayat.s}#a{ayat.from}" aria-label={tr('Ayat hari ini', 'Verse of the day')}>
+		<a class="card feature ayat press" draggable="false" href="/quran/{ayat.s}#a{ayat.from}" aria-label={tr('Ayat hari ini', 'Verse of the day')}>
 			<div class="label">QS. {ayat.surat}: <span class="num">{ayat.from}{ayat.to > ayat.from ? `-${ayat.to}` : ''}</span></div>
 			<p class="ar" lang="ar">
 				{#each ayat.ayat as v, i (i)}{v.ar} <span class="end">﴿{arabicNum(ayat.from + i)}﴾</span> {/each}
@@ -117,7 +145,7 @@
 		</a>
 	{/if}
 	{#if featured}
-		<a class="card feature press" href={featured.href} aria-label={tr('Doa pilihan', 'Featured dua')}>
+		<a class="card feature press" draggable="false" href={featured.href} aria-label={tr('Doa pilihan', 'Featured dua')}>
 			<div class="label">{featured.category}</div>
 			<p class="ar" lang="ar">{featured.arabic}</p>
 			<div class="disp ft">{featured.title}</div>
@@ -270,6 +298,14 @@
 		scroll-padding: 0 16px;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
+	}
+	@media (pointer: fine) {
+		.swipe {
+			cursor: grab;
+		}
+		.swipe:active {
+			cursor: grabbing;
+		}
 	}
 	.swipe::-webkit-scrollbar {
 		display: none;

@@ -53,7 +53,8 @@ export default defineConfig({
 					globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json}'],
 					// Subset Vietnam hanya diunduh browser bila memang dibutuhkan, tidak perlu disimpan offline.
 					// Isi surat Al-Qur'an (1,3 MB) tidak di-precache; disimpan saat surat dibuka (lihat sw.ts).
-					globIgnores: ['**/*vietnamese*', '**/data/quran/**']
+					// Font Arab pilihan selain Amiri juga tidak di-precache; disimpan saat pertama dipakai (lihat sw.ts).
+					globIgnores: ['**/*vietnamese*', '**/data/quran/**', '**/*scheherazade*', '**/*noto-naskh*', '**/*harmattan*']
 				}
 			}
 		)

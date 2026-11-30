@@ -18,6 +18,14 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 1.3.0 (2026-11-30)
+
+### Baru
+- Pilihan huruf Arab di Lainnya > Huruf Arab: Amiri (bawaan), Scheherazade New, Noto Naskh Arabic, dan Harmattan, dengan pratinjau Al-Fatihah dan tombol ukuran huruf. Berlaku untuk ayat, doa, dan dzikir. Huruf selain Amiri diunduh saat pertama dipakai lalu disimpan untuk offline.
+
+### Diperbaiki
+- Kartu Ayat hari ini dan Doa pilihan bisa digeser dengan mouse di laptop; sebelumnya yang terseret malah link kartunya.
+
 ## 1.2.0 (2026-11-30)
 
 ### Baru

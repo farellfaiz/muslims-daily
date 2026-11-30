@@ -6,6 +6,7 @@ import { emptyProgress, type DzikirProgress } from '#lib/dzikirProgress.ts';
 import { Persisted } from './persisted.svelte.ts';
 import { DEFAULT_DZIKIR_PREFS, type DzikirPrefs } from '#lib/salatVersi.ts';
 import type { Koleksi } from '#lib/koleksi.ts';
+import type { ArabicFontKey } from '#lib/arabicFont.ts';
 
 export interface Settings {
 	/** id kota dari daftar, atau 'gps' bila memakai lokasi perangkat */
@@ -77,6 +78,9 @@ export const dzikirProgress = new Persisted<DzikirProgress>('dzikir', emptyProgr
 export type ThemeMode = 'system' | 'light' | 'dark';
 /** Tema tampilan. 'system' mengikuti pengaturan HP. Dibaca juga oleh skrip kecil di app.html. */
 export const theme = new Persisted<{ mode: ThemeMode }>('theme', { mode: 'light' });
+
+/** Huruf Arab pilihan (lihat src/lib/arabicFont.ts). Dibaca juga oleh skrip kecil di app.html. */
+export const arabicFont = new Persisted<{ key: ArabicFontKey }>('arfont', { key: 'amiri' });
 
 /** Kapan terakhir pengguna menyimpan file cadangan (ISO). Kosong = belum pernah. */
 export const backupMeta = new Persisted<{ lastAt: string }>('backup', { lastAt: '' });

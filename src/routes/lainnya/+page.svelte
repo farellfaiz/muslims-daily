@@ -4,7 +4,8 @@
 	import { formatLong } from '#lib/date.ts';
 	import { LANGS, lang, locale, prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { METHODS, PRAYERS } from '#lib/prayer.ts';
-	import { backupMeta, settings, theme, tracker, type ThemeMode } from '#lib/state/app.svelte.ts';
+	import { arabicFont, backupMeta, settings, theme, tracker, type ThemeMode } from '#lib/state/app.svelte.ts';
+	import { fontByKey } from '#lib/arabicFont.ts';
 	import { install } from '#lib/state/install.svelte.ts';
 	import { adzanSummary } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
@@ -175,6 +176,13 @@
 		{tr('Mode gelap nyaman untuk tahajud dan membaca doa di malam hari.', 'Dark mode is easy on the eyes for tahajjud and reading duas at night.')}
 	</p>
 
+	<div class="label mt">{tr('Huruf Arab', 'Arabic font')}</div>
+	<a class="font press" href="/lainnya/huruf">
+		<span class="fa" lang="ar" style:font-family={fontByKey(arabicFont.value.key).family}>بِسْمِ ٱللَّهِ</span>
+		<span class="grow">{fontByKey(arabicFont.value.key).name}</span>
+		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+	</a>
+
 	<div class="label mt">Bahasa · Language</div>
 	<div class="seg wide" role="group" aria-label="Bahasa · Language">
 		{#each LANGS as l (l.code)}
@@ -227,6 +235,25 @@
 </dialog>
 
 <style>
+	.font {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 8px;
+		padding: 8px 12px;
+		border-radius: 12px;
+		border: 1px solid var(--line);
+		color: var(--ink);
+		font-weight: 700;
+		font-size: 14px;
+		text-decoration: none;
+	}
+	.fa {
+		font-size: 22px;
+		line-height: 1.7;
+		color: var(--navy);
+		direction: rtl;
+	}
 	.list {
 		padding: 4px 0;
 		margin-bottom: 12px;

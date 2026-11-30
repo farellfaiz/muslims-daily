@@ -3,6 +3,10 @@
 	import '@fontsource-variable/plus-jakarta-sans';
 	import '@fontsource/amiri/arabic-400.css';
 	import '@fontsource/amiri-quran/arabic-400.css';
+	// Font Arab lain hanya diunduh browser bila dipilih atau dipratinjau (Lainnya > Huruf Arab).
+	import '@fontsource/scheherazade-new/arabic-400.css';
+	import '@fontsource/noto-naskh-arabic/arabic-400.css';
+	import '@fontsource/harmattan/arabic-400.css';
 	import '../app.css';
 
 	import { onMount } from 'svelte';
@@ -13,7 +17,7 @@
 	import InstallSheet from '#lib/components/InstallSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import Tour from '#lib/components/Tour.svelte';
-	import { clock, theme } from '#lib/state/app.svelte.ts';
+	import { arabicFont, clock, theme } from '#lib/state/app.svelte.ts';
 	import { install } from '#lib/state/install.svelte.ts';
 	import { adzan } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
@@ -40,6 +44,13 @@
 	// Bahasa: atribut lang di <html> untuk pembaca layar dan pemenggalan kata.
 	$effect(() => {
 		document.documentElement.lang = lang.value.code;
+	});
+
+	// Huruf Arab pilihan: atribut data-arfont di <html> (bawaan Amiri tanpa atribut).
+	$effect(() => {
+		const k = arabicFont.value.key;
+		if (k === 'amiri') delete document.documentElement.dataset.arfont;
+		else document.documentElement.dataset.arfont = k;
 	});
 
 	// Tema: atribut data-theme di <html> + warna bilah status mengikuti latar halaman.
