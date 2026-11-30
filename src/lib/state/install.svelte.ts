@@ -1,4 +1,4 @@
-import { detectPlatform, emptyVisits, shouldOffer, touchVisit, type InstallPlatform, type VisitState } from '#lib/install.ts';
+import { detectEnv, detectPlatform, emptyVisits, shouldOffer, touchVisit, type InstallEnv, type InstallPlatform, type VisitState } from '#lib/install.ts';
 import { Persisted } from './persisted.svelte.ts';
 import { toast } from './app.svelte.ts';
 import { tr } from '#lib/i18n.svelte.ts';
@@ -28,6 +28,8 @@ class Install {
 	/** sedang dibuka sebagai aplikasi terpasang (layar penuh) */
 	standalone = $state(false);
 	platform = $state<InstallPlatform>('manual');
+	/** perangkat dan browser, untuk langkah yang sesuai di lembar panduan */
+	env = $state<InstallEnv>({ os: 'desktop', browser: 'other', ipad: false, inapp: false });
 	/** lembar panduan sedang terbuka */
 	sheet = $state(false);
 	#prompt: BeforeInstallPromptEvent | null = null;
@@ -48,6 +50,7 @@ class Install {
 		this.standalone = standalone.matches || nav.standalone === true;
 		if (this.standalone && !visits.value.installed) visits.value = { ...visits.value, installed: true };
 
+		this.env = detectEnv(navigator.userAgent, navigator.maxTouchPoints);
 		const detect = () => (this.platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints, !!this.#prompt));
 		this.#prompt = window.__installPrompt ?? null;
 		detect();

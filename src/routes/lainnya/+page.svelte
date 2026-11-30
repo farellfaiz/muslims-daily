@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
+	import PlaceBadge from '#lib/components/PlaceBadge.svelte';
+	import { wilayahById, wilayahName } from '#lib/wilayah.ts';
 	import ThemeArt from '#lib/components/ThemeArt.svelte';
 	import { trackerSummary } from '#lib/backup.ts';
 	import { formatLong } from '#lib/date.ts';
@@ -8,12 +10,13 @@
 	import { arabicFont, backupMeta, settings, theme, tracker, type ThemeMode } from '#lib/state/app.svelte.ts';
 	import { fontByKey } from '#lib/arabicFont.ts';
 	import { install } from '#lib/state/install.svelte.ts';
-	import { adzan } from '#lib/state/adzan.svelte.ts';
+	import { adzan, adzanSummary } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 
 	const INSTALL_SUB = $derived({
 		prompt: tr('Sekali ketuk, tanpa toko aplikasi', 'One tap, no app store'),
 		ios: tr('Lewat tombol Bagikan di Safari', 'Through the Share button in Safari'),
+		'ios-other': tr('Di iPhone, install lewat Safari', 'On iPhone, install it from Safari'),
 		inapp: tr('Buka di Safari atau Chrome dulu', 'Open in Safari or Chrome first'),
 		manual: tr('Lewat menu browser', 'Through the browser menu')
 	});
@@ -26,37 +29,59 @@
 	const s = $derived(settings.value);
 	const arFont = $derived(fontByKey(arabicFont.value.key));
 
-	// Ringkasan pengaturan saat ini, ditampilkan sebagai subjudul tiap baris.
-	const method = $derived(METHODS.find((m) => m.key === s.method)?.name ?? '');
-	const adjusted = $derived(PRAYERS.filter((p) => s.adjust[p.key]));
 	const lastBackup = $derived(backupMeta.value.lastAt ? new Date(backupMeta.value.lastAt) : null);
 	const neverBackedUp = $derived(!lastBackup && trackerSummary(tracker.value).days > 0);
 
-	const place = $derived(s.place === 'gps' ? tr('Lokasi saya (GPS)', 'My location (GPS)') : s.label);
-	const madhab = $derived(s.madhab === 'hanafi' ? 'Hanafi' : "Syafi'i");
-
-	// Status adzan dalam satu-dua kata untuk ubin; `bad` = perlu perhatian (diberi warna rose).
-	const adzanTile = $derived.by((): { sub: string; bad: boolean } => {
-		if (!adzan.ready) return { sub: ' ', bad: false };
-		if (adzan.support === 'unsupported') return { sub: tr('Tidak didukung', 'Not supported'), bad: false };
-		if (adzan.support === 'ios-install') return { sub: tr('Install dulu', 'Install first'), bad: true };
-		if (adzan.permission === 'denied') return { sub: tr('Izin ditolak', 'Blocked'), bad: true };
-		if (!adzan.active) return { sub: tr('Mati', 'Off'), bad: false };
-		const on = Object.values(adzan.prefs.on).filter(Boolean).length;
-		return { sub: tr(`${on} waktu`, `${on} ${on === 1 ? 'prayer' : 'prayers'}`), bad: false };
+	// nama dari data wilayah (label tersimpan dari versi lama bisa saja "Bogor", bukan "Kota Bogor")
+	const place = $derived.by(() => {
+		if (s.place === 'gps') return tr('Lokasi saya (GPS)', 'My location (GPS)');
+		const w = wilayahById(s.place);
+		return w ? wilayahName(w) : s.label;
 	});
+	const method = $derived(METHODS.find((m) => m.key === s.method)?.name ?? '');
+	const madhab = $derived(s.madhab === 'hanafi' ? 'Hanafi' : "Syafi'i");
+	const adjusted = $derived(PRAYERS.filter((p) => s.adjust[p.key]));
+	const adjustSum = $derived(
+		adjusted.length
+			? adjusted.map((p) => `${prayerName(p.key)} ${s.adjust[p.key]! > 0 ? '+' : '−'}${Math.abs(s.adjust[p.key]!)}`).join(', ')
+			: tr('Tanpa koreksi', 'No adjustments')
+	);
 
-	// Tiga ubin di bawah ringkasan jadwal: subjudulnya singkat karena ubinnya kecil.
-	const TILES: { href: string; icon: IconName; title: string; sub: string; tone: string; bad?: boolean }[] = $derived([
-		{ href: '/lainnya/metode', icon: 'sun', title: tr('Metode', 'Method'), sub: `${prayerName('ashar')} ${madhab}`, tone: 'gold' },
+	// Label status di kanan baris adzan bila perlu perhatian; penjelasan lengkapnya ada di subjudul.
+	const adzanIssue = $derived(
+		!adzan.ready
+			? ''
+			: adzan.support === 'ios-install'
+				? tr('Install dulu', 'Install first')
+				: adzan.support === 'ok' && adzan.permission === 'denied'
+					? tr('Ditolak', 'Blocked')
+					: ''
+	);
+
+	// Baris pengaturan jadwal: judul lengkap + subjudul yang memuat SEMUA yang diatur di halamannya.
+	const SCHED: { href: string; icon: IconName; title: string; sub: string; tone: string; issue?: string }[] = $derived([
+		{
+			href: '/lainnya/metode',
+			icon: 'sun',
+			title: tr('Metode perhitungan', 'Calculation method'),
+			sub: `${method} · ${prayerName('ashar')} ${madhab}`,
+			tone: 'gold'
+		},
 		{
 			href: '/lainnya/koreksi',
 			icon: 'sliders',
-			title: tr('Koreksi', 'Adjust'),
-			sub: adjusted.length ? tr(`${adjusted.length} waktu`, `${adjusted.length} prayers`) : tr('Tanpa koreksi', 'None'),
+			title: tr('Koreksi jadwal', 'Time adjustments'),
+			sub: `${adjustSum} · ${tr(`imsak ${s.imsak} menit`, `imsak ${s.imsak} min`)}`,
 			tone: 'navy'
 		},
-		{ href: '/lainnya/adzan', icon: 'bell', title: 'Adzan', sub: adzanTile.sub, tone: 'peach', bad: adzanTile.bad }
+		{
+			href: '/lainnya/adzan',
+			icon: 'bell',
+			title: tr('Notifikasi adzan', 'Adhan notifications'),
+			sub: adzanSummary() || ' ',
+			tone: 'peach',
+			issue: adzanIssue
+		}
 	]);
 
 	const backupSub = $derived(
@@ -98,6 +123,24 @@
 				'Versi kedua dzikir pagi petang: teks Arab, transliterasi, dan terjemahan.',
 				'A second version of the morning and evening dhikr: Arabic text, transliteration, and translation.'
 			)
+		],
+		[
+			'Wikidata · Wikimedia Commons',
+			tr('Daftar wilayah & lambang', 'Regions & emblems'),
+			tr(
+				'Daftar kabupaten/kota, koordinat, dan lambang daerah. Lambang adalah milik pemerintah daerah masing-masing; Muslims Daily tidak berafiliasi dengan pemerintah daerah mana pun.',
+				'The list of regencies and cities, their coordinates, and regional emblems. Each emblem belongs to its regional government; Muslims Daily is not affiliated with any of them.'
+			)
+		],
+		[
+			'flag-icons',
+			tr('Bendera negara', 'Country flags'),
+			tr('Bendera untuk lokasi GPS di luar Indonesia (lisensi MIT).', 'Flags for GPS locations outside Indonesia (MIT license).')
+		],
+		[
+			'country-coder',
+			tr('Negara dari lokasi', 'Country from location'),
+			tr('Menentukan negara dari koordinat GPS, langsung di HP tanpa internet.', 'Works out the country from GPS coordinates, right on the phone with no internet.')
 		],
 		[
 			'adhan',
@@ -143,6 +186,33 @@
 		{#if !install.installed}<span class="pill">Install</span>{/if}
 	</button>
 {/if}
+
+<!-- Kartu jadwal salat: lokasi menonjol di kepala kartu, lalu baris pengaturan dengan subjudul lengkap. -->
+<section class="card sched" aria-label={tr('Pengaturan jadwal salat', 'Prayer times settings')}>
+	<a class="sh press" href="/lainnya/lokasi">
+		<!-- lambang daerah, bendera negara (GPS di luar Indonesia), atau pintu lengkung -->
+		<PlaceBadge place={s.place} lat={s.lat} lng={s.lng} />
+		<span class="grow">
+			<span class="sk">{tr('Jadwal salat untuk', 'Prayer times for')}</span>
+			<span class="sp">{place}</span>
+		</span>
+		<span class="chg">{tr('Ubah', 'Change')}</span>
+	</a>
+	{#each SCHED as r (r.href)}
+		<a class="sl press" href={r.href}>
+			<span class="si t-{r.issue ? 'rose' : r.tone}"><Icon name={r.icon} size={18} /></span>
+			<span class="grow">
+				<span class="rt">{r.title}</span>
+				<span class="rs">{r.sub}</span>
+			</span>
+			{#if r.issue}
+				<span class="st">{r.issue}</span>
+			{:else}
+				<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+			{/if}
+		</a>
+	{/each}
+</section>
 
 <section class="card group">
 	<div class="label">{tr('Tampilan', 'Appearance')}</div>
@@ -193,28 +263,6 @@
 		<p class="hint">
 			{tr("Isi doa, dzikir, dan terjemahan Al-Qur'an tetap berbahasa Indonesia.", 'Duas, dhikr, and Quran translations stay in Indonesian.')}
 		</p>
-	</div>
-</section>
-
-<!-- Ringkasan jadwal salat: lokasi dan metode dalam satu kartu, lalu tiga ubin pengaturan jadwal. -->
-<section class="card sched" aria-label={tr('Pengaturan jadwal salat', 'Prayer times settings')}>
-	<a class="sr press" href="/lainnya/lokasi">
-		<span class="ico"><Icon name="pin" size={19} /></span>
-		<span class="grow">
-			<span class="rt">{place}</span>
-			<span class="rs">{method} · {madhab} · {tr(`imsak ${s.imsak} menit`, `imsak ${s.imsak} min`)}</span>
-		</span>
-		<span class="chg">{tr('Ubah', 'Change')}</span>
-	</a>
-	<div class="tiles">
-		{#each TILES as t (t.href)}
-			<a class="tile press t-{t.bad ? 'rose' : t.tone}" href={t.href}>
-				{#if t.bad}<span class="dot" aria-hidden="true"></span>{/if}
-				<span class="ti-ico"><Icon name={t.icon} size={17} /></span>
-				<span class="tt2">{t.title}</span>
-				<span class="ts">{t.sub}</span>
-			</a>
-		{/each}
 	</div>
 </section>
 
@@ -439,96 +487,94 @@
 		font-size: 12.5px;
 		font-weight: 800;
 	}
-	/* ---- ringkasan jadwal ---- */
+	/* ---- kartu jadwal salat ---- */
 	.sched {
-		padding: 6px 12px 12px;
+		overflow: hidden;
 		margin-bottom: 12px;
 	}
-	.sr {
+	.sh {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		padding: 8px 2px;
-		color: inherit;
-		text-decoration: none;
-	}
-	.chg {
-		flex: none;
-		padding: 5px 11px;
-		border-radius: 999px;
+		padding: 13px 14px 13px 16px;
 		background: var(--navy-soft);
 		color: var(--navy);
-		font-size: 12px;
-		font-weight: 700;
-	}
-	.tiles {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 8px;
-		margin-top: 6px;
-	}
-	.tile {
-		--tint: var(--navy-soft);
-		--tint-ink: var(--navy);
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2px;
-		padding: 11px 6px 10px;
-		border-radius: 14px;
-		background: var(--sunk);
-		color: var(--ink);
 		text-decoration: none;
-		text-align: center;
 	}
-	.tile.t-gold {
-		--tint: var(--gold-soft);
-		--tint-ink: var(--gold-ink);
+	.sk {
+		display: block;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--navy);
+		opacity: 0.85;
 	}
-	.tile.t-peach {
-		--tint: var(--peach-soft);
-		--tint-ink: var(--peach-ink);
-	}
-	.tile.t-rose {
-		--tint: var(--card);
-		--tint-ink: var(--rose);
-		background: var(--rose-soft);
-	}
-	.ti-ico {
-		width: 32px;
-		height: 32px;
-		display: grid;
-		place-items: center;
-		margin-bottom: 4px;
-		border-radius: 10px;
-		background: var(--tint);
-		color: var(--tint-ink);
-	}
-	.tt2 {
-		font-size: 12.5px;
-		font-weight: 700;
-	}
-	.ts {
-		max-width: 100%;
-		font-size: 11px;
-		color: var(--ink2);
+	.sp {
+		display: block;
+		margin-top: 1px;
+		font-family: var(--f-disp);
+		font-size: 20px;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+		color: var(--ink);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.tile.t-rose .ts {
-		color: var(--rose);
+	.chg {
+		flex: none;
+		padding: 5px 12px;
+		border-radius: 999px;
+		background: var(--card);
+		color: var(--navy);
+		font-size: 12px;
 		font-weight: 700;
+		box-shadow: var(--shadow);
 	}
-	.dot {
+	.sl {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 11px 14px 11px 16px;
+		color: inherit;
+		text-decoration: none;
+		position: relative;
+	}
+	.sl + .sl::before {
+		content: '';
 		position: absolute;
-		top: 8px;
-		right: 8px;
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--rose);
+		top: 0;
+		left: 50px;
+		right: 0;
+		border-top: 1px solid var(--line);
+	}
+	.sl:active {
+		background: var(--sunk);
+	}
+	/* ikon tanpa kotak: cukup warnanya, supaya kepala kartu tetap jadi pusat perhatian */
+	.si {
+		width: 22px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		color: var(--navy);
+	}
+	.si.t-gold {
+		color: var(--gold-ink);
+	}
+	.si.t-peach {
+		color: var(--peach-ink);
+	}
+	.si.t-rose {
+		color: var(--rose);
+	}
+	.st {
+		flex: none;
+		padding: 3px 9px;
+		border-radius: 999px;
+		background: var(--rose-soft);
+		color: var(--rose);
+		font-size: 11.5px;
+		font-weight: 800;
 	}
 	.rs.warn {
 		color: var(--peach-ink);

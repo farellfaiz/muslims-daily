@@ -43,6 +43,12 @@ registerRoute(
 	new CacheFirst({ cacheName: 'font-arab', plugins: [new ExpirationPlugin({ maxEntries: 12 })] })
 );
 
+// Lambang daerah dan bendera untuk lencana lokasi di Lainnya: hanya yang dipakai, disimpan untuk offline.
+registerRoute(
+	({ url }) => url.pathname.startsWith('/lambang/') || url.pathname.startsWith('/flags/'),
+	new CacheFirst({ cacheName: 'lencana-lokasi', plugins: [new ExpirationPlugin({ maxEntries: 20 })] })
+);
+
 // Ketuk notifikasi adzan: pakai jendela aplikasi yang sudah terbuka, atau buka baru.
 self.addEventListener('notificationclick', (event) => {
 	event.notification.close();

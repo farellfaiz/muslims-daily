@@ -1,18 +1,19 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import Picker from './Picker.svelte';
-	import { CITIES } from '#lib/cities.ts';
+	import { WILAYAH, wilayahById, wilayahName } from '#lib/wilayah.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
 	import { settings, toast } from '#lib/state/app.svelte.ts';
 
-	/** Pilihan lokasi jadwal salat: GPS atau daftar kota. Dipakai halaman Lokasi dan onboarding. */
+	/** Pilihan lokasi jadwal salat: GPS atau semua kabupaten/kota. Dipakai halaman Lokasi dan onboarding. */
 	const s = $derived(settings.value);
 	let locating = $state(false);
 	function pickCity(id: string) {
-		const c = CITIES.find((x) => x.id === id);
-		if (!c) return;
-		settings.value = { ...s, place: c.id, label: c.name, lat: c.lat, lng: c.lng };
-		toast.say(tr(`Lokasi diganti ke ${c.name}`, `Location changed to ${c.name}`));
+		const w = wilayahById(id);
+		if (!w) return;
+		const name = wilayahName(w);
+		settings.value = { ...s, place: w.id, label: name, lat: w.lat, lng: w.lng };
+		toast.say(tr(`Lokasi diganti ke ${name}`, `Location changed to ${name}`));
 	}
 
 	// Lokasi GPS hanya dipakai untuk menghitung jadwal di perangkat. Tidak dikirim ke mana pun.
@@ -35,7 +36,10 @@
 		);
 	}
 
-	const cityOptions = CITIES.map((c) => ({ value: c.id, label: c.name }));
+	// label lengkap ("Kota Bogor" / "Kabupaten Bogor") dan provinsi sebagai subjudul, yang ikut dicari
+	const cityOptions = WILAYAH.map((w) => ({ value: w.id, label: wilayahName(w), sub: w.prov }));
+	// id lama ("bogor") tetap menunjuk ke pilihan yang benar
+	const current = $derived(s.place === 'gps' ? '' : (wilayahById(s.place)?.id ?? s.place));
 </script>
 
 <div class="loc">
@@ -49,14 +53,14 @@
 	<Icon name="locate" size={18} />{locating ? tr('Mencari lokasi…', 'Finding your location…') : tr('Gunakan lokasi saya', 'Use my location')}
 </button>
 <div class="field">
-	<span class="label">{tr('Atau pilih kota', 'Or pick a city')}</span>
+	<span class="label">{tr('Atau pilih kabupaten/kota', 'Or pick a regency or city')}</span>
 	<Picker
-		label={tr('Kota', 'City')}
+		label={tr('Kabupaten/kota', 'Regency or city')}
 		options={cityOptions}
-		value={s.place === 'gps' ? '' : s.place}
+		value={current}
 		placeholder={tr('Lokasi saya (GPS)', 'My location (GPS)')}
 		searchable
-		searchPlaceholder={tr('Cari kota', 'Search cities')}
+		searchPlaceholder={tr('Cari kabupaten, kota, atau provinsi', 'Search regencies, cities, or provinces')}
 		onchange={pickCity}
 	/>
 </div>

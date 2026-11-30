@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { VISIT_GAP, detectPlatform, emptyVisits, shouldOffer, touchVisit } from './install.ts';
+import { VISIT_GAP, detectEnv, detectPlatform, emptyVisits, envLabel, shouldOffer, touchVisit } from './install.ts';
+import { installGuide } from './installSteps.ts';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
 const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';
@@ -55,5 +56,43 @@ describe('kunjungan dan ajakan', () => {
 
 	it('tidak ditawari lagi setelah dipasang', () => {
 		expect(shouldOffer({ ...emptyVisits(), visits: 5, installed: true })).toBe(false);
+	});
+});
+
+describe('detectEnv dan langkah install', () => {
+	const IOS_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0 Mobile/15E148 Safari/604.1';
+	const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36';
+	const FF_ANDROID = 'Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0';
+	const FF_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0';
+	const EDGE = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36 Edg/130.0';
+	const MAC_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+
+	it('mengenali perangkat dan browser', () => {
+		expect(detectEnv(IPHONE, 5)).toMatchObject({ os: 'ios', browser: 'safari', ipad: false });
+		expect(detectEnv(IPAD, 5)).toMatchObject({ os: 'ios', browser: 'safari', ipad: true });
+		expect(detectEnv(IOS_CHROME, 5)).toMatchObject({ os: 'ios', browser: 'chrome' });
+		expect(detectEnv(ANDROID, 5)).toMatchObject({ os: 'android', browser: 'chrome' });
+		expect(detectEnv(SAMSUNG, 5)).toMatchObject({ os: 'android', browser: 'samsung' });
+		expect(detectEnv(FF_ANDROID, 5)).toMatchObject({ os: 'android', browser: 'firefox' });
+		expect(detectEnv(EDGE, 0)).toMatchObject({ os: 'desktop', browser: 'edge' });
+		expect(detectEnv(MAC_SAFARI, 0)).toMatchObject({ os: 'desktop', browser: 'safari' });
+		expect(detectEnv(WEBVIEW, 5).inapp).toBe(true);
+	});
+
+	it('browser selain Safari di iPhone diarahkan ke Safari', () => {
+		expect(detectPlatform(IOS_CHROME, 5)).toBe('ios-other');
+		const g = installGuide('ios-other', detectEnv(IOS_CHROME, 5), false);
+		expect(g.warn).toMatch(/Safari/);
+		expect(g.copy).toBe(true);
+	});
+
+	it('Firefox di komputer disarankan pindah ke Chrome atau Edge', () => {
+		const g = installGuide('manual', detectEnv(FF_DESKTOP, 0), false);
+		expect(g.warn).toMatch(/Chrome atau Edge/);
+	});
+
+	it('label perangkat', () => {
+		expect(envLabel(detectEnv(IOS_CHROME, 5))).toBe('iPhone · Chrome');
+		expect(envLabel(detectEnv(SAMSUNG, 5))).toBe('Android · Samsung Internet');
 	});
 });

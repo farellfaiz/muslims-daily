@@ -1,6 +1,6 @@
 import { formatTime } from '#lib/date.ts';
 import { alertTag, alertText, alertsFor, defaultAdzanPrefs, dueAlerts, notifSupport, type AdzanPrefs, type Alert, type NotifSupport } from '#lib/adzan.ts';
-import { detectPlatform } from '#lib/install.ts';
+import { detectEnv } from '#lib/install.ts';
 import { lang, prayerName, tr, placeLabel as placeOf } from '#lib/i18n.svelte.ts';
 import type { PrayerKey } from '#lib/prayer.ts';
 import { Persisted } from './persisted.svelte.ts';
@@ -35,7 +35,8 @@ class Adzan {
 	start() {
 		const nav = navigator as Navigator & { standalone?: boolean };
 		const standalone = matchMedia('(display-mode: standalone)').matches || nav.standalone === true;
-		const ios = detectPlatform(navigator.userAgent, navigator.maxTouchPoints) === 'ios';
+		// semua browser di iPhone/iPad (Safari, Chrome, dll.) butuh aplikasi terpasang untuk notifikasi
+		const ios = detectEnv(navigator.userAgent, navigator.maxTouchPoints).os === 'ios';
 		this.support = notifSupport('Notification' in window, 'serviceWorker' in navigator, ios, standalone);
 		this.permission = this.support === 'ok' ? Notification.permission : 'default';
 		this.ready = true;
@@ -150,7 +151,7 @@ export const adzan = new Adzan();
 /** Untuk subjudul baris di Lainnya. */
 export function adzanSummary(): string {
 	if (!adzan.ready) return '';
-	if (adzan.support === 'ios-install') return tr('Pasang di layar utama dulu', 'Install to your home screen first');
+	if (adzan.support === 'ios-install') return tr('Install dulu ke home screen', 'Install to your home screen first');
 	if (adzan.support === 'unsupported') return tr('Tidak didukung browser ini', "This browser doesn't support it");
 	if (adzan.permission === 'denied') return tr('Izin ditolak browser', 'Blocked by the browser');
 	if (!adzan.active) return tr('Mati', 'Off');
