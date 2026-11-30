@@ -37,6 +37,8 @@ export interface ReadingPrefs {
 	tr: boolean;
 	wbw: boolean;
 	size: number;
+	/** pilihan tampilan juga dibuka di bilah lengket surat saat bilah atas sudah tergulir (bawaan: tertutup) */
+	opts: boolean;
 }
 
 export const settings = new Persisted<Settings>('settings', {
@@ -61,7 +63,7 @@ export const doaPrefs = new Persisted<DoaPrefs>('doa', {
 	koleksi: []
 });
 
-export const reading = new Persisted<ReadingPrefs>('reading', { lat: true, tr: true, wbw: false, size: 30 });
+export const reading = new Persisted<ReadingPrefs>('reading', { lat: true, tr: true, wbw: false, size: 30, opts: false });
 
 /** Posisi terakhir membaca Al-Qur'an: surat dan ayat (0 = belum pernah). */
 export const quranLast = new Persisted<{ s: number; a: number }>('quran', { s: 0, a: 0 });

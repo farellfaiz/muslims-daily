@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Word } from '#lib/perKata.ts';
+	import { quranText } from '#lib/quran.ts';
 
 	/** Teks Arab per kata: kata Arab, transliterasi (opsional), dan artinya. Dibaca kanan ke kiri. */
 	let { words, lat = true, size = 30 }: { words: Word[]; lat?: boolean; size?: number } = $props();
@@ -8,7 +9,7 @@
 <div class="words" lang="ar" style:--arsize="{size}px">
 	{#each words as w, k (k)}
 		<span class="w">
-			<span class="wa">{w[0]}</span>
+			<span class="wa">{quranText(w[0])}</span>
 			{#if lat && w[1]}<span class="wl" lang="id">{w[1]}</span>{/if}
 			<span class="wt" lang="id">{w[2]}</span>
 		</span>
@@ -38,9 +39,9 @@
 		max-width: 100%;
 	}
 	.wa {
-		font-family: var(--f-ar);
+		font-family: var(--f-quran);
 		font-size: calc(var(--arsize) * 0.78);
-		line-height: 1.6;
+		line-height: 1.9;
 		direction: rtl;
 	}
 	.wl {

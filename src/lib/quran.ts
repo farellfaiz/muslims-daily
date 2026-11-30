@@ -33,6 +33,17 @@ export interface SuratData {
 	ayat: Ayat[];
 }
 
+/** Ayat (atau beberapa ayat berurutan) untuk kartu "Ayat hari ini" di beranda; dibuat src/lib/server/ayat.ts. */
+export interface DailyAyat {
+	s: number;
+	from: number;
+	to: number;
+	/** nama latin surat */
+	surat: string;
+	/** teks Utsmani dan terjemahan Kemenag per ayat */
+	ayat: { ar: string; t: string }[];
+}
+
 export const SURAT_URL = '/data/surat.json';
 export const suratUrl = (n: number) => `/data/quran/${n}.json`;
 
@@ -41,6 +52,26 @@ export const BISMILLAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ
 
 /** Surat yang tidak diawali basmalah terpisah: Al-Fatihah (basmalah adalah ayat 1) dan At-Taubah. */
 export const hasBismillah = (n: number) => n !== 1 && n !== 9;
+
+/**
+ * Teks Utsmani quran.com ditulis untuk font quran.com (KFGQPC). Agar tampil benar dengan Amiri Quran:
+ * - spasi sebelum tanda waqaf (U+06D6 sampai U+06DC) dibuang, mis. "وَثَمُودَ ۛ", supaya tanda duduk di atas
+ *   huruf terakhir, tidak melayang sendiri;
+ * - tanwin + mim kecil bawah (U+06ED) adalah kode tanwin terbuka (idgham/ikhfa'), bukan mim yang terlihat:
+ *   diganti tanwin terbuka Unicode (U+08F0 sampai U+08F2);
+ * - tanwin + mim kecil atas (U+06E2) adalah iqlab: di mushaf ditulis satu harakat + mim kecil
+ *   (di bawah untuk kasratan).
+ */
+const TANWIN: [RegExp, string][] = [
+	[/\u064B\u06ED/g, '\u08F0'],
+	[/\u064C\u06ED/g, '\u08F1'],
+	[/\u064D\u06ED/g, '\u08F2'],
+	[/\u064B\u06E2/g, '\u064E\u06E2'],
+	[/\u064C\u06E2/g, '\u064F\u06E2'],
+	[/\u064D\u06E2/g, '\u0650\u06ED']
+];
+export const quranText = (s: string) =>
+	TANWIN.reduce((t, [re, to]) => t.replace(re, to), s.replace(/\s+(?=[\u06D6-\u06DC])/g, ''));
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 /** angka Arab-Indik untuk penanda akhir ayat, mis. 12 -> ١٢ */

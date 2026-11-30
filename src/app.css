@@ -59,6 +59,8 @@
 	--f-disp: 'Fraunces Variable', Georgia, serif;
 	--f-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 	--f-ar: 'Amiri', 'Noto Naskh Arabic', serif;
+	/* teks mushaf (rasm Utsmani dari quran.com): tanda waqaf dan harakat bertumpuk ditata khusus */
+	--f-quran: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', serif;
 
 	--nav-h: 66px;
 	--safe-b: env(safe-area-inset-bottom, 0px);

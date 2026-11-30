@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BISMILLAH, arabicNum, hasBismillah, juzOf, juzStarts, parseJump, searchSurat, type Juz, type Surat, type SuratData } from './quran.ts';
+import { BISMILLAH, arabicNum, quranText, hasBismillah, juzOf, juzStarts, parseJump, searchSurat, type Juz, type Surat, type SuratData } from './quran.ts';
 import juzRaw from '../../static/data/juz.json';
 import fatihah from '../../static/data/quran/1.json';
 import raw from '../../static/data/surat.json';
@@ -102,5 +102,22 @@ describe('lompat ke ayat', () => {
 		expect(jump('baqarah')).toBeNull();
 		expect(jump('36')).toBeNull();
 		expect(jump('xyz 5')).toBeNull();
+	});
+});
+
+describe('teks untuk Amiri Quran', () => {
+	it('menempelkan tanda waqaf ke kata sebelumnya', () => {
+		expect(quranText('وَثَمُودَ ۛ وَ')).toBe('وَثَمُودَۛ وَ');
+	});
+	it('mengganti kode tanwin terbuka dan iqlab quran.com', () => {
+		expect(quranText('هُدًۭى')).toBe('هُدࣰى');
+		expect(quranText('أَلِيمٌۢ')).toBe('أَلِيمُۢ');
+		expect(quranText('ظُلُمَـٰتٍۢ')).toBe('ظُلُمَـٰتِۭ');
+		expect(quranText('مِنۢ')).toBe('مِنۢ');
+	});
+	it('tidak menyisakan tanwin + mim kecil di seluruh mushaf', () => {
+		const files = import.meta.glob<SuratData>('../../static/data/quran/*.json', { eager: true, import: 'default' });
+		for (const d of Object.values(files))
+			for (const a of d.ayat) expect(quranText(a.w.map((w) => w[0]).join(' '))).not.toMatch(/[\u064B-\u064D][\u06E2\u06ED]|\s[\u06D6-\u06DC]/);
 	});
 });

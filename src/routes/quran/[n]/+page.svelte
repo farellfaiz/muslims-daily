@@ -3,8 +3,9 @@
 	import { afterNavigate } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
 	import ReadBar from '#lib/components/ReadBar.svelte';
+	import ReadOpts from '#lib/components/ReadOpts.svelte';
 	import Words from '#lib/components/Words.svelte';
-	import { BISMILLAH, TEMPAT_EN, arabicNum, hasBismillah, juzOf, juzStarts } from '#lib/quran.ts';
+	import { BISMILLAH, TEMPAT_EN, arabicNum, quranText, hasBismillah, juzOf, juzStarts } from '#lib/quran.ts';
 	import { quranLast, reading } from '#lib/state/app.svelte.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
 
@@ -13,7 +14,7 @@
 	const opt = $derived(reading.value);
 	const s = $derived(data.surat);
 	const ayat = $derived(data.isi?.ayat ?? []);
-	const texts = $derived(ayat.map((v) => v.w.map((w) => w[0]).join(' ')));
+	const texts = $derived(ayat.map((v) => quranText(v.w.map((w) => w[0]).join(' '))));
 	const latins = $derived(ayat.map((v) => v.w.map((w) => w[1]).join(' ')));
 	// juz yang dimulai di tengah surat ini, untuk penanda di antara ayat
 	const starts = $derived(juzStarts(data.juz, s.n));
@@ -43,6 +44,17 @@
 			cancelAnimationFrame(raf);
 		};
 	});
+
+	// Bilah atas (kembali + pilihan tampilan) masih terlihat? Bila tidak, bilah lengket menawarkan pilihan yang sama.
+	let topBar: HTMLElement | undefined = $state();
+	let stuck = $state(false);
+	$effect(() => {
+		if (!topBar) return;
+		const io = new IntersectionObserver(([e]) => (stuck = !e.isIntersecting));
+		io.observe(topBar);
+		return () => io.disconnect();
+	});
+	const showOpts = $derived(stuck && opt.opts);
 
 	// Lompat ke ayat tertentu dari bilah atas.
 	let jumping = $state(false);
@@ -122,7 +134,8 @@
 	/>
 </svelte:head>
 
-<ReadBar fallback="/quran" />
+<!-- Saat bilah atas ini tergulir keluar layar, pilihan tampilannya bisa dibuka di bilah lengket. -->
+<div bind:this={topBar}><ReadBar fallback="/quran" /></div>
 
 <header class="card head">
 	<div class="arab" lang="ar">{s.arab}</div>
@@ -144,12 +157,26 @@
 		</p>
 	</section>
 {:else}
-	<!-- Bilah lengket: ayat saat ini, lompat ke ayat, dan garis progres gulir. -->
+	<!-- Bilah lengket: ayat saat ini, lompat ke ayat, pilihan tampilan, dan garis progres gulir. -->
 	<div class="sticky">
 		<div class="st">
 			<span class="sn">{s.nama}</span>
 			<span class="sa">{tr('Ayat', 'Verse')} <span class="num">{current}</span><span class="of num">/{s.ayat}</span></span>
 			<button class="jb press" aria-expanded={jumping} onclick={openJump}>{tr('Ke ayat', 'Go to verse')}</button>
+			<button
+				class="tg press"
+				class:on={stuck}
+				tabindex={stuck ? 0 : -1}
+				aria-hidden={!stuck}
+				aria-expanded={opt.opts}
+				aria-controls="read-opts"
+				aria-label={opt.opts ? tr('Sembunyikan pilihan tampilan', 'Hide display options') : tr('Tampilkan pilihan tampilan', 'Show display options')}
+				onclick={() => (reading.value = { ...opt, opts: !opt.opts })}><Icon name="sliders" size={16} /></button
+			>
+		</div>
+		<!-- Dilipat dengan grid-template-rows supaya buka/tutupnya beranimasi tanpa mengukur tinggi. -->
+		<div class="so" id="read-opts" class:open={showOpts} inert={!showOpts}>
+			<div><ReadOpts /></div>
 		</div>
 		{#if jumping}
 			<form class="jf" onsubmit={submitJump}>
@@ -236,8 +263,8 @@
 		margin: 16px 0 0;
 		padding-top: 14px;
 		border-top: 1px solid var(--line);
-		font-family: var(--f-ar);
-		line-height: 1.9;
+		font-family: var(--f-quran);
+		line-height: 2.2;
 		direction: rtl;
 	}
 	.offline {
@@ -300,6 +327,58 @@
 	.jb[aria-expanded='true'] {
 		background: var(--navy);
 		color: var(--on-navy);
+	}
+	/* tombol hanya muncul saat bilah atas sudah tergulir: lebarnya tumbuh dari 0 sehingga "Ke ayat" bergeser ke kiri */
+	.tg {
+		opacity: 0;
+		pointer-events: none;
+		transform: scale(0.6);
+		width: 0;
+		margin-left: -10px;
+		overflow: hidden;
+		height: 30px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		border-radius: 999px;
+		color: var(--navy);
+		background: var(--navy-soft);
+		transition:
+			background 0.25s var(--ease),
+			color 0.25s var(--ease),
+			width 0.3s var(--ease),
+			margin-left 0.3s var(--ease),
+			opacity 0.2s var(--ease) 0.08s,
+			transform 0.3s var(--ease);
+	}
+	.tg.on {
+		width: 30px;
+		margin-left: 0;
+		opacity: 1;
+		pointer-events: auto;
+		transform: none;
+	}
+	.tg[aria-expanded='true'] {
+		background: var(--navy);
+		color: var(--on-navy);
+	}
+	.so {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition: grid-template-rows 0.28s var(--ease), opacity 0.2s var(--ease);
+	}
+	.so.open {
+		grid-template-rows: 1fr;
+		opacity: 1;
+	}
+	.so > div {
+		display: flex;
+		min-height: 0;
+		overflow: hidden;
+	}
+	.so.open > div {
+		padding-top: 6px;
 	}
 	.jf {
 		display: flex;
@@ -374,7 +453,7 @@
 		padding: 14px 0 16px;
 		border-top: 1px solid var(--line);
 		/* di bawah bilah lengket */
-		scroll-margin-top: 64px;
+		scroll-margin-top: 104px;
 		/* surat panjang: ayat di luar layar tidak dirender sampai digulir */
 		content-visibility: auto;
 		contain-intrinsic-size: auto 180px;
@@ -393,8 +472,8 @@
 	}
 	.ar {
 		margin: 10px 0 0;
-		font-family: var(--f-ar);
-		line-height: 2.1;
+		font-family: var(--f-quran);
+		line-height: 2.3;
 		direction: rtl;
 		text-align: right;
 	}

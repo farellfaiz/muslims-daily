@@ -2,6 +2,7 @@
 	import '@fontsource-variable/fraunces/opsz.css';
 	import '@fontsource-variable/plus-jakarta-sans';
 	import '@fontsource/amiri/arabic-400.css';
+	import '@fontsource/amiri-quran/arabic-400.css';
 	import '../app.css';
 
 	import { onMount } from 'svelte';

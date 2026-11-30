@@ -1,4 +1,5 @@
 import type { Category, DailyDoa, DoaItem } from './data/doa.ts';
+import type { DailyAyat } from './quran.ts';
 
 /**
  * Pemuat data doa bersama di browser. Tiap file diunduh sekali per sesi; service worker menyimpannya
@@ -23,3 +24,4 @@ function once<T>(url: string): () => Promise<T> {
 
 export const loadDoaIndex = once<DoaIndex>('/data/doa-items.json');
 export const loadDaily = once<DailyDoa[]>('/data/daily.json');
+export const loadDailyAyat = once<DailyAyat[]>('/data/ayat.json');

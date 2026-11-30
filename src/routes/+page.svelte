@@ -6,7 +6,8 @@
 	import TodayPrayers from '#lib/components/TodayPrayers.svelte';
 	import { onMount } from 'svelte';
 	import { doaOfTheDay, type DailyDoa } from '#lib/data/doa.ts';
-	import { loadDaily } from '#lib/doaIndex.ts';
+	import { loadDaily, loadDailyAyat } from '#lib/doaIndex.ts';
+	import { arabicNum, type DailyAyat } from '#lib/quran.ts';
 	import { formatHijri, formatLong } from '#lib/date.ts';
 	import { clock, schedule, settings, tracker } from '#lib/state/app.svelte.ts';
 	import { currentStreak } from '#lib/tracker.ts';
@@ -15,8 +16,10 @@
 	// Pool doa pilihan diunduh terpisah (/data/daily.json, disimpan service worker), bukan ditanam di HTML
 	// beranda; pilihannya bergantung tanggal di perangkat, jadi baru bisa ditentukan di browser.
 	let daily = $state<DailyDoa[]>([]);
+	let ayatPool = $state<DailyAyat[]>([]);
 	onMount(() => {
 		loadDaily().then((d) => (daily = d), () => {});
+		loadDailyAyat().then((d) => (ayatPool = d), () => {});
 	});
 
 	const now = $derived(clock.now);
@@ -26,6 +29,29 @@
 	const dayStr = $derived(now?.toDateString());
 	const greg = $derived(dayStr ? formatLong(new Date(dayStr), locale()) : ' ');
 	const hijri = $derived(dayStr ? (formatHijri(new Date(dayStr), locale()) ?? '') : ' ');
+	const ayat = $derived(dayStr && ayatPool.length ? doaOfTheDay(ayatPool, new Date(dayStr)) : undefined);
+	// Kartu yang sedang tampil di deretan geser (0 = ayat, 1 = doa).
+	let slide = $state(0);
+	let track: HTMLElement | undefined = $state();
+	// Hanya dua kartu: lewat setengah jarak geser berarti kartu kedua.
+	// Kartu memudar sesuai jaraknya dari posisi tampil, jadi pergantian terasa fade in/out saat di-swipe.
+	let raf = 0;
+	const fade = () => {
+		raf = 0;
+		if (!track) return;
+		const max = track.scrollWidth - track.clientWidth;
+		const p = max > 0 ? track.scrollLeft / max : 0;
+		slide = p > 0.5 ? 1 : 0;
+		[...track.children].forEach((el, i) => {
+			const d = Math.min(1, Math.abs(p - i));
+			(el as HTMLElement).style.opacity = String(1 - d * d * (3 - 2 * d));
+		});
+	};
+	const onSwipe = () => (raf ||= requestAnimationFrame(fade));
+	$effect(() => {
+		if (track && ayat && featured) fade();
+	});
+	const goSlide = (i: number) => track?.scrollTo({ left: i ? track.scrollWidth : 0, behavior: 'smooth' });
 	const featured = $derived(dayStr && daily.length ? doaOfTheDay(daily, new Date(dayStr)) : undefined);
 </script>
 
@@ -71,17 +97,40 @@
 	<a href="/kiblat" class="press t-rose"><span class="ico"><Icon name="compass" size={22} /></span>{tr('Kiblat', 'Qibla')}</a>
 </nav>
 
+<!-- Ayat hari ini dan Doa pilihan berdampingan, digeser ke samping (scroll-snap, tanpa JS untuk geraknya). -->
 <div class="sec-h">
-	<h2>{tr('Doa pilihan', 'Featured dua')}</h2>
-	<a href="/doa" class="label more">{tr('Lihat semua', 'See all')}</a>
+	<h2>{slide === 0 ? tr('Ayat hari ini', 'Verse of the day') : tr('Doa pilihan', 'Featured dua')}</h2>
+	{#if slide === 0}
+		<a href="/quran" class="label more">{tr("Buka Al-Qur'an", 'Open Quran')}</a>
+	{:else}
+		<a href="/doa" class="label more">{tr('Lihat semua', 'See all')}</a>
+	{/if}
 </div>
-{#if featured}
-	<a class="card feature press" href={featured.href}>
-		<div class="label">{featured.category}</div>
-		<p class="ar" lang="ar">{featured.arabic}</p>
-		<div class="disp ft">{featured.title}</div>
-		<p class="tr">{featured.translation}</p>
-	</a>
+<div class="swipe" bind:this={track} onscroll={onSwipe}>
+	{#if ayat}
+		<a class="card feature ayat press" href="/quran/{ayat.s}#a{ayat.from}" aria-label={tr('Ayat hari ini', 'Verse of the day')}>
+			<div class="label">QS. {ayat.surat}: <span class="num">{ayat.from}{ayat.to > ayat.from ? `-${ayat.to}` : ''}</span></div>
+			<p class="ar" lang="ar">
+				{#each ayat.ayat as v, i (i)}{v.ar} <span class="end">﴿{arabicNum(ayat.from + i)}﴾</span> {/each}
+			</p>
+			<p class="tr">{ayat.ayat.map((v) => v.t).join(' ')}</p>
+		</a>
+	{/if}
+	{#if featured}
+		<a class="card feature press" href={featured.href} aria-label={tr('Doa pilihan', 'Featured dua')}>
+			<div class="label">{featured.category}</div>
+			<p class="ar" lang="ar">{featured.arabic}</p>
+			<div class="disp ft">{featured.title}</div>
+			<p class="tr">{featured.translation}</p>
+		</a>
+	{/if}
+</div>
+{#if ayat && featured}
+	<div class="dots" role="tablist" aria-label={tr('Pilih kartu', 'Choose card')}>
+		{#each [tr('Ayat hari ini', 'Verse of the day'), tr('Doa pilihan', 'Featured dua')] as name, i (i)}
+			<button role="tab" aria-selected={slide === i} aria-label={name} onclick={() => goSlide(i)}></button>
+		{/each}
+	</div>
 {/if}
 
 <style>
@@ -210,6 +259,45 @@
 		color: var(--navy);
 		text-decoration: none;
 	}
+	/* deretan geser: satu kartu selebar kolom; celah lebar supaya kartu sebelah tidak mengintip */
+	.swipe {
+		display: flex;
+		gap: 32px;
+		margin: 0 -16px;
+		padding: 2px 16px 10px;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-padding: 0 16px;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+	.swipe::-webkit-scrollbar {
+		display: none;
+	}
+	.swipe > .feature {
+		flex: 0 0 100%;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+		will-change: opacity;
+	}
+	.dots {
+		display: flex;
+		justify-content: center;
+		gap: 6px;
+		margin-top: 2px;
+	}
+	.dots button {
+		width: 7px;
+		height: 7px;
+		padding: 0;
+		border-radius: 999px;
+		background: var(--line-strong);
+		transition: width 0.25s var(--ease), background 0.25s var(--ease);
+	}
+	.dots button[aria-selected='true'] {
+		width: 18px;
+		background: var(--navy);
+	}
 	.feature {
 		display: block;
 		position: relative;
@@ -234,6 +322,24 @@
 	.feature .ar {
 		font-size: 26px;
 		margin: 8px 0 4px;
+	}
+	.ayat::before {
+		left: -30px;
+		right: auto;
+		top: auto;
+		bottom: -30px;
+	}
+	.ayat .ar {
+		font-family: var(--f-quran);
+		font-size: 24px;
+		line-height: 2.2;
+	}
+	.ayat .end {
+		font-size: 0.8em;
+		color: var(--peach-ink);
+	}
+	.ayat .tr {
+		margin-top: 8px;
 	}
 	.ft {
 		font-size: 17px;

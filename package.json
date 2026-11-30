@@ -1,6 +1,6 @@
 {
   "name": "muslims-daily",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "PWA pendamping ibadah harian: jadwal salat, tracker salat, dan kumpulan doa. Ringan, cepat, bisa offline.",
   "author": "Farell Faiz Firmansyah",
@@ -30,6 +30,7 @@
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@fontsource/amiri": "^5.3.0",
+    "@fontsource/amiri-quran": "^5.3.0",
     "adhan": "^4.4.6"
   },
   "imports": {

@@ -70,7 +70,7 @@
 		const p = pending;
 		tracker.value = mergeTracker(tracker.value, p.tracker);
 		if (p.settings) settings.value = p.settings;
-		if (p.reading) reading.value = p.reading;
+		if (p.reading) reading.value = { ...reading.value, ...p.reading };
 		if (p.doa) {
 			const cur = doaPrefs.value;
 			doaPrefs.value = { ...cur, view: p.doa.view, sort: p.doa.sort, favs: [...new Set([...cur.favs, ...p.doa.favs])], koleksi: mergeKoleksi(cur.koleksi, p.doa.koleksi) };

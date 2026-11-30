@@ -18,6 +18,20 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 1.2.0 (2026-11-30)
+
+### Baru
+- Kartu "Ayat hari ini" di Beranda: satu ayat pilihan per hari (teks Utsmani + terjemahan Kemenag dari data Al-Qur'an yang sudah ada), tap untuk membuka ayat itu di suratnya. Daftar ayat ada di `src/lib/server/ayat.ts`.
+- Ayat hari ini dan Doa pilihan jadi satu deretan yang bisa di-swipe, dengan fade in/out dan titik penanda.
+
+### Diubah
+- Teks Al-Qur'an memakai font Amiri Quran: tanda waqaf dan harakat bertumpuk tidak lagi saling tabrak, jarak baris lebih lega.
+- Halaman surat: setelah bilah atas tergulir, pilihan Latin, Terjemahan, Per kata, dan ukuran huruf bisa dibuka di bilah lengket lewat tombol di sebelah "Ke ayat" (bawaannya tertutup, pilihannya diingat).
+
+### Diperbaiki
+- Tanda waqaf di Al-Qur'an tidak lagi melayang sendiri (data quran.com menaruh spasi sebelum tanda itu).
+- Tidak ada lagi mim kecil melayang di bawah kata (mis. "هُدًى"): kode tanwin quran.com diganti tanwin terbuka untuk idgham/ikhfa', dan harakat + mim kecil untuk iqlab, seperti di Mushaf Madinah.
+
 ## 1.1.0 (2026-11-26)
 
 ### Baru
