@@ -13,7 +13,9 @@
 				if (m !== 'system') document.documentElement.dataset.theme = m === 'dark' ? 'dark' : 'light';
 				if (JSON.parse(localStorage.getItem('md:lang') || '{}').code === 'en') document.documentElement.lang = 'en';
 				var f = JSON.parse(localStorage.getItem('md:arfont') || '{}').key;
-				if (f && f !== 'amiri') document.documentElement.dataset.arfont = f;
+				if (f) document.documentElement.dataset.arfont = f;
+				var z = JSON.parse(localStorage.getItem('md:reading') || '{}').size;
+				if (z) document.documentElement.style.setProperty('--ar-scale', String(z / 30));
 			} catch (e) {}
 			// Chrome bisa mengirim tawaran pasang sebelum aplikasi selesai dimuat; simpan dulu di sini.
 			addEventListener('beforeinstallprompt', function (e) {

@@ -18,6 +18,20 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 1.4.0 (2026-11-30)
+
+### Baru
+- Menu Changelog di Lainnya: daftar perubahan tiap versi, versi yang sedang dipakai ditandai.
+- Ukuran huruf Arab global di Lainnya > Huruf Arab: slider dengan contoh langsung dan tombol kembali ke bawaan. Ukurannya sama dengan tombol A−/A+ di layar baca, dan sekarang ikut mengubah kartu Ayat hari ini dan Doa pilihan di Beranda.
+- Pratinjau di Lainnya > Huruf Arab bisa dibuka dan dilipat (bawaannya tertutup), posisinya diingat.
+
+### Diubah
+- Huruf Arab bawaan sekarang Scheherazade New (ikut disimpan untuk offline). Yang sudah memilih Amiri tetap memakai Amiri; Amiri sekarang diunduh saat dipilih.
+- Kartu pilihan di Lainnya > Huruf Arab dirapikan: panel contoh huruf besar berpola, label Bawaan, dan tanda centang.
+- Bagian Tampilan di Lainnya dirapikan: Huruf Arab paling atas dengan ubin pintu lengkung, lalu Tema dan Bahasa dipisah garis tipis.
+- Pilihan Tema jadi tiga ubin bergambar pintu lengkung (siang, malam, dan separuh-separuh untuk Device) dengan tanda centang; pilihan Bahasa memakai indikator yang meluncur.
+- Halaman Lainnya ditata ulang: banner Install navy dengan gambar pintu lengkung, lalu Tampilan, lalu satu kartu ringkasan jadwal (lokasi, metode, imsak) dengan tiga ubin Metode, Koreksi, dan Adzan. Ubin Adzan berwarna rose bila izin notifikasi ditolak. Cadangan data dan Tour aplikasi dikumpulkan di satu daftar.
+
 ## 1.3.0 (2026-11-30)
 
 ### Baru

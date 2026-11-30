@@ -4,9 +4,11 @@
  *
  * Variabel CSS --f-ar (doa, dzikir) dan --f-quran (ayat) dipasang lewat <html data-arfont="..."> di
  * src/app.css; atributnya diisi skrip kecil di app.html sebelum halaman digambar, lalu oleh layout.
- * Hanya Amiri yang di-precache; font lain disimpan service worker saat pertama dipakai.
+ * Hanya font bawaan yang di-precache; font lain disimpan service worker saat pertama dipakai.
  */
 export type ArabicFontKey = 'amiri' | 'scheherazade' | 'noto' | 'harmattan';
+
+export const DEFAULT_ARABIC_FONT: ArabicFontKey = 'scheherazade';
 
 export interface ArabicFont {
 	key: ArabicFontKey;
@@ -19,18 +21,18 @@ export interface ArabicFont {
 
 export const ARABIC_FONTS: ArabicFont[] = [
 	{
-		key: 'amiri',
-		name: 'Amiri',
-		family: "'Amiri Quran', 'Amiri', serif",
-		note: 'Naskh klasik. Ayat memakai Amiri Quran yang dibuat khusus untuk mushaf.',
-		noteEn: 'Classic naskh. Verses use Amiri Quran, made especially for the mushaf.'
-	},
-	{
 		key: 'scheherazade',
 		name: 'Scheherazade New',
 		family: "'Scheherazade New', serif",
 		note: 'Naskh yang jelas dan agak besar, harakatnya lega.',
 		noteEn: 'A clear, slightly larger naskh with roomy vowel marks.'
+	},
+	{
+		key: 'amiri',
+		name: 'Amiri',
+		family: "'Amiri Quran', 'Amiri', serif",
+		note: 'Naskh klasik. Ayat memakai Amiri Quran yang dibuat khusus untuk mushaf.',
+		noteEn: 'Classic naskh. Verses use Amiri Quran, made especially for the mushaf.'
 	},
 	{
 		key: 'noto',
@@ -48,4 +50,4 @@ export const ARABIC_FONTS: ArabicFont[] = [
 	}
 ];
 
-export const fontByKey = (k: string) => ARABIC_FONTS.find((f) => f.key === k) ?? ARABIC_FONTS[0];
+export const fontByKey = (k: string) => ARABIC_FONTS.find((f) => f.key === k) ?? ARABIC_FONTS.find((f) => f.key === DEFAULT_ARABIC_FONT)!;

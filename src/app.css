@@ -58,9 +58,10 @@
 
 	--f-disp: 'Fraunces Variable', Georgia, serif;
 	--f-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-	--f-ar: 'Amiri', 'Noto Naskh Arabic', serif;
+	/* bawaan Scheherazade New; pilihan lain lewat :root[data-arfont] di bawah (Lainnya > Huruf Arab) */
+	--f-ar: 'Scheherazade New', 'Noto Naskh Arabic', serif;
 	/* teks mushaf (rasm Utsmani dari quran.com): tanda waqaf dan harakat bertumpuk ditata khusus */
-	--f-quran: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', serif;
+	--f-quran: 'Scheherazade New', 'Noto Naskh Arabic', serif;
 
 	--nav-h: 66px;
 	--safe-b: env(safe-area-inset-bottom, 0px);
@@ -232,17 +233,18 @@ a {
 	font-variant-numeric: tabular-nums;
 }
 /* huruf Arab pilihan pengguna (Lainnya > Huruf Arab, src/lib/arabicFont.ts) */
-:root[data-arfont='scheherazade'] {
-	--f-ar: 'Scheherazade New', 'Amiri', serif;
-	--f-quran: 'Scheherazade New', 'Amiri Quran', serif;
+:root[data-arfont='amiri'] {
+	--f-ar: 'Amiri', 'Scheherazade New', serif;
+	/* ayat: Amiri Quran, versi Amiri yang ditata khusus untuk tanda mushaf */
+	--f-quran: 'Amiri Quran', 'Amiri', serif;
 }
 :root[data-arfont='noto'] {
-	--f-ar: 'Noto Naskh Arabic', 'Amiri', serif;
-	--f-quran: 'Noto Naskh Arabic', 'Amiri Quran', serif;
+	--f-ar: 'Noto Naskh Arabic', 'Scheherazade New', serif;
+	--f-quran: 'Noto Naskh Arabic', 'Scheherazade New', serif;
 }
 :root[data-arfont='harmattan'] {
-	--f-ar: 'Harmattan', 'Amiri', serif;
-	--f-quran: 'Harmattan', 'Amiri Quran', serif;
+	--f-ar: 'Harmattan', 'Scheherazade New', serif;
+	--f-quran: 'Harmattan', 'Scheherazade New', serif;
 }
 .ar {
 	font-family: var(--f-ar);

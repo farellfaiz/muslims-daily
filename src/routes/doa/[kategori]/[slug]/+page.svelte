@@ -7,7 +7,7 @@
 	import { withTransition as vt } from '#lib/transition.ts';
 	import { dateKey } from '#lib/date.ts';
 	import { isReading, SOURCES } from '#lib/data/doa.ts';
-	import { clock, doaPrefs, reading, toast, type ReadingPrefs } from '#lib/state/app.svelte.ts';
+	import { AR_SIZE, clampArSize, clock, doaPrefs, reading, toast, type ReadingPrefs } from '#lib/state/app.svelte.ts';
 
 	let { data } = $props();
 	const doa = $derived(data.doa);
@@ -37,7 +37,7 @@
 	function toggle(k: 'lat' | 'tr') {
 		vt(() => (reading.value = { ...opt, [k]: !opt[k] } as ReadingPrefs));
 	}
-	const resize = (delta: number) => (reading.value = { ...opt, size: Math.min(46, Math.max(22, opt.size + delta)) });
+	const resize = (dir: number) => (reading.value = { ...opt, size: clampArSize(opt.size + dir * AR_SIZE.step) });
 
 	function fav() {
 		// simpan status lama dulu: isFav ($derived) langsung berisi nilai baru setelah doaPrefs ditulis
@@ -99,8 +99,8 @@
 		<button class="opt" aria-pressed={opt.lat} onclick={() => toggle('lat')}>Latin</button>
 		<button class="opt" aria-pressed={opt.tr} onclick={() => toggle('tr')}>{tr('Terjemahan', 'Translation')}</button>
 		<span class="fs">
-			<button aria-label={tr('Perkecil huruf Arab', 'Smaller Arabic text')} onclick={() => resize(-3)}>A−</button>
-			<button aria-label={tr('Perbesar huruf Arab', 'Larger Arabic text')} onclick={() => resize(3)} class="big">A+</button>
+			<button aria-label={tr('Perkecil huruf Arab', 'Smaller Arabic text')} onclick={() => resize(-1)}>A−</button>
+			<button aria-label={tr('Perbesar huruf Arab', 'Larger Arabic text')} onclick={() => resize(1)} class="big">A+</button>
 		</span>
 	</div>
 </div>

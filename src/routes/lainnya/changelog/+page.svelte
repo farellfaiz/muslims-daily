@@ -1,0 +1,178 @@
+<script lang="ts">
+	import SubPage from '#lib/components/SubPage.svelte';
+	import { locale, tr } from '#lib/i18n.svelte.ts';
+
+	let { data } = $props();
+
+	// Warna dan nama kelompok; isi catatan tetap berbahasa Indonesia seperti di CHANGELOG.md.
+	const GROUPS: Record<string, { en: string; tone: string }> = {
+		Baru: { en: 'New', tone: 'peach' },
+		Diubah: { en: 'Changed', tone: 'navy' },
+		Diperbaiki: { en: 'Fixed', tone: 'gold' }
+	};
+	const group = (t: string) => GROUPS[t] ?? { en: t, tone: 'navy' };
+
+	const dateOf = (iso: string) =>
+		iso
+			? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`))
+			: '';
+</script>
+
+<SubPage
+	title="Changelog"
+	sub={tr(
+		'Apa saja yang baru dan berubah di tiap versi Muslims Daily.',
+		"What's new and what changed in each version of Muslims Daily. Notes are in Indonesian."
+	)}
+>
+	<ol class="tl">
+		{#each data.releases as r, i (r.version)}
+			<li class="rel">
+				<span class="dot" class:now={r.version === __APP_VERSION__} aria-hidden="true"></span>
+				<section class="card body">
+					<header class="rh">
+						<span class="ver num">v{r.version}</span>
+						{#if r.version === __APP_VERSION__}
+							<span class="chip cur">{tr('Versi kamu', 'Your version')}</span>
+						{:else if i === 0}
+							<span class="chip cur">{tr('Terbaru', 'Latest')}</span>
+						{/if}
+						<span class="date">{dateOf(r.date)}</span>
+					</header>
+					{#each r.groups as g, gi (gi)}
+						{#if g.title}
+							<div class="gt t-{group(g.title).tone}">{tr(g.title, group(g.title).en)}</div>
+						{/if}
+						<ul>
+							{#each g.items as item, k (k)}
+								<li lang="id">
+									{#each item as part, pi (pi)}{#if part.k === 'code'}<code>{part.v}</code>{:else if part.k === 'bold'}<strong
+												>{part.v}</strong
+											>{:else}{part.v}{/if}{/each}
+								</li>
+							{/each}
+						</ul>
+					{/each}
+				</section>
+			</li>
+		{/each}
+	</ol>
+</SubPage>
+
+<style>
+	/* garis waktu: titik per versi di sisi kiri, versi yang sedang dipakai diberi titik peach */
+	.tl {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 18px;
+		position: relative;
+	}
+	.tl::before {
+		content: '';
+		position: absolute;
+		left: 5px;
+		top: 18px;
+		bottom: 18px;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--line-strong);
+	}
+	.rel {
+		position: relative;
+		margin-bottom: 12px;
+	}
+	.dot {
+		position: absolute;
+		left: -18px;
+		top: 18px;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: var(--card);
+		border: 2px solid var(--navy);
+	}
+	.dot.now {
+		background: var(--peach);
+		border-color: var(--peach);
+		box-shadow: 0 0 0 4px var(--peach-soft);
+	}
+	.body {
+		padding: 14px 16px 12px;
+	}
+	.rh {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+		margin-bottom: 4px;
+	}
+	.ver {
+		font-family: var(--f-disp);
+		font-size: 20px;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+	}
+	.chip {
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 10.5px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.cur {
+		background: var(--peach-soft);
+		color: var(--peach-ink);
+	}
+	.date {
+		margin-left: auto;
+		font-size: 12px;
+		color: var(--ink3);
+		white-space: nowrap;
+	}
+	.gt {
+		display: inline-block;
+		margin-top: 10px;
+		padding: 3px 9px;
+		border-radius: 8px;
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		background: var(--navy-soft);
+		color: var(--navy);
+	}
+	.gt.t-peach {
+		background: var(--peach-soft);
+		color: var(--peach-ink);
+	}
+	.gt.t-gold {
+		background: var(--gold-soft);
+		color: var(--gold-ink);
+	}
+	ul {
+		margin: 6px 0 0;
+		padding-left: 18px;
+	}
+	ul li {
+		font-size: 13.5px;
+		line-height: 1.55;
+		color: var(--ink2);
+		margin: 4px 0;
+	}
+	ul li::marker {
+		color: var(--ink3);
+	}
+	code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.86em;
+		padding: 1px 5px;
+		border-radius: 6px;
+		background: var(--sunk);
+		color: var(--ink);
+		word-break: break-word;
+	}
+	strong {
+		color: var(--ink);
+	}
+</style>

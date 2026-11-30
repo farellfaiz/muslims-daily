@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
+	import ThemeArt from '#lib/components/ThemeArt.svelte';
 	import { trackerSummary } from '#lib/backup.ts';
 	import { formatLong } from '#lib/date.ts';
 	import { LANGS, lang, locale, prayerName, tr } from '#lib/i18n.svelte.ts';
@@ -7,7 +8,7 @@
 	import { arabicFont, backupMeta, settings, theme, tracker, type ThemeMode } from '#lib/state/app.svelte.ts';
 	import { fontByKey } from '#lib/arabicFont.ts';
 	import { install } from '#lib/state/install.svelte.ts';
-	import { adzanSummary } from '#lib/state/adzan.svelte.ts';
+	import { adzan } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 
 	const INSTALL_SUB = $derived({
@@ -23,48 +24,46 @@
 	);
 
 	const s = $derived(settings.value);
+	const arFont = $derived(fontByKey(arabicFont.value.key));
 
 	// Ringkasan pengaturan saat ini, ditampilkan sebagai subjudul tiap baris.
 	const method = $derived(METHODS.find((m) => m.key === s.method)?.name ?? '');
 	const adjusted = $derived(PRAYERS.filter((p) => s.adjust[p.key]));
-	const adjustSum = $derived(
-		adjusted.length
-			? adjusted.map((p) => `${prayerName(p.key)} ${s.adjust[p.key]! > 0 ? '+' : '−'}${Math.abs(s.adjust[p.key]!)}`).join(', ')
-			: tr('Tanpa koreksi', 'No adjustments')
-	);
 	const lastBackup = $derived(backupMeta.value.lastAt ? new Date(backupMeta.value.lastAt) : null);
 	const neverBackedUp = $derived(!lastBackup && trackerSummary(tracker.value).days > 0);
 
-	const ROWS: { href: string; icon: IconName; title: string; sub: string; warn?: boolean }[] = $derived([
-		{
-			href: '/lainnya/lokasi',
-			icon: 'pin',
-			title: tr('Lokasi jadwal salat', 'Prayer times location'),
-			sub: s.place === 'gps' ? tr('Lokasi saya (GPS)', 'My location (GPS)') : s.label
-		},
-		{
-			href: '/lainnya/metode',
-			icon: 'sun',
-			title: tr('Metode perhitungan', 'Calculation method'),
-			sub: `${method} · ${prayerName('ashar')} ${s.madhab === 'hanafi' ? 'Hanafi' : "Syafi'i"}`
-		},
-		{ href: '/lainnya/adzan', icon: 'bell', title: tr('Notifikasi adzan', 'Adhan notifications'), sub: adzanSummary() || ' ' },
+	const place = $derived(s.place === 'gps' ? tr('Lokasi saya (GPS)', 'My location (GPS)') : s.label);
+	const madhab = $derived(s.madhab === 'hanafi' ? 'Hanafi' : "Syafi'i");
+
+	// Status adzan dalam satu-dua kata untuk ubin; `bad` = perlu perhatian (diberi warna rose).
+	const adzanTile = $derived.by((): { sub: string; bad: boolean } => {
+		if (!adzan.ready) return { sub: ' ', bad: false };
+		if (adzan.support === 'unsupported') return { sub: tr('Tidak didukung', 'Not supported'), bad: false };
+		if (adzan.support === 'ios-install') return { sub: tr('Install dulu', 'Install first'), bad: true };
+		if (adzan.permission === 'denied') return { sub: tr('Izin ditolak', 'Blocked'), bad: true };
+		if (!adzan.active) return { sub: tr('Mati', 'Off'), bad: false };
+		const on = Object.values(adzan.prefs.on).filter(Boolean).length;
+		return { sub: tr(`${on} waktu`, `${on} ${on === 1 ? 'prayer' : 'prayers'}`), bad: false };
+	});
+
+	// Tiga ubin di bawah ringkasan jadwal: subjudulnya singkat karena ubinnya kecil.
+	const TILES: { href: string; icon: IconName; title: string; sub: string; tone: string; bad?: boolean }[] = $derived([
+		{ href: '/lainnya/metode', icon: 'sun', title: tr('Metode', 'Method'), sub: `${prayerName('ashar')} ${madhab}`, tone: 'gold' },
 		{
 			href: '/lainnya/koreksi',
 			icon: 'sliders',
-			title: tr('Koreksi jadwal', 'Time adjustments'),
-			sub: `${adjustSum} · ${tr(`imsak ${s.imsak} menit`, `imsak ${s.imsak} min`)}`
+			title: tr('Koreksi', 'Adjust'),
+			sub: adjusted.length ? tr(`${adjusted.length} waktu`, `${adjusted.length} prayers`) : tr('Tanpa koreksi', 'None'),
+			tone: 'navy'
 		},
-		{
-			href: '/lainnya/cadangan',
-			icon: 'download',
-			title: tr('Cadangan data', 'Data backup'),
-			sub: lastBackup
-				? tr(`Terakhir ${formatLong(lastBackup, locale())}`, `Last backup ${formatLong(lastBackup, locale())}`)
-				: tr('Belum pernah dicadangkan', 'Never backed up'),
-			warn: neverBackedUp
-		}
+		{ href: '/lainnya/adzan', icon: 'bell', title: 'Adzan', sub: adzanTile.sub, tone: 'peach', bad: adzanTile.bad }
 	]);
+
+	const backupSub = $derived(
+		lastBackup
+			? tr(`Terakhir ${formatLong(lastBackup, locale())}`, `Last backup ${formatLong(lastBackup, locale())}`)
+			: tr('Belum pernah dicadangkan', 'Never backed up')
+	);
 
 	const THEMES: [ThemeMode, string, 'device' | 'sun' | 'moon'][] = $derived([
 		['system', 'Device', 'device'],
@@ -129,19 +128,105 @@
 </header>
 
 {#if install.ready && !install.standalone}
-	<div class="card list">
-		<button class="row press" onclick={() => install.ask()}>
-			<span class="ico"><Icon name="device" size={19} /></span>
-			<span class="grow">
-				<span class="rt">{tr('Pasang di layar utama', 'Install to home screen')}</span>
-				<span class="rs">{installSub}</span>
-			</span>
-			<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
-		</button>
-	</div>
+	<!-- Banner install: pintu lengkung seperti ikon aplikasi, seluruh kartu bisa diketuk. -->
+	<button class="banner press" onclick={() => install.ask()}>
+		<svg class="door" viewBox="0 0 40 48" aria-hidden="true">
+			<path d="M3 48V21C3 11 11 5 20 1C29 5 37 11 37 21V48Z" fill="#d3e4f3" />
+			<circle cx="24" cy="22" r="5" fill="#eda07d" />
+			<path d="M3 48V38C12 33 26 33 37 37V48Z" fill="#fdf3ea" />
+			<path d="M3 48V21C3 11 11 5 20 1C29 5 37 11 37 21V48" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" />
+		</svg>
+		<span class="grow">
+			<span class="bt">{install.installed ? tr('Muslims Daily sudah terpasang', 'Muslims Daily is installed') : 'Install Muslims Daily'}</span>
+			<span class="bs">{installSub}</span>
+		</span>
+		{#if !install.installed}<span class="pill">Install</span>{/if}
+	</button>
 {/if}
 
+<section class="card group">
+	<div class="label">{tr('Tampilan', 'Appearance')}</div>
+	<!-- Huruf Arab paling atas: ubin pintu lengkung (seperti menu Beranda) berisi contoh huruf yang sedang dipakai. -->
+	<a class="font press" href="/lainnya/huruf">
+		<span class="arch" lang="ar" style:font-family={arFont.family}>بِسْمِ</span>
+		<span class="grow">
+			<span class="ft">{tr('Huruf Arab', 'Arabic font')}</span>
+			<span class="fn">{arFont.name}</span>
+		</span>
+		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+	</a>
+
+	<div class="blk">
+		<div class="label">{tr('Tema', 'Theme')}</div>
+		<div class="themes" role="radiogroup" aria-label={tr('Tema tampilan', 'Theme')}>
+			{#each THEMES as [m, name, icon] (m)}
+				{@const on = theme.value.mode === m}
+				<button class="tt press" role="radio" aria-checked={on} onclick={() => (theme.value = { mode: m })}>
+					<span class="art"><ThemeArt mode={m} /></span>
+					<span class="tn"><Icon name={icon} size={14} />{name}</span>
+					<span class="ck" aria-hidden="true"><Icon name="check" size={11} stroke={3} /></span>
+				</button>
+			{/each}
+		</div>
+		<p class="hint">
+			{tr('Mode gelap nyaman untuk tahajud dan membaca doa di malam hari.', 'Dark mode is easy on the eyes for tahajjud and reading duas at night.')}
+		</p>
+	</div>
+
+	<div class="blk">
+		<div class="label">Bahasa · Language</div>
+		<!-- indikator putih meluncur ke bahasa yang dipilih -->
+		<div
+			class="langs"
+			role="radiogroup"
+			aria-label="Bahasa · Language"
+			style:--n={LANGS.length}
+			style:--i={Math.max(0, LANGS.findIndex((l) => l.code === lang.value.code))}
+		>
+			<span class="thumb" aria-hidden="true"></span>
+			{#each LANGS as l (l.code)}
+				<button role="radio" aria-checked={lang.value.code === l.code} lang={l.code} onclick={() => (lang.value = { code: l.code })}>
+					<span class="code">{l.code.toUpperCase()}</span>{l.label}
+				</button>
+			{/each}
+		</div>
+		<p class="hint">
+			{tr("Isi doa, dzikir, dan terjemahan Al-Qur'an tetap berbahasa Indonesia.", 'Duas, dhikr, and Quran translations stay in Indonesian.')}
+		</p>
+	</div>
+</section>
+
+<!-- Ringkasan jadwal salat: lokasi dan metode dalam satu kartu, lalu tiga ubin pengaturan jadwal. -->
+<section class="card sched" aria-label={tr('Pengaturan jadwal salat', 'Prayer times settings')}>
+	<a class="sr press" href="/lainnya/lokasi">
+		<span class="ico"><Icon name="pin" size={19} /></span>
+		<span class="grow">
+			<span class="rt">{place}</span>
+			<span class="rs">{method} · {madhab} · {tr(`imsak ${s.imsak} menit`, `imsak ${s.imsak} min`)}</span>
+		</span>
+		<span class="chg">{tr('Ubah', 'Change')}</span>
+	</a>
+	<div class="tiles">
+		{#each TILES as t (t.href)}
+			<a class="tile press t-{t.bad ? 'rose' : t.tone}" href={t.href}>
+				{#if t.bad}<span class="dot" aria-hidden="true"></span>{/if}
+				<span class="ti-ico"><Icon name={t.icon} size={17} /></span>
+				<span class="tt2">{t.title}</span>
+				<span class="ts">{t.sub}</span>
+			</a>
+		{/each}
+	</div>
+</section>
+
 <div class="card list">
+	<a class="row press" href="/lainnya/cadangan">
+		<span class="ico" class:t-peach={neverBackedUp}><Icon name="download" size={19} /></span>
+		<span class="grow">
+			<span class="rt">{tr('Cadangan data', 'Data backup')}</span>
+			<span class="rs" class:warn={neverBackedUp}>{backupSub}</span>
+		</span>
+		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+	</a>
 	<button class="row press" data-tour="tour" onclick={() => tour.start()}>
 		<span class="ico"><Icon name="flag" size={19} /></span>
 		<span class="grow">
@@ -151,48 +236,6 @@
 		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
 	</button>
 </div>
-
-<nav class="card list" aria-label={tr('Pengaturan jadwal dan data', 'Schedule and data settings')}>
-	{#each ROWS as r (r.href)}
-		<a class="row press" href={r.href}>
-			<span class="ico"><Icon name={r.icon} size={19} /></span>
-			<span class="grow">
-				<span class="rt">{r.title}</span>
-				<span class="rs" class:warn={r.warn}>{r.sub}</span>
-			</span>
-			<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
-		</a>
-	{/each}
-</nav>
-
-<section class="card group">
-	<div class="label">{tr('Tampilan', 'Appearance')}</div>
-	<div class="seg wide" role="group" aria-label={tr('Tema tampilan', 'Theme')}>
-		{#each THEMES as [m, name, icon] (m)}
-			<button class="ti" aria-pressed={theme.value.mode === m} onclick={() => (theme.value = { mode: m })}><Icon name={icon} size={16} />{name}</button>
-		{/each}
-	</div>
-	<p class="hint">
-		{tr('Mode gelap nyaman untuk tahajud dan membaca doa di malam hari.', 'Dark mode is easy on the eyes for tahajjud and reading duas at night.')}
-	</p>
-
-	<div class="label mt">{tr('Huruf Arab', 'Arabic font')}</div>
-	<a class="font press" href="/lainnya/huruf">
-		<span class="fa" lang="ar" style:font-family={fontByKey(arabicFont.value.key).family}>بِسْمِ ٱللَّهِ</span>
-		<span class="grow">{fontByKey(arabicFont.value.key).name}</span>
-		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
-	</a>
-
-	<div class="label mt">Bahasa · Language</div>
-	<div class="seg wide" role="group" aria-label="Bahasa · Language">
-		{#each LANGS as l (l.code)}
-			<button aria-pressed={lang.value.code === l.code} lang={l.code} onclick={() => (lang.value = { code: l.code })}>{l.label}</button>
-		{/each}
-	</div>
-	<p class="hint">
-		{tr("Isi doa, dzikir, dan terjemahan Al-Qur'an tetap berbahasa Indonesia.", 'Duas, dhikr, and Quran translations stay in Indonesian.')}
-	</p>
-</section>
 
 <div class="sec-h"><h2>{tr('Tentang', 'About')}</h2></div>
 <section class="card about">
@@ -212,6 +255,12 @@
 	<span class="grow">{tr('Kredit', 'Credits')}</span>
 	<Icon name="chevron" size={16} />
 </button>
+<a class="card credits-btn press" href="/lainnya/changelog">
+	<Icon name="list" size={18} />
+	<span class="grow">Changelog</span>
+	<span class="vtag num">v{__APP_VERSION__}</span>
+	<Icon name="chevron" size={16} />
+</a>
 <p class="ver num">Muslims Daily v{__APP_VERSION__}{__APP_COMMIT__ ? ` · ${__APP_COMMIT__}` : ''}</p>
 
 <dialog
@@ -238,21 +287,62 @@
 	.font {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		margin-top: 8px;
-		padding: 8px 12px;
-		border-radius: 12px;
+		gap: 14px;
+		margin-top: 10px;
+		padding: 10px 14px 10px 10px;
+		border-radius: 16px;
+		background: linear-gradient(120deg, var(--card) 40%, var(--navy-soft));
 		border: 1px solid var(--line);
 		color: var(--ink);
-		font-weight: 700;
-		font-size: 14px;
 		text-decoration: none;
 	}
-	.fa {
-		font-size: 22px;
-		line-height: 1.7;
+	.font:hover .arch {
+		transform: translateY(-1px);
+	}
+	/* pintu lengkung seperti ikon aplikasi, dengan garis lengkung tipis di dalamnya */
+	.arch {
+		position: relative;
+		width: 58px;
+		height: 64px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		padding-top: 8px;
+		border-radius: 999px 999px 14px 14px;
+		background: linear-gradient(180deg, var(--card) -30%, var(--navy-soft) 85%);
+		border: 1px solid var(--line);
+		box-shadow: var(--shadow);
 		color: var(--navy);
+		font-size: 21px;
+		line-height: 1;
 		direction: rtl;
+		transition: transform 0.25s var(--ease);
+	}
+	.arch::after {
+		content: '';
+		position: absolute;
+		inset: 4px;
+		border-radius: inherit;
+		border: 1px solid currentColor;
+		opacity: 0.16;
+		pointer-events: none;
+	}
+	.ft {
+		display: block;
+		font-weight: 700;
+		font-size: 15px;
+	}
+	.fn {
+		display: block;
+		margin-top: 2px;
+		font-size: 12.5px;
+		color: var(--ink2);
+	}
+	/* blok berikutnya dipisah garis tipis supaya kelompoknya terbaca */
+	.blk {
+		margin-top: 16px;
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
 	}
 	.list {
 		padding: 4px 0;
@@ -306,6 +396,140 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.ico.t-peach {
+		background: var(--peach-soft);
+		color: var(--peach-ink);
+	}
+	/* ---- banner install ---- */
+	.banner {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		margin-bottom: 12px;
+		padding: 14px 14px 14px 16px;
+		border-radius: var(--r-md);
+		background: var(--navy);
+		color: var(--on-navy);
+		text-align: left;
+		box-shadow: var(--shadow);
+	}
+	.door {
+		width: 40px;
+		height: 48px;
+		flex: none;
+	}
+	.bt {
+		display: block;
+		font-weight: 700;
+		font-size: 15px;
+	}
+	.bs {
+		display: block;
+		margin-top: 2px;
+		font-size: 12.5px;
+		opacity: 0.78;
+	}
+	.pill {
+		flex: none;
+		padding: 7px 13px;
+		border-radius: 999px;
+		background: var(--peach-sun);
+		color: #4a2414;
+		font-size: 12.5px;
+		font-weight: 800;
+	}
+	/* ---- ringkasan jadwal ---- */
+	.sched {
+		padding: 6px 12px 12px;
+		margin-bottom: 12px;
+	}
+	.sr {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 8px 2px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.chg {
+		flex: none;
+		padding: 5px 11px;
+		border-radius: 999px;
+		background: var(--navy-soft);
+		color: var(--navy);
+		font-size: 12px;
+		font-weight: 700;
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+		margin-top: 6px;
+	}
+	.tile {
+		--tint: var(--navy-soft);
+		--tint-ink: var(--navy);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2px;
+		padding: 11px 6px 10px;
+		border-radius: 14px;
+		background: var(--sunk);
+		color: var(--ink);
+		text-decoration: none;
+		text-align: center;
+	}
+	.tile.t-gold {
+		--tint: var(--gold-soft);
+		--tint-ink: var(--gold-ink);
+	}
+	.tile.t-peach {
+		--tint: var(--peach-soft);
+		--tint-ink: var(--peach-ink);
+	}
+	.tile.t-rose {
+		--tint: var(--card);
+		--tint-ink: var(--rose);
+		background: var(--rose-soft);
+	}
+	.ti-ico {
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		margin-bottom: 4px;
+		border-radius: 10px;
+		background: var(--tint);
+		color: var(--tint-ink);
+	}
+	.tt2 {
+		font-size: 12.5px;
+		font-weight: 700;
+	}
+	.ts {
+		max-width: 100%;
+		font-size: 11px;
+		color: var(--ink2);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.tile.t-rose .ts {
+		color: var(--rose);
+		font-weight: 700;
+	}
+	.dot {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--rose);
+	}
 	.rs.warn {
 		color: var(--peach-ink);
 		font-weight: 600;
@@ -340,22 +564,124 @@
 		margin: 12px 0 0;
 		line-height: 1.5;
 	}
-	.mt {
-		margin-top: 18px;
+	/* ---- tema: tiga ubin bergambar ---- */
+	.themes {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 8px;
+		margin-top: 10px;
 	}
-	.wide {
+	.tt {
+		position: relative;
 		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 6px 9px;
+		border-radius: 16px;
+		border: 1px solid var(--line);
+		background: var(--sunk);
+		color: var(--ink2);
+		transition:
+			border-color 0.25s var(--ease),
+			background 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			color 0.25s var(--ease);
+	}
+	.tt[aria-checked='true'] {
+		background: var(--card);
+		border-color: var(--navy);
+		box-shadow:
+			0 0 0 1px var(--navy),
+			var(--shadow);
+		color: var(--ink);
+	}
+	.art {
 		width: 100%;
-		margin-top: 8px;
+		max-width: 78px;
+		transition: transform 0.3s var(--ease);
 	}
-	.wide button {
-		flex: 1;
+	.tt[aria-checked='true'] .art {
+		transform: translateY(-1px) scale(1.04);
 	}
-	.ti {
+	.tn {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		font-size: 12px;
+		font-weight: 700;
+	}
+	.ck {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		width: 18px;
+		height: 18px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--navy);
+		color: var(--on-navy);
+		opacity: 0;
+		transform: scale(0.5);
+		transition:
+			opacity 0.2s var(--ease),
+			transform 0.3s var(--ease);
+	}
+	.tt[aria-checked='true'] .ck {
+		opacity: 1;
+		transform: none;
+	}
+	/* ---- bahasa: segmented dengan indikator meluncur ---- */
+	.langs {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(var(--n), 1fr);
+		margin-top: 10px;
+		padding: 4px;
+		border-radius: 14px;
+		background: var(--sunk);
+	}
+	.thumb {
+		position: absolute;
+		top: 4px;
+		bottom: 4px;
+		left: 4px;
+		width: calc((100% - 8px) / var(--n));
+		border-radius: 10px;
+		background: var(--card);
+		box-shadow: var(--shadow);
+		transform: translateX(calc(var(--i) * 100%));
+		transition: transform 0.35s var(--ease);
+	}
+	.langs button {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 6px;
+		gap: 8px;
+		height: 38px;
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--ink3);
+		transition: color 0.25s var(--ease);
+	}
+	.langs button[aria-checked='true'] {
+		color: var(--ink);
+	}
+	.code {
+		padding: 2px 6px;
+		border-radius: 6px;
+		font-size: 10px;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		background: var(--line);
+		color: var(--ink3);
+		transition: all 0.25s var(--ease);
+	}
+	.langs button[aria-checked='true'] .code {
+		background: var(--navy);
+		color: var(--on-navy);
 	}
 	.about {
 		display: flex;
@@ -380,6 +706,15 @@
 		color: var(--navy);
 		font-weight: 700;
 		font-size: 14.5px;
+	}
+	.credits-btn + .credits-btn {
+		margin-top: 8px;
+		text-decoration: none;
+	}
+	.vtag {
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--ink3);
 	}
 	.credits-btn .grow {
 		color: var(--ink);

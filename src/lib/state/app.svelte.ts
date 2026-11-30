@@ -6,7 +6,7 @@ import { emptyProgress, type DzikirProgress } from '#lib/dzikirProgress.ts';
 import { Persisted } from './persisted.svelte.ts';
 import { DEFAULT_DZIKIR_PREFS, type DzikirPrefs } from '#lib/salatVersi.ts';
 import type { Koleksi } from '#lib/koleksi.ts';
-import type { ArabicFontKey } from '#lib/arabicFont.ts';
+import { DEFAULT_ARABIC_FONT, type ArabicFontKey } from '#lib/arabicFont.ts';
 
 export interface Settings {
 	/** id kota dari daftar, atau 'gps' bila memakai lokasi perangkat */
@@ -64,7 +64,11 @@ export const doaPrefs = new Persisted<DoaPrefs>('doa', {
 	koleksi: []
 });
 
-export const reading = new Persisted<ReadingPrefs>('reading', { lat: true, tr: true, wbw: false, size: 30, opts: false });
+/** Ukuran huruf Arab: bawaan, batas, dan langkah tombol A−/A+. Berlaku untuk semua teks Arab (lihat --ar-scale). */
+export const AR_SIZE = { def: 30, min: 22, max: 46, step: 3 } as const;
+export const clampArSize = (n: number) => Math.min(AR_SIZE.max, Math.max(AR_SIZE.min, Math.round(n)));
+
+export const reading = new Persisted<ReadingPrefs>('reading', { lat: true, tr: true, wbw: false, size: AR_SIZE.def, opts: false });
 
 /** Posisi terakhir membaca Al-Qur'an: surat dan ayat (0 = belum pernah). */
 export const quranLast = new Persisted<{ s: number; a: number }>('quran', { s: 0, a: 0 });
@@ -79,8 +83,14 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 /** Tema tampilan. 'system' mengikuti pengaturan HP. Dibaca juga oleh skrip kecil di app.html. */
 export const theme = new Persisted<{ mode: ThemeMode }>('theme', { mode: 'light' });
 
-/** Huruf Arab pilihan (lihat src/lib/arabicFont.ts). Dibaca juga oleh skrip kecil di app.html. */
-export const arabicFont = new Persisted<{ key: ArabicFontKey }>('arfont', { key: 'amiri' });
+/**
+ * Huruf Arab pilihan (lihat src/lib/arabicFont.ts). `key` dibaca juga oleh skrip kecil di app.html;
+ * `preview`: kartu pratinjau di Lainnya > Huruf Arab sedang terbuka (bawaan: tertutup).
+ */
+export const arabicFont = new Persisted<{ key: ArabicFontKey; preview: boolean }>('arfont', {
+	key: DEFAULT_ARABIC_FONT,
+	preview: false
+});
 
 /** Kapan terakhir pengguna menyimpan file cadangan (ISO). Kosong = belum pernah. */
 export const backupMeta = new Persisted<{ lastAt: string }>('backup', { lastAt: '' });

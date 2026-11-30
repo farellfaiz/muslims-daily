@@ -356,7 +356,7 @@
 		position: relative;
 	}
 	.feature .ar {
-		font-size: 26px;
+		font-size: calc(26px * var(--ar-scale, 1));
 		margin: 8px 0 4px;
 	}
 	.ayat::before {
@@ -367,7 +367,7 @@
 	}
 	.ayat .ar {
 		font-family: var(--f-quran);
-		font-size: 24px;
+		font-size: calc(24px * var(--ar-scale, 1));
 		line-height: 2.2;
 	}
 	.ayat .end {

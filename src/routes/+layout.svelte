@@ -1,10 +1,10 @@
 <script lang="ts">
 	import '@fontsource-variable/fraunces/opsz.css';
 	import '@fontsource-variable/plus-jakarta-sans';
+	import '@fontsource/scheherazade-new/arabic-400.css';
+	// Font Arab lain hanya diunduh browser bila dipilih atau dipratinjau (Lainnya > Huruf Arab).
 	import '@fontsource/amiri/arabic-400.css';
 	import '@fontsource/amiri-quran/arabic-400.css';
-	// Font Arab lain hanya diunduh browser bila dipilih atau dipratinjau (Lainnya > Huruf Arab).
-	import '@fontsource/scheherazade-new/arabic-400.css';
 	import '@fontsource/noto-naskh-arabic/arabic-400.css';
 	import '@fontsource/harmattan/arabic-400.css';
 	import '../app.css';
@@ -17,7 +17,7 @@
 	import InstallSheet from '#lib/components/InstallSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import Tour from '#lib/components/Tour.svelte';
-	import { arabicFont, clock, theme } from '#lib/state/app.svelte.ts';
+	import { AR_SIZE, arabicFont, clock, reading, theme } from '#lib/state/app.svelte.ts';
 	import { install } from '#lib/state/install.svelte.ts';
 	import { adzan } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
@@ -46,11 +46,15 @@
 		document.documentElement.lang = lang.value.code;
 	});
 
-	// Huruf Arab pilihan: atribut data-arfont di <html> (bawaan Amiri tanpa atribut).
+	// Huruf Arab pilihan: atribut data-arfont di <html> (bawaan Scheherazade New, lihat app.css).
 	$effect(() => {
-		const k = arabicFont.value.key;
-		if (k === 'amiri') delete document.documentElement.dataset.arfont;
-		else document.documentElement.dataset.arfont = k;
+		document.documentElement.dataset.arfont = arabicFont.value.key;
+	});
+
+	// Ukuran huruf Arab global: teks Arab berukuran tetap (mis. kartu beranda) dikali --ar-scale;
+	// layar baca memakai ukurannya langsung.
+	$effect(() => {
+		document.documentElement.style.setProperty('--ar-scale', String(reading.value.size / AR_SIZE.def));
 	});
 
 	// Tema: atribut data-theme di <html> + warna bilah status mengikuti latar halaman.

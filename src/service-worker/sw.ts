@@ -37,9 +37,9 @@ registerRoute(
 	new CacheFirst({ cacheName: 'quran-surat', plugins: [new ExpirationPlugin({ maxEntries: 120 })] })
 );
 
-// Font Arab pilihan (selain Amiri) disimpan saat pertama dipakai, supaya tetap tampil saat offline.
+// Font Arab pilihan (selain bawaan Scheherazade New) disimpan saat pertama dipakai, supaya tetap tampil saat offline.
 registerRoute(
-	({ url }) => /(scheherazade|noto-naskh|harmattan)[^/]*\.woff2?$/.test(url.pathname),
+	({ url }) => /(amiri|noto-naskh|harmattan)[^/]*\.woff2?$/.test(url.pathname),
 	new CacheFirst({ cacheName: 'font-arab', plugins: [new ExpirationPlugin({ maxEntries: 12 })] })
 );
 
