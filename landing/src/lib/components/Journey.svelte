@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { APP_URL, REPO_URL } from '#lib/config.ts';
+	import { launch } from '#lib/launch.ts';
 	import { isEn, tr } from '#lib/i18n.svelte.ts';
 	import { clamp, lerp, motionOn, onFrame, range, requestFrame, smooth, styler } from '#lib/scroll.ts';
 	import data from '#lib/screens.json';
@@ -337,7 +338,7 @@
 					{/if}
 				</p>
 				<div class="cta">
-					<a class="btn primary" href={APP_URL}>{tr('Buka aplikasi', 'Open app')} <Icon name="arrow" size={18} /></a>
+					<a class="btn primary" href={APP_URL} use:launch>{tr('Buka aplikasi', 'Open app')} <Icon name="arrow" size={18} /></a>
 					<a class="btn ghost" href={REPO_URL}><Icon name="github" size={18} /> {tr('Lihat kodenya', 'See the code')}</a>
 				</div>
 				<p class="note">

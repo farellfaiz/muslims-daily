@@ -298,3 +298,99 @@ svg.i {
 		scroll-behavior: auto !important;
 	}
 }
+
+/* Transisi "Buka aplikasi" (lib/launch.ts): langit, pintu lengkung tergambar, matahari terbit, masuk lewat pintu. */
+.launch {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	overflow: hidden;
+}
+.launch .l-sky {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, var(--sky) 0%, var(--sky) 55%, var(--cream) 100%);
+	clip-path: circle(0 at var(--x) var(--y));
+	transition: clip-path 0.8s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.launch.open .l-sky {
+	clip-path: circle(var(--r) at var(--x) var(--y));
+}
+.launch .l-stage {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	/* Titik masuk: kira-kira tengah ambang pintu. */
+	transform-origin: 50% calc(50% - 30px);
+	transition:
+		transform 0.5s cubic-bezier(0.6, 0, 0.8, 0.2),
+		opacity 0.35s 0.15s;
+}
+.launch.leave .l-stage {
+	transform: scale(9);
+	opacity: 0;
+}
+.launch .l-door {
+	width: 116px;
+	height: 148.5px;
+	overflow: visible;
+}
+.launch .l-line {
+	fill: none;
+	stroke: var(--navy);
+	stroke-width: 1.8;
+	stroke-linejoin: round;
+	stroke-dasharray: 1 2;
+	stroke-dashoffset: 1;
+}
+.launch.open .l-line {
+	transition: stroke-dashoffset 1.1s cubic-bezier(0.55, 0, 0.25, 1) 0.45s;
+	stroke-dashoffset: 0;
+}
+.launch .l-in,
+.launch .l-hill {
+	opacity: 0;
+}
+.launch .l-in {
+	fill: var(--navy-soft);
+}
+.launch.open .l-in,
+.launch.open .l-hill {
+	transition: opacity 0.6s ease 1.15s;
+	opacity: 1;
+}
+.launch .l-sun {
+	fill: var(--peach-sun);
+	transform: translateY(56px);
+}
+.launch.open .l-sun {
+	transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 1.3s;
+	transform: none;
+}
+.launch .l-hill {
+	fill: var(--cream);
+}
+.launch .l-name {
+	margin: 26px 0 0;
+	font-size: 24px;
+	letter-spacing: 0.01em;
+	color: var(--ink);
+	opacity: 0;
+	transform: translateY(8px);
+	filter: blur(6px);
+}
+/*
+	Hanya opacity, transform, dan blur: animasi letter-spacing mengubah lebar teks,
+	grid ikut menghitung ulang posisi tengah, dan pintunya bergetar subpiksel.
+*/
+.launch.open .l-name {
+	transition:
+		opacity 0.9s ease 1.55s,
+		transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 1.55s,
+		filter 0.9s ease 1.55s;
+	opacity: 1;
+	transform: none;
+	filter: none;
+}

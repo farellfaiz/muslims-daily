@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { tr } from '#lib/i18n.svelte.ts';
+	import { isEn, tr } from '#lib/i18n.svelte.ts';
 	import { motionOn, onFrame, range, reveal, styler } from '#lib/scroll.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
@@ -10,11 +10,12 @@
 	*/
 	const WORDS = $derived(
 		tr(
-			'Tanpa akun. Tanpa iklan. Tanpa pelacakan. Catatan ibadahmu hanya tersimpan di HP-mu sendiri.',
-			'No account. No ads. No tracking. Your worship log stays on your own phone.'
+			'Nggak pakai akun, iklan, atau pelacak. Catatan ibadahmu cuma ada di HP-mu sendiri.',
+			'No accounts, ads, or trackers. Your worship log lives only on your phone.'
 		).split(' ')
 	);
-	const HOT = new Set([1, 3, 5]);
+	// Indeks kata yang disorot: akun, iklan, pelacak (ID) / accounts, ads, trackers (EN).
+	const HOT = $derived(new Set(isEn() ? [1, 2, 4] : [2, 3, 5]));
 
 	const FACTS: { icon: IconName; title: string; text: string }[] = $derived([
 		{
@@ -37,8 +38,8 @@
 			icon: 'code',
 			title: tr('Bisa diperiksa', 'Open to inspect'),
 			text: tr(
-				'Kodenya terbuka di GitHub. Siapa pun bisa melihat apa saja yang dilakukan aplikasinya.',
-				'The code is open on GitHub. Anyone can see exactly what the app does.'
+				'Kodenya ada di GitHub, jadi apa saja yang dilakukan app ini bisa dicek sendiri.',
+				'The code is on GitHub, so you can check what the app does yourself.'
 			)
 		}
 	]);

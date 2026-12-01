@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { APP_URL } from '#lib/config.ts';
+	import { launch } from '#lib/launch.ts';
 	import { prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { reveal } from '#lib/scroll.ts';
@@ -11,7 +12,7 @@
 	<div class="wrap inner rv" use:reveal>
 		<img src="/icons/icon-192.png" alt="" width="84" height="84" />
 		<h2 class="h2" id="close-h">{tr('Mulai dari salat berikutnya', 'Start with your next prayer')}</h2>
-		<p class="sub">{tr('Buat kamu yang sedang belajar istiqamah.', 'For anyone learning to stay consistent.')}</p>
+		<p class="sub">{tr('Untuk kamu yang sedang belajar istiqamah.', 'For anyone learning to stay consistent.')}</p>
 		<p class="live" aria-live="off">
 			{#if live.next && live.now}
 				<span class="pulse" aria-hidden="true"></span>
@@ -23,7 +24,7 @@
 			{/if}
 		</p>
 		<div class="cta">
-			<a class="btn primary" href={APP_URL}>{tr('Buka aplikasi', 'Open app')} <Icon name="arrow" size={18} /></a>
+			<a class="btn primary" href={APP_URL} use:launch>{tr('Buka aplikasi', 'Open app')} <Icon name="arrow" size={18} /></a>
 			<a class="btn ghost" href="#install">{tr('Cara install', 'How to install')}</a>
 		</div>
 	</div>
