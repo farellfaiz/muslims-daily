@@ -32,7 +32,15 @@
 	</div>
 {:else}
 	<div class="skel" aria-busy="true" aria-label={tr('Memuat doa', 'Loading duas')}>
-		{#each { length: 8 } as _, i (i)}<div class="card"></div>{/each}
+		{#each { length: 8 } as _, i (i)}
+			<!-- kerangka kartu doa: ikon, dua baris judul, keterangan; kilau bergantian -->
+			<div class="card" style:--d="{i * 0.08}s">
+				<span class="shimmer s-ic"></span>
+				<span class="shimmer s-t"></span>
+				<span class="shimmer s-t2"></span>
+				<span class="shimmer s-m"></span>
+			</div>
+		{/each}
 	</div>
 {/if}
 
@@ -46,14 +54,33 @@
 	}
 	.skel .card {
 		height: 118px;
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		padding: 14px;
 		box-shadow: none;
-		background: var(--sunk);
-		animation: pulse 1.2s ease-in-out infinite alternate;
 	}
-	@keyframes pulse {
-		to {
-			opacity: 0.55;
-		}
+	.skel .shimmer {
+		display: block;
+		animation-delay: var(--d);
+	}
+	.s-ic {
+		width: 34px;
+		height: 34px;
+		margin-bottom: auto;
+		border-radius: 11px;
+	}
+	.s-t {
+		width: 86%;
+		height: 11px;
+	}
+	.s-t2 {
+		width: 58%;
+		height: 11px;
+	}
+	.s-m {
+		width: 34%;
+		height: 8px;
 	}
 	.msg {
 		margin-top: 24px;

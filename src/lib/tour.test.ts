@@ -1,34 +1,54 @@
 import { describe, expect, it } from 'vitest';
-import { cardTop, GAP, spotlight, TOUR_STEPS } from './tour.ts';
+import { cardTop, GAP, spotlight, TOUR_FULL, TOUR_SHORT } from './tour.ts';
 
 /** isi semua file .svelte di src, untuk memastikan setiap target tour benar-benar ada */
 const sources = Object.values(
 	import.meta.glob<string>('/src/**/*.svelte', { query: '?raw', import: 'default', eager: true })
 );
 
-describe('langkah tour', () => {
-	it('menemukan file komponen', () => expect(sources.length).toBeGreaterThan(20));
+for (const [name, steps] of [
+	['singkat', TOUR_SHORT],
+	['lengkap', TOUR_FULL]
+] as const) {
+	describe(`langkah tour ${name}`, () => {
+		it('menemukan file komponen', () => expect(sources.length).toBeGreaterThan(20));
 
-	it('setiap target punya elemen data-tour di kode', () => {
-		for (const s of TOUR_STEPS) {
-			expect(sources.some((src) => src.includes(`data-tour="${s.target}"`)), s.target).toBe(true);
-		}
+		it('setiap target punya elemen data-tour di kode', () => {
+			for (const s of steps) {
+				// ditulis langsung (data-tour="x") atau lewat ekspresi (data-tour={i === 0 ? 'x' : undefined})
+				const re = new RegExp(`data-tour=(\\{[^}]*)?["']${s.target}["']`);
+				expect(sources.some((src) => re.test(src)), s.target).toBe(true);
+			}
+		});
+
+		it('target unik dan langkah terakhir menunjuk tombol ulang tour', () => {
+			expect(new Set(steps.map((s) => s.target)).size).toBe(steps.length);
+			expect(steps.at(-1)!.target).toBe('tour');
+		});
+
+		it('teks tanpa em dash', () => {
+			for (const s of steps) expect(s.title + s.body).not.toMatch(/—/);
+		});
+
+		it('teks Inggris terisi dan tanpa em dash', () => {
+			for (const s of steps) {
+				expect(s.titleEn.trim(), s.target).not.toBe('');
+				expect(s.bodyEn.trim(), s.target).not.toBe('');
+				expect(s.titleEn + s.bodyEn, s.target).not.toMatch(/—/);
+			}
+		});
+	});
+}
+
+describe('dua versi tour', () => {
+	it('tour singkat lebih pendek', () => {
+		expect(TOUR_SHORT.length).toBeLessThan(TOUR_FULL.length);
 	});
 
-	it('target unik dan langkah terakhir menunjuk tombol ulang tour', () => {
-		expect(new Set(TOUR_STEPS.map((s) => s.target)).size).toBe(TOUR_STEPS.length);
-		expect(TOUR_STEPS.at(-1)!.target).toBe('tour');
-	});
-
-	it('teks tanpa em dash', () => {
-		for (const s of TOUR_STEPS) expect(s.title + s.body).not.toMatch(/—/);
-	});
-
-	it('teks Inggris terisi dan tanpa em dash', () => {
-		for (const s of TOUR_STEPS) {
-			expect(s.titleEn.trim(), s.target).not.toBe('');
-			expect(s.bodyEn.trim(), s.target).not.toBe('');
-			expect(s.titleEn + s.bodyEn, s.target).not.toMatch(/—/);
+	it('target cadangan (fallback) juga ada di kode', () => {
+		for (const s of [...TOUR_SHORT, ...TOUR_FULL]) {
+			if (!s.fallback) continue;
+			expect(sources.some((src) => src.includes(`data-tour="${s.fallback}"`)), s.fallback).toBe(true);
 		}
 	});
 });

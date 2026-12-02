@@ -37,15 +37,14 @@ describe('changelog', () => {
 		for (const rel of r) expect(rel.groups.some((g) => g.items.length)).toBe(true);
 	});
 
-	it('tiap versi punya Ringkasan 1-4 poin singkat tanpa kode', () => {
+	it('catatan hanya Baru/Diubah/Diperbaiki, poinnya singkat dan tanpa kode', () => {
 		for (const rel of parseChangelog(md)) {
-			const sum = rel.groups.find((g) => g.title === 'Ringkasan');
-			expect(sum, `Ringkasan ${rel.version}`).toBeDefined();
-			expect(sum!.items.length, rel.version).toBeGreaterThan(0);
-			expect(sum!.items.length, rel.version).toBeLessThanOrEqual(4);
-			for (const item of sum!.items) {
-				expect(item.some((p) => p.k === 'code'), `kode di Ringkasan ${rel.version}`).toBe(false);
-				expect(item.map((p) => p.v).join('').length, rel.version).toBeLessThanOrEqual(110);
+			for (const g of rel.groups) {
+				expect(['Baru', 'Diubah', 'Diperbaiki'], `kelompok "${g.title}" di ${rel.version}`).toContain(g.title);
+				for (const item of g.items) {
+					expect(item.some((p) => p.k === 'code'), `kode di ${rel.version}`).toBe(false);
+					expect(item.map((p) => p.v).join('').length, rel.version).toBeLessThanOrEqual(110);
+				}
 			}
 		}
 	});

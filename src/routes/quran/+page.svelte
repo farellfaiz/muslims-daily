@@ -2,7 +2,9 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import StarNum from '#lib/components/StarNum.svelte';
 	import { TEMPAT_EN, parseJump, searchSurat, type Surat } from '#lib/quran.ts';
-	import { quranLast } from '#lib/state/app.svelte.ts';
+	import { quranLast, toast } from '#lib/state/app.svelte.ts';
+	import { tandaAyat } from '#lib/state/baca.svelte.ts';
+	import { toggleTanda } from '#lib/baca.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
 
 	const place = (t: Surat['tempat']) => tr(t, TEMPAT_EN[t]);
@@ -10,7 +12,17 @@
 	let { data } = $props();
 
 	let query = $state('');
-	let tab = $state<'surat' | 'juz'>('surat');
+	let tab = $state<'surat' | 'juz' | 'tanda'>('surat');
+	// ayat tersimpan (bookmark dari menu nomor ayat di halaman surat)
+	const tanda = $derived(tandaAyat.value.items);
+	const saved = (at: number) => new Intl.DateTimeFormat(tr('id-ID', 'en-GB'), { day: 'numeric', month: 'short' }).format(at);
+	function unmark(s: number, a: number) {
+		tandaAyat.value = { items: toggleTanda(tandaAyat.value.items, s, a, Date.now()) };
+		toast.say(tr('Dihapus dari bookmark', 'Removed from bookmarks'));
+	}
+	$effect(() => {
+		if (tab === 'tanda' && !tanda.length) tab = 'surat';
+	});
 	const searching = $derived(query.trim() !== '');
 	const shown = $derived(searchSurat(data.surat, query));
 	// "2:255" atau "baqarah 255": tawarkan langsung membuka ayatnya
@@ -45,7 +57,7 @@
 	</a>
 {/if}
 
-<label class="card search">
+<label class="card search" data-tour="cari-surat">
 	<Icon name="search" size={18} />
 	<input
 		bind:value={query}
@@ -66,13 +78,34 @@
 {/if}
 
 {#if !searching}
-	<div class="seg wide" role="group" aria-label={tr('Tampilkan per', 'Show by')}>
+	<div class="seg wide" data-tour="quran-tab" role="group" aria-label={tr('Tampilkan per', 'Show by')}>
 		<button aria-pressed={tab === 'surat'} onclick={() => (tab = 'surat')}>{tr('Surat', 'Surah')}</button>
 		<button aria-pressed={tab === 'juz'} onclick={() => (tab = 'juz')}>Juz</button>
+		{#if tanda.length}
+			<button aria-pressed={tab === 'tanda'} onclick={() => (tab = 'tanda')}>Bookmark <span class="cnt num">{tanda.length}</span></button>
+		{/if}
 	</div>
 {/if}
 
-{#if tab === 'juz' && !searching}
+{#if tab === 'tanda' && !searching}
+	<nav class="card list" aria-label={tr('Ayat tersimpan', 'Saved verses')}>
+		{#each tanda as t (`${t.s}:${t.a}`)}
+			{@const su = data.surat[t.s - 1]}
+			<div class="row trow">
+				<a class="tl press" href="/quran/{t.s}#a{t.a}">
+					<span class="tb" aria-hidden="true"><Icon name="bookmark" size={16} /></span>
+					<span class="grow">
+						<span class="rt">{su.nama} <span class="num">{t.a}</span></span>
+						<span class="rs">QS. <span class="num">{t.s}:{t.a}</span> · {tr('disimpan', 'saved')} {saved(t.at)}</span>
+					</span>
+				</a>
+				<button class="rm press" aria-label={tr(`Hapus ${su.nama} ${t.a} dari bookmark`, `Remove ${su.nama} ${t.a} from bookmarks`)} onclick={() => unmark(t.s, t.a)}
+					><Icon name="x" size={16} /></button
+				>
+			</div>
+		{/each}
+	</nav>
+{:else if tab === 'juz' && !searching}
 	{#each data.juz as z (z.j)}
 		{@const [fs, fa] = z.s[0]}
 		{@const [ls, , lb] = z.s[z.s.length - 1]}
@@ -125,6 +158,50 @@
 </p>
 
 <style>
+	.cnt {
+		margin-left: 3px;
+		padding: 1px 6px;
+		border-radius: 999px;
+		background: var(--gold-soft);
+		color: var(--gold-ink);
+		font-size: 11px;
+	}
+	.trow {
+		gap: 6px;
+	}
+	.tl {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: inherit;
+		text-decoration: none;
+	}
+	/* ikon bookmark dalam pintu lengkung emas */
+	.tb {
+		width: 34px;
+		height: 38px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		padding-top: 3px;
+		border-radius: 999px 999px 9px 9px;
+		background: var(--gold-soft);
+		color: var(--gold-ink);
+	}
+	.tb :global(svg) {
+		fill: currentColor;
+	}
+	.rm {
+		width: 34px;
+		height: 34px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		color: var(--ink3);
+	}
 	.resume {
 		display: flex;
 		align-items: center;

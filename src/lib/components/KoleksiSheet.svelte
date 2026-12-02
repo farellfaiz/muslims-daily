@@ -3,7 +3,8 @@
 	import { tr } from '#lib/i18n.svelte.ts';
 	import Icon from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
-	import { create, has, NAME_MAX, toggle } from '#lib/koleksi.ts';
+	import KoleksiIconPick from './KoleksiIconPick.svelte';
+	import { create, DEFAULT_ICON, has, iconOf, NAME_MAX, toggle, type KoleksiIcon } from '#lib/koleksi.ts';
 	import { doaPrefs, toast } from '#lib/state/app.svelte.ts';
 
 	/** Lembar "Simpan ke koleksi" untuk satu doa: centang koleksi yang ada, atau buat yang baru. */
@@ -11,6 +12,7 @@
 
 	const list = $derived(doaPrefs.value.koleksi);
 	let name = $state('');
+	let icon = $state<KoleksiIcon>(DEFAULT_ICON);
 	let adding = $state(false);
 	let input = $state<HTMLInputElement>();
 
@@ -34,12 +36,13 @@
 
 	function make(e: SubmitEvent) {
 		e.preventDefault();
-		const r = create(list, name, doaId);
+		const r = create(list, name, doaId, Date.now(), icon);
 		if (!r) return input?.focus();
 		save(r.list);
 		const made = r.list.at(-1)!.name;
 		toast.say(tr(`Disimpan ke ${made}`, `Saved to ${made}`));
 		name = '';
+		icon = DEFAULT_ICON;
 		adding = false;
 	}
 </script>
@@ -49,12 +52,14 @@
 		<div class="opts">
 			{#each list as k (k.id)}
 				{@const on = has(k, doaId)}
+				{@const ic = iconOf(k)}
 				<button class="opt press" role="checkbox" aria-checked={on} onclick={() => flip(k.id)}>
-					<span class="box" class:on>{#if on}<Icon name="check" size={14} stroke={2.8} />{/if}</span>
+					<span class="kic tn-{ic.tone}" aria-hidden="true"><Icon name={ic.key} size={17} /></span>
 					<span class="grow">
 						<span class="kn">{k.name}</span>
 						<span class="ks num">{tr(`${k.ids.length} doa`, `${k.ids.length} ${k.ids.length === 1 ? 'dua' : 'duas'}`)}</span>
 					</span>
+					<span class="box" class:on>{#if on}<Icon name="check" size={14} stroke={2.8} />{/if}</span>
 				</button>
 			{/each}
 		</div>
@@ -75,6 +80,8 @@
 				/>
 				<button class="mk press" type="submit" disabled={!name.trim()}>{tr('Buat', 'Create')}</button>
 			</div>
+			<span class="label ikl">{tr('Ikon', 'Icon')}</span>
+			<KoleksiIconPick bind:value={icon} />
 		</form>
 	{:else}
 		<button class="add press" onclick={() => (adding = true)}><Icon name="plus" size={18} />{tr('Koleksi baru', 'New collection')}</button>
@@ -98,6 +105,20 @@
 		border-radius: 16px;
 		background: var(--sunk);
 		text-align: left;
+	}
+	.kic {
+		width: 36px;
+		height: 36px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		border-radius: 12px;
+		background: var(--tint);
+		color: var(--ink-t);
+	}
+	.ikl {
+		display: block;
+		margin: 20px 2px 12px;
 	}
 	.box {
 		width: 24px;

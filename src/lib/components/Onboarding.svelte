@@ -1,61 +1,126 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import { SKY } from './Hero.svelte';
+	import Flame from './Flame.svelte';
+	import IbadahPicker from './IbadahPicker.svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 	import LocationForm from './LocationForm.svelte';
+	import PlaceBadge from './PlaceBadge.svelte';
 	import { formatTime, tzLabel } from '#lib/date.ts';
+	import { IBADAH, type IbadahPrefs } from '#lib/ibadah.ts';
+	import { ibadahInfo } from '#lib/ibadahMeta.ts';
 	import { LANGS, lang, placeLabel, prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { nextPrayer } from '#lib/prayer.ts';
-	import { clock, schedule, settings } from '#lib/state/app.svelte.ts';
+	import { clock, ibadahPrefs, schedule, settings } from '#lib/state/app.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
+	import { TOUR_FULL, TOUR_SHORT, type TourMode } from '#lib/tour.ts';
 
 	/**
-	 * Perkenalan layar penuh saat aplikasi pertama dibuka: bahasa, isi aplikasi, lokasi, lalu tawaran tour.
-	 * Tiap langkah langitnya berganti dan mataharinya berjalan, dari Subuh sampai Maghrib.
+	 * Perkenalan layar penuh saat aplikasi pertama dibuka: bahasa, isi aplikasi, ibadah yang mau dijaga,
+	 * lokasi, lalu ringkasan dan pilihan tour. Langit di pintu berganti tiap langkah dan mataharinya berjalan
+	 * dari Subuh sampai Maghrib; di langkah terakhir langit Maghrib memenuhi bagian atas layar sebagai perayaan.
+	 * Rancangan: design/prototype/onboarding-sambutan.html.
 	 */
-	const SKIES = [SKY.subuh.g, SKY.dzuhur.g, SKY.ashar.g, SKY.maghrib.g];
+	const SKIES = [SKY.subuh.g, SKY.dhuha.g, SKY.dzuhur.g, SKY.ashar.g, SKY.maghrib.g];
 	// Posisi matahari tiap langkah, dalam persen ukuran matahari dari titik tengahnya.
 	const SUN = [
 		[-125, 35],
+		[-75, -105],
 		[-15, -150],
 		[95, -80],
 		[135, 55]
 	];
-	const LOCATION_STEP = 2;
+	const IBADAH_STEP = 2;
+	const LOCATION_STEP = 3;
 	const LAST = SKIES.length - 1;
+
+	// Bintang dan konfeti ditaruh deterministik (seperti Hero) supaya tidak berubah tiap render.
+	const STARS = Array.from({ length: 16 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 53) % 55, s: 1.2 + (i % 4) * 0.5, d: 2.4 + (i % 5) * 0.7, dl: (i % 7) * 0.4, glow: i % 6 === 0 }));
+	const CONFETTI = Array.from({ length: 12 }, (_, i) => ({
+		x: 8 + ((i * 41) % 86),
+		d: 2.2 + (i % 4) * 0.45,
+		dl: (i % 5) * 0.5,
+		c: ['#f2d9a8', '#ffffff', '#9fe1cb', '#f5c4b3'][i % 4],
+		s: 4 + (i % 3),
+		round: i % 2 === 1
+	}));
 
 	let step = $state(0);
 	let root = $state<HTMLDivElement>();
+	let body = $state<HTMLDivElement>();
+	// tepi area gulir: pudar atas/bawah hanya bila ada isi yang tersembunyi, pintu menyusut saat digulir
+	let fadeTop = $state(false);
+	let fadeBottom = $state(false);
+	let shrunk = $state(false);
+	function edges() {
+		if (!body) return;
+		fadeTop = body.scrollTop > 2;
+		fadeBottom = body.scrollHeight - body.clientHeight - body.scrollTop > 2;
+		shrunk = body.scrollTop > 24;
+	}
+	// tiap pindah langkah: gulir ke atas lalu hitung ulang tepinya setelah isi baru tergambar
+	$effect(() => {
+		void step;
+		if (!body) return;
+		body.scrollTop = 0;
+		requestAnimationFrame(edges);
+	});
 
 	const features: { icon: IconName; title: string; body: string }[] = $derived([
 		{
 			icon: 'sun',
-			title: tr('Jadwal salat', 'Prayer times'),
-			body: tr('Hitung mundur ke salat berikutnya, sesuai lokasi kamu.', 'A countdown to the next prayer, based on your location.')
+			title: tr('Jadwal salat dan kiblat', 'Prayer times and qibla'),
+			body: tr('Hitung mundur ke salat berikutnya sesuai lokasimu, plus arah kiblat.', 'A countdown to the next prayer for your location, plus the qibla.')
 		},
 		{
 			icon: 'grid',
-			title: tr('Tracker salat', 'Prayer tracker'),
-			body: tr('Centang salat tiap hari, lihat streak dan heatmap-nya.', 'Tick off each prayer and see your streak and heatmap.')
-		},
-		{
-			icon: 'bookmark',
-			title: tr('Doa dan dzikir', 'Duas and dhikr'),
-			body: tr('Ratusan doa, plus dzikir pagi petang dan setelah salat.', 'Hundreds of duas, plus morning, evening, and after-prayer dhikr.')
+			title: tr('Tracker ibadah', 'Worship tracker'),
+			body: tr('Catat salat dan ibadah lain yang mau kamu jaga, lengkap dengan streak dan grafiknya.', 'Log your prayers and the other habits you want to keep, with streaks and charts.')
 		},
 		{
 			icon: 'book',
-			title: tr("Al-Qur'an dan kiblat", 'Quran and qibla'),
-			body: tr('Baca per surat dan cari arah kiblat dari HP.', 'Read surah by surah and find the qibla from your phone.')
+			title: "Al-Qur'an",
+			body: tr('Mulai sesi baca, simpan ayat ke bookmark, lalu lanjut dari ayat terakhir.', 'Start a reading session, bookmark verses, and pick up where you left off.')
+		},
+		{
+			icon: 'dua',
+			title: tr('Doa dan dzikir', 'Duas and dhikr'),
+			body: tr('Ratusan doa yang bisa disimpan ke koleksi, plus dzikir pagi petang.', 'Hundreds of duas you can save to collections, plus morning and evening dhikr.')
 		}
 	]);
+
+	// Pilihan ibadah dari IbadahPicker (mode tertanam). Disimpan saat lanjut dari langkahnya,
+	// jadi Beranda dan Laporan sudah siap begitu onboarding selesai. Kosong = pilih nanti di Laporan.
+	let draft = $state<IbadahPrefs | null>(null);
+	function saveIbadah() {
+		if (!draft) return;
+		if (draft.tracked.length) ibadahPrefs.value = { ...draft, setup: true };
+		else if (ibadahPrefs.value.setup) ibadahPrefs.value = { ...ibadahPrefs.value, tracked: [], setup: false };
+	}
+	function goNext() {
+		if (step === IBADAH_STEP) saveIbadah();
+		step++;
+	}
+	const kept = $derived(ibadahPrefs.value.setup ? IBADAH.filter((k) => ibadahPrefs.value.tracked.includes(k)) : []);
 
 	const next = $derived.by(() => {
 		const now = clock.now;
 		if (!now) return null;
 		const t = schedule(now);
-		return { ...nextPrayer(now, t.today, t.tomorrow), tz: tzLabel(now) };
+		const n = nextPrayer(now, t.today, t.tomorrow);
+		const mins = Math.max(0, Math.round((+n.at - +now) / 60000));
+		const h = Math.floor(mins / 60);
+		const m = mins % 60;
+		const left = h ? tr(`${h} j ${m} m`, `${h}h ${m}m`) : tr(`${m} m`, `${m}m`);
+		return { ...n, tz: tzLabel(now), left };
 	});
+
+	let mode = $state<TourMode>('short');
+	function startTour() {
+		tour.start();
+		// pilihan singkat/lengkap sudah dibuat di sini, jadi layar pilihan di tour dilewati
+		tour.choose(mode);
+	}
 
 	// Halaman di belakang tidak bisa difokus atau digulir selama onboarding terbuka.
 	$effect(() => {
@@ -73,6 +138,7 @@
 
 <div
 	class="ob"
+	class:fin={step === LAST}
 	bind:this={root}
 	role="dialog"
 	aria-modal="true"
@@ -83,6 +149,25 @@
 	out:fade|global={{ duration: 260 }}
 >
 	<div class="col">
+		<!-- motif bintang samar di atas yang memudar ke bawah, seperti latar aplikasi -->
+		<span class="motif" class:strong={step === 0} aria-hidden="true"></span>
+
+		{#if step === LAST}
+			<!-- perayaan: langit Maghrib selebar layar, konfeti, pintu kaca, centang di puncak bukit -->
+			<div class="cel" aria-hidden="true" transition:fade={{ duration: 300 }}>
+				<div class="cstars">
+					{#each STARS as s, i (i)}<i class:glow={s.glow} style:left="{s.x}%" style:top="{s.y * 0.7}%" style:width="{s.s}px" style:height="{s.s}px" style:animation-duration="{s.d}s" style:animation-delay="{s.dl}s"></i>{/each}
+				</div>
+				<div class="conf">
+					{#each CONFETTI as c, i (i)}<i style:left="{c.x}%" style:width="{c.s}px" style:height="{c.s}px" style:background={c.c} style:border-radius={c.round ? '50%' : '1.5px'} style:animation-duration="{c.d}s" style:animation-delay="{c.dl}s"></i>{/each}
+				</div>
+				<span class="csun"></span>
+				<span class="cdoor"></span>
+				<span class="chill"></span>
+				<span class="cck"><Icon name="check" size={20} /></span>
+			</div>
+		{/if}
+
 		<div class="bar">
 			{#if step > 0}
 				<button class="back press" aria-label={tr('Sebelumnya', 'Previous')} onclick={() => step--}><Icon name="back" size={18} /></button>
@@ -94,26 +179,49 @@
 			{/if}
 		</div>
 
-		<div class="door" class:small={step === LOCATION_STEP} aria-hidden="true">
-			<div class="win">
-				{#each SKIES as g, i (i)}<i class="sky" class:on={i === step} style:background={g}></i>{/each}
-				<div class="sun"></div>
-				<div class="hill"></div>
+		{#if step < LAST}
+			<div class="dwrap">
+				{#if step === 0}<span class="glow" aria-hidden="true"></span>{/if}
+				<div class="door s{step}" class:shrunk aria-hidden="true">
+					<div class="win">
+						{#each SKIES as g, i (i)}<i class="sky" class:on={i === step} style:background={g}></i>{/each}
+						<div class="stars" class:on={step === 0}>
+							{#each STARS as s, i (i)}<i class:glow={s.glow} style:left="{s.x}%" style:top="{s.y}%" style:width="{s.s}px" style:height="{s.s}px" style:animation-duration="{s.d}s" style:animation-delay="{s.dl}s"></i>{/each}
+						</div>
+						<div class="sun"></div>
+						<div class="hill"></div>
+					</div>
+				</div>
+				{#if step === 0}
+					<!-- cuplikan isi aplikasi yang melayang di sekitar pintu -->
+					<span class="chip c1" aria-hidden="true"><span class="ci tn-navy"><Icon name="mosque" size={13} /></span>{next ? `${prayerName(next.key)} ${formatTime(next.at)}` : prayerName('subuh')}</span>
+					<span class="chip c2" aria-hidden="true"><span class="ci tn-peach"><Flame size={13} /></span>{tr('7 hari', '7 days')}</span>
+					<span class="chip c3" aria-hidden="true"><span class="ci tn-gold"><Icon name="book" size={13} /></span>{tr('Al-Kahfi : 10', 'Al-Kahf : 10')}</span>
+				{/if}
 			</div>
-		</div>
+		{/if}
 
-		<div class="body">
+		<div class="body" class:ft={fadeTop} class:fb={fadeBottom} bind:this={body} onscroll={edges}>
 			{#key step}
 				<div class="pane">
 					{#if step === 0}
-						<h1 class="disp">Assalamu'alaikum</h1>
-						<p class="lead">{tr('Selamat datang di Muslims Daily, teman ibadahmu sehari-hari.', 'Welcome to Muslims Daily, your daily Muslim companion.')}</p>
-						<div class="langs">
-							<div class="seg" role="group" aria-label={tr('Bahasa', 'Language')}>
-								{#each LANGS as l (l.code)}
-									<button aria-pressed={lang.value.code === l.code} onclick={() => (lang.value = { code: l.code })}>{l.label}</button>
-								{/each}
-							</div>
+						<div class="welcome">
+							<p class="salam ar" lang="ar">السَّلَامُ عَلَيْكُمْ</p>
+							<h1 class="disp">Assalamu'alaikum</h1>
+							<p class="lead">{tr('Teman ibadahmu sehari-hari.', 'Your daily worship companion.')}</p>
+							<div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+						</div>
+						<div class="langs" role="group" aria-label={tr('Bahasa', 'Language')}>
+							{#each LANGS as l (l.code)}
+								<button class="lc press" aria-pressed={lang.value.code === l.code} onclick={() => (lang.value = { code: l.code })}>
+									<span class="ab">{l.code.toUpperCase()}</span>
+									<span class="lt"><b>{l.label}</b><small>{l.code === 'id' ? tr('Bahasa Indonesia', 'Indonesian') : tr('Bahasa Inggris', 'English')}</small></span>
+								</button>
+							{/each}
+						</div>
+						<div class="trust">
+							<span><Icon name="heart" size={13} />{tr('Tanpa akun', 'No account')}</span>
+							<span><Icon name="device" size={13} />{tr('Tetap jalan offline', 'Works offline')}</span>
 						</div>
 					{:else if step === 1}
 						<h1 class="disp">{tr('Isinya apa aja?', "What's inside")}</h1>
@@ -126,19 +234,62 @@
 							{/each}
 						</ul>
 						<p class="note">{tr('Tanpa akun. Semua catatan cuma tersimpan di HP kamu.', 'No account needed. Everything stays on your phone.')}</p>
+					{:else if step === IBADAH_STEP}
+						<h1 class="disp">{tr('Mau jaga apa dulu?', 'What do you want to keep up?')}</h1>
+						<div class="picker">
+							<IbadahPicker prefs={ibadahPrefs.value} embedded onchange={(p) => (draft = p)} />
+						</div>
+						{#if draft && !draft.tracked.length}<p class="note">{tr('Boleh dikosongkan. Kamu bisa memilih nanti di halaman Laporan.', 'You can leave this empty and choose later in Report.')}</p>{/if}
 					{:else if step === LOCATION_STEP}
 						<h1 class="disp">{tr('Kamu di mana?', 'Where are you?')}</h1>
 						<p class="lead">{tr('Jadwal salat dan arah kiblat dihitung dari sini.', 'Prayer times and the qibla are calculated from here.')}</p>
 						<LocationForm />
 					{:else}
-						<h1 class="disp">{tr('Sudah siap', "You're all set")}</h1>
-						{#if next}
-							<div class="next card">
-								<span class="label">{tr('Salat berikutnya', 'Next prayer')} · {placeLabel(settings.value)}</span>
-								<span class="np disp num">{prayerName(next.key)}, {formatTime(next.at)} {next.tz}</span>
+						<div class="done">
+							<h1 class="disp">{tr('Sudah siap', "You're all set")}</h1>
+							{#if next}
+								<div class="np">
+									<span class="label">{tr('Salat berikutnya', 'Next prayer')}</span>
+									<b class="disp num">{prayerName(next.key)} {formatTime(next.at)} <small>{next.tz}</small></b>
+									<span class="city">
+										<span class="emb"><PlaceBadge place={settings.value.place} lat={settings.value.lat} lng={settings.value.lng} /></span>
+										{placeLabel(settings.value)} · {tr(`${next.left} lagi`, `in ${next.left}`)}
+									</span>
+								</div>
+							{/if}
+							{#if kept.length}
+								<div class="keep" role="list" aria-label={tr('Yang kamu jaga', 'You are keeping up')}>
+									<span class="kl"></span>
+									{#each kept as k, i (k)}
+										{@const info = ibadahInfo(k, tr)}
+										<span class="kd tn-{info.tone}" role="listitem" title={info.name} aria-label={info.name} style:animation-delay="{0.42 + i * 0.08}s"><Icon name={info.icon} size={15} /></span>
+									{/each}
+									<span class="kl"></span>
+								</div>
+							{/if}
+							<!-- pilihan tour: cuplikan ponsel seperti di layar pilihan tour, versi ringkas -->
+							<div class="opts" role="radiogroup" aria-label={tr('Pilih tour', 'Choose a tour')}>
+								<button class="opt" role="radio" aria-checked={mode === 'short'} onclick={() => (mode = 'short')}>
+									<span class="okc" aria-hidden="true"><Icon name="check" size={12} /></span>
+									<span class="shots" aria-hidden="true">
+										<span class="ph front"><i class="pwin day"><i class="phill"></i></i><i class="ln"></i><i class="ln s"></i><i class="pdoors"><i></i><i></i><i></i><i></i></i></span>
+									</span>
+									<b>{tr('Tour singkat', 'Quick tour')}</b>
+									<em class="num">{tr(`${TOUR_SHORT.length} langkah · ±1 menit`, `${TOUR_SHORT.length} steps · ~1 min`)}</em>
+								</button>
+								<button class="opt" role="radio" aria-checked={mode === 'full'} onclick={() => (mode = 'full')}>
+									<span class="okc" aria-hidden="true"><Icon name="check" size={12} /></span>
+									<span class="shots" aria-hidden="true">
+										<span class="ph pback l"><i class="par">سورة</i><i class="ln"></i><i class="ln s"></i><i class="ln"></i></span>
+										<span class="ph pback r"><i class="rings"><i></i><i></i><i></i><i></i></i><i class="ln"></i><i class="ln s"></i></span>
+										<span class="ph front"><i class="pwin night"><i class="st"></i><i class="phill"></i></i><i class="ln"></i><i class="ln s"></i><i class="pdoors"><i></i><i></i><i></i><i></i></i></span>
+									</span>
+									<b>{tr('Tour lengkap', 'Full tour')}</b>
+									<em class="num">{tr(`${TOUR_FULL.length} langkah · ±3 menit`, `${TOUR_FULL.length} steps · ~3 min`)}</em>
+								</button>
 							</div>
-						{/if}
-						<p class="lead">{tr('Mau tour singkat dulu? Cuma sekitar satu menit, dan bisa dibuka lagi dari menu Lainnya.', 'Want a quick tour first? It takes about a minute, and you can reopen it from More.')}</p>
+							<p class="note tn">{tr('Tour bisa dibuka lagi kapan saja dari menu Lainnya.', 'You can reopen the tour anytime from More.')}</p>
+						</div>
 					{/if}
 				</div>
 			{/key}
@@ -149,10 +300,14 @@
 				<div class="dots" aria-hidden="true">
 					{#each SKIES as _, i (i)}<span class:on={i === step}></span>{/each}
 				</div>
-				<button class="go press" onclick={() => step++}>{tr('Lanjut', 'Next')}</button>
+				<button class="go press" onclick={goNext}>{tr('Lanjut', 'Next')}</button>
 			{:else}
-				<button class="go wide press" onclick={() => tour.start()}>{tr('Mulai tour', 'Start tour')}</button>
-				<button class="later press" onclick={() => tour.decline()}>{tr('Langsung pakai', 'Jump right in')}</button>
+				<button class="go wide start press" onclick={startTour}>
+					<span class="pi" aria-hidden="true"><Icon name="play" size={13} /></span>
+					<span class="sl">{mode === 'short' ? tr('Mulai tour singkat', 'Start the quick tour') : tr('Mulai tour lengkap', 'Start the full tour')}</span>
+					<span class="arw" aria-hidden="true"><Icon name="chevron" size={16} stroke={2.2} /></span>
+				</button>
+				<button class="later" onclick={() => tour.decline()}>{tr('Langsung pakai', 'Jump right in')}</button>
 			{/if}
 		</div>
 	</div>
@@ -161,6 +316,8 @@
 <style>
 	.ob {
 		--ogee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V52C0 33 13 23 29 15C39 10 46 6 50 0C54 6 61 10 71 15C87 23 100 33 100 52V100Z'/%3E%3C/svg%3E");
+		/* tinggi langit perayaan di langkah terakhir; isi di bawahnya ikut menyesuaikan */
+		--celh: clamp(230px, 38dvh, 304px);
 		position: fixed;
 		inset: 0;
 		z-index: 60;
@@ -180,6 +337,7 @@
 	}
 	.col {
 		position: relative;
+		overflow: hidden;
 		background: var(--paper);
 		flex: 1;
 		min-height: 0;
@@ -197,7 +355,28 @@
 				0 30px 80px -30px var(--frame-shadow);
 		}
 	}
+	.motif {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 420px;
+		pointer-events: none;
+		background-image: var(--pattern);
+		opacity: 0.25;
+		-webkit-mask: linear-gradient(180deg, #000 0%, transparent 90%);
+		mask: linear-gradient(180deg, #000 0%, transparent 90%);
+		transition: opacity 0.6s;
+	}
+	.motif.strong {
+		opacity: 0.5;
+	}
+	.fin .motif {
+		opacity: 0;
+	}
 	.bar {
+		position: relative;
+		z-index: 3;
 		flex: none;
 		height: 56px;
 		display: flex;
@@ -213,6 +392,10 @@
 		background: var(--sunk);
 		color: var(--navy);
 	}
+	.fin .back {
+		background: rgb(255 255 255 / 0.85);
+		color: #33506f;
+	}
 	.skip {
 		font-size: 13.5px;
 		font-weight: 700;
@@ -220,21 +403,40 @@
 		padding: 8px 2px;
 	}
 
-	.door {
-		flex: none;
+	/* ---------- pintu ---------- */
+	.dwrap {
 		position: relative;
+		z-index: 1;
+		flex: none;
 		align-self: center;
-		height: clamp(130px, 28dvh, 290px);
+	}
+	.door {
+		position: relative;
+		height: clamp(140px, 36dvh, 300px);
 		aspect-ratio: 148 / 188;
 		background: var(--arch);
 		-webkit-mask: var(--ogee) 0 0/100% 100% no-repeat;
 		mask: var(--ogee) 0 0/100% 100% no-repeat;
 		border-radius: 0 0 22px 22px;
-		transition: height 0.45s var(--ease);
+		transition: height 0.5s var(--ease);
+		animation: door-in 0.8s var(--ease) both;
 	}
-	/* Langkah lokasi butuh ruang untuk formulir, jadi pintunya mengecil. */
-	.door.small {
-		height: clamp(84px, 15dvh, 130px);
+	@keyframes door-in {
+		from {
+			opacity: 0;
+			transform: translateY(14px) scale(0.96);
+		}
+	}
+	.door.s1 {
+		height: clamp(110px, 25dvh, 200px);
+	}
+	/* langkah ibadah dan lokasi butuh ruang, jadi pintunya mengecil; menyusut lagi saat isinya digulir */
+	.door.s2,
+	.door.s3 {
+		height: clamp(84px, 15dvh, 124px);
+	}
+	.door.shrunk {
+		height: 78px;
 	}
 	.win {
 		position: absolute;
@@ -252,6 +454,41 @@
 	.sky.on {
 		opacity: 1;
 	}
+	.stars,
+	.cstars {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 0.7s;
+	}
+	.stars.on {
+		opacity: 1;
+	}
+	.cstars {
+		opacity: 0.4;
+	}
+	.stars i,
+	.cstars i {
+		position: absolute;
+		border-radius: 50%;
+		background: #fff;
+		animation: tw 2.8s ease-in-out infinite;
+	}
+	.stars i.glow,
+	.cstars i.glow {
+		box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.6);
+	}
+	@keyframes tw {
+		0%,
+		100% {
+			opacity: 0.25;
+			transform: scale(0.7);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.15);
+		}
+	}
 	.sun {
 		position: absolute;
 		left: 50%;
@@ -260,7 +497,9 @@
 		aspect-ratio: 1;
 		border-radius: 50%;
 		background: var(--peach-sun);
-		box-shadow: 0 0 0 9px rgba(237, 160, 125, 0.22);
+		box-shadow:
+			0 0 0 9px rgba(237, 160, 125, 0.22),
+			0 0 30px 6px rgba(237, 160, 125, 0.3);
 		transform: translate(-50%, -50%) translate(var(--sx), var(--sy));
 		transition: transform 0.8s var(--ease);
 	}
@@ -273,13 +512,121 @@
 		border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 		background: var(--cream);
 	}
+	/* cahaya lembut di belakang pintu, hanya di sambutan */
+	.glow {
+		position: absolute;
+		left: 50%;
+		top: -40px;
+		width: 380px;
+		height: 380px;
+		translate: -50% 0;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(237, 160, 125, 0.22), rgba(167, 202, 234, 0.18) 45%, transparent 70%);
+		animation: breathe 6s ease-in-out infinite;
+		pointer-events: none;
+	}
+	@keyframes breathe {
+		50% {
+			scale: 1.07;
+			opacity: 0.8;
+		}
+	}
+	.chip {
+		position: absolute;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		white-space: nowrap;
+		padding: 6px 11px 6px 7px;
+		border-radius: 99px;
+		background: var(--card);
+		color: var(--ink);
+		font-size: 12px;
+		font-weight: 700;
+		box-shadow:
+			0 8px 20px -10px rgba(34, 56, 79, 0.35),
+			0 0 0 1px var(--line);
+		animation:
+			chip-in 0.6s var(--ease) both,
+			float 5s ease-in-out infinite;
+	}
+	.ci {
+		width: 22px;
+		height: 22px;
+		border-radius: 8px;
+		display: grid;
+		place-items: center;
+		background: var(--tint);
+		color: var(--ink-t);
+	}
+	/* jarak ke tepi layar: chip boleh keluar dari sisi pintu, tapi selalu tersisa 10px dari tepi kolom */
+	.dwrap {
+		--edge: calc((100% - min(100vw, 430px)) / 2 + 10px);
+	}
+	.c1 {
+		left: max(-82px, var(--edge));
+		top: 21%;
+		animation-delay: 0.6s, 0.6s;
+	}
+	.c2 {
+		right: max(-70px, var(--edge));
+		top: 44%;
+		animation-delay: 0.75s, 1.4s;
+	}
+	.c3 {
+		left: max(-66px, var(--edge));
+		top: 71%;
+		animation-delay: 0.9s, 2.2s;
+	}
+	@keyframes chip-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.9);
+		}
+	}
+	@keyframes float {
+		50% {
+			translate: 0 -5px;
+		}
+	}
 
+	/* ---------- isi ---------- */
 	.body {
+		position: relative;
+		z-index: 2;
 		flex: 1 1 auto;
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding: 20px 2px 12px;
+		padding: 18px 2px 8px;
+		scrollbar-width: none;
+		/* pudar panjang di tepi yang masih menyembunyikan isi, supaya tidak terpotong tajam di bawah pintu */
+		--ft: 0px;
+		--fb: 0px;
+		--a1: 0;
+		--a2: 0;
+		--b1: 0;
+		--b2: 0;
+		-webkit-mask: linear-gradient(180deg, rgb(0 0 0 / calc(1 - var(--a1))) 0, rgb(0 0 0 / calc(1 - var(--a2))) calc(var(--ft) * 0.4), #000 var(--ft), #000 calc(100% - var(--fb)), rgb(0 0 0 / calc(1 - var(--b2))) calc(100% - var(--fb) * 0.4), rgb(0 0 0 / calc(1 - var(--b1))) 100%);
+		mask: linear-gradient(180deg, rgb(0 0 0 / calc(1 - var(--a1))) 0, rgb(0 0 0 / calc(1 - var(--a2))) calc(var(--ft) * 0.4), #000 var(--ft), #000 calc(100% - var(--fb)), rgb(0 0 0 / calc(1 - var(--b2))) calc(100% - var(--fb) * 0.4), rgb(0 0 0 / calc(1 - var(--b1))) 100%);
+	}
+	.body::-webkit-scrollbar {
+		display: none;
+	}
+	.body.ft {
+		--ft: 48px;
+		--a1: 1;
+		--a2: 0.7;
+	}
+	.body.fb {
+		--fb: 40px;
+		--b1: 1;
+		--b2: 0.7;
+	}
+	/* langkah terakhir: isi dimulai di bawah langit perayaan */
+	.fin .body {
+		padding-top: calc(var(--celh) - 86px);
 	}
 	.pane {
 		animation: rise 0.35s var(--ease) both;
@@ -296,9 +643,126 @@
 		line-height: 1.55;
 		color: var(--ink2);
 	}
-	.langs {
-		margin-top: 18px;
+	.note {
+		margin: 14px 0 0;
+		font-size: 12px;
+		color: var(--ink3);
 	}
+
+	/* langkah 1: sambutan */
+	.welcome {
+		text-align: center;
+	}
+	.welcome h1 {
+		font-size: 32px;
+	}
+	.salam {
+		margin: 0 0 2px;
+		font-size: 28px;
+		line-height: 1.5;
+		text-align: center;
+		color: var(--peach-ink);
+	}
+	.orn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: 150px;
+		margin: 14px auto 0;
+	}
+	.orn i {
+		flex: 1;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--peach));
+	}
+	.orn i:last-child {
+		background: linear-gradient(90deg, var(--peach), transparent);
+	}
+	.orn b {
+		width: 7px;
+		height: 7px;
+		rotate: 45deg;
+		border-radius: 1.5px;
+		box-shadow: inset 0 0 0 1.2px var(--peach);
+	}
+	.langs {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+		margin-top: 20px;
+	}
+	.lc {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		min-width: 0;
+		padding: 12px;
+		border-radius: 16px;
+		background: var(--card);
+		box-shadow: inset 0 0 0 1px var(--line);
+		text-align: left;
+		transition:
+			box-shadow 0.2s var(--ease),
+			background 0.2s var(--ease);
+	}
+	.lc[aria-pressed='true'] {
+		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
+		box-shadow: inset 0 0 0 1.5px var(--navy);
+	}
+	.ab {
+		flex: none;
+		width: 32px;
+		height: 32px;
+		border-radius: 10px;
+		display: grid;
+		place-items: center;
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		background: var(--sunk);
+		color: var(--navy);
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+	.lc[aria-pressed='true'] .ab {
+		background: var(--navy);
+		color: var(--on-navy);
+	}
+	.lt {
+		min-width: 0;
+	}
+	.lt b {
+		display: block;
+		font-size: 14.5px;
+	}
+	.lt small {
+		display: block;
+		margin-top: 1px;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--ink3);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.trust {
+		display: flex;
+		justify-content: center;
+		gap: 14px;
+		margin-top: 14px;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--ink3);
+	}
+	.trust span {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+	}
+
+	/* langkah 2: fitur */
 	.feat {
 		list-style: none;
 		margin: 14px 0 0;
@@ -332,23 +796,428 @@
 		line-height: 1.4;
 		color: var(--ink2);
 	}
-	.note {
-		margin: 14px 0 0;
-		font-size: 12px;
-		color: var(--ink3);
-	}
-	.next {
-		display: block;
+
+	/* langkah 3: pemilih ibadah (IbadahPicker tertanam) */
+	.picker {
 		margin-top: 14px;
-		padding: 13px 14px;
-	}
-	.np {
-		display: block;
-		margin-top: 4px;
-		font-size: 20px;
 	}
 
+	/* ---------- langkah 5: perayaan + ringkasan ---------- */
+	.cel {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		z-index: 0;
+		height: var(--celh);
+		overflow: hidden;
+		background: linear-gradient(180deg, #4e5287 0%, #b87c93 52%, #f2a07c 100%);
+	}
+	.conf {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+	.conf i {
+		position: absolute;
+		top: -8px;
+		opacity: 0;
+		animation: fall 2.6s linear infinite;
+	}
+	@keyframes fall {
+		0% {
+			opacity: 0;
+			transform: translateY(0) rotate(0);
+		}
+		10% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translateY(calc(var(--celh) - 20px)) rotate(240deg);
+		}
+	}
+	.csun {
+		position: absolute;
+		left: 66%;
+		top: 46%;
+		width: 54px;
+		height: 54px;
+		border-radius: 50%;
+		background: var(--peach-sun);
+		box-shadow:
+			0 0 0 12px rgba(237, 160, 125, 0.25),
+			0 0 44px 10px rgba(237, 160, 125, 0.35);
+		animation: sun-set 2.6s var(--ease) both;
+	}
+	@keyframes sun-set {
+		from {
+			top: 14%;
+		}
+	}
+	.cdoor {
+		position: absolute;
+		left: 50%;
+		bottom: 46px;
+		width: 110px;
+		aspect-ratio: 148 / 188;
+		translate: -50% 0;
+		background: rgb(255 255 255 / 0.2);
+		-webkit-mask: var(--ogee) 0 0/100% 100% no-repeat;
+		mask: var(--ogee) 0 0/100% 100% no-repeat;
+	}
+	.chill {
+		position: absolute;
+		left: -15%;
+		right: -15%;
+		bottom: -70px;
+		height: 136px;
+		border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+		background: var(--paper);
+	}
+	.cck {
+		position: absolute;
+		left: 50%;
+		bottom: 44px;
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--teal);
+		color: #fff;
+		box-shadow:
+			0 0 0 4px var(--paper),
+			0 10px 20px -8px rgba(42, 140, 134, 0.6);
+		opacity: 0;
+		transform: translateX(-50%) scale(0.4);
+		animation: ck-pop 0.6s var(--ease) 0.35s forwards;
+	}
+	@keyframes ck-pop {
+		60% {
+			opacity: 1;
+			transform: translateX(-50%) scale(1.15);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(-50%) scale(1);
+		}
+	}
+	.done {
+		text-align: center;
+	}
+	.np {
+		display: grid;
+		justify-items: center;
+		gap: 2px;
+		margin-top: 16px;
+	}
+	.np b {
+		font-size: 25px;
+		font-weight: 500;
+		line-height: 1.15;
+	}
+	.np b small {
+		font-family: var(--f-body);
+		font-size: 11px;
+		font-weight: 800;
+		color: var(--ink3);
+	}
+	.city {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--ink2);
+	}
+	/* lambang daerah versi kecil: PlaceBadge diperkecil di dalam kotak tetap */
+	.emb {
+		position: relative;
+		flex: none;
+		width: 17px;
+		height: 19px;
+	}
+	.emb > :global(*) {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		translate: -50% -50%;
+		scale: 0.47;
+	}
+	/* pintu ibadah yang dijaga, diapit garis tipis */
+	.keep {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		margin-top: 14px;
+	}
+	.kl {
+		flex: 1;
+		height: 1px;
+		margin: 0 3px;
+		background: linear-gradient(90deg, transparent, var(--line-strong));
+	}
+	.kl:last-child {
+		background: linear-gradient(90deg, var(--line-strong), transparent);
+	}
+	.kd {
+		position: relative;
+		flex: none;
+		width: 32px;
+		height: 37px;
+		display: grid;
+		place-items: center;
+		padding-top: 4px;
+		border-radius: 999px 999px 9px 9px;
+		background: linear-gradient(180deg, var(--card) -30%, var(--tint) 85%);
+		border: 1px solid var(--line);
+		color: var(--ink-t);
+		animation: rise 0.45s var(--ease) both;
+	}
+	.kd::after {
+		content: '';
+		position: absolute;
+		inset: 3px;
+		border-radius: inherit;
+		border: 1px solid currentColor;
+		opacity: 0.16;
+	}
+	/* pilihan tour: cuplikan ponsel dari layar pilihan tour (Tour.svelte), versi ringkas dan bisa dipilih */
+	.opts {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+		margin-top: 16px;
+		text-align: left;
+	}
+	.opt {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+		width: 100%;
+		padding: 9px 11px 11px;
+		border-radius: 16px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		text-align: left;
+		transition:
+			background 0.2s var(--ease),
+			box-shadow 0.2s var(--ease),
+			transform 0.15s var(--ease);
+	}
+	.opt:active {
+		transform: scale(0.98);
+	}
+	.opt[aria-checked='true'] {
+		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
+		border-color: transparent;
+		box-shadow: inset 0 0 0 1.5px var(--navy);
+	}
+	.opt b {
+		font-size: 14px;
+		font-weight: 800;
+	}
+	.opt em {
+		font-style: normal;
+		font-size: 11.5px;
+		font-weight: 700;
+		color: var(--ink2);
+	}
+	.opt[aria-checked='true'] em {
+		color: var(--navy);
+	}
+	.okc {
+		position: absolute;
+		z-index: 2;
+		right: 7px;
+		top: 7px;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--card);
+		color: transparent;
+		box-shadow: inset 0 0 0 1.5px var(--line-strong);
+		transition:
+			background 0.2s,
+			color 0.2s,
+			box-shadow 0.2s;
+	}
+	.opt[aria-checked='true'] .okc {
+		background: var(--navy);
+		color: var(--on-navy);
+		box-shadow: none;
+	}
+	.shots {
+		position: relative;
+		align-self: stretch;
+		height: 92px;
+		margin-bottom: 7px;
+	}
+	.ph {
+		position: absolute;
+		left: 50%;
+		top: 3px;
+		width: 54px;
+		height: 96px;
+		margin-left: -27px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 4px;
+		border-radius: 10px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		box-shadow: 0 2px 6px rgb(20 35 60 / 0.1);
+		scale: 0.86;
+		transform-origin: 50% 0;
+		transition:
+			rotate 0.35s var(--ease),
+			translate 0.35s var(--ease);
+	}
+	.ph i {
+		display: block;
+		font-style: normal;
+	}
+	.ph.pback {
+		height: 88px;
+		top: 8px;
+	}
+	.ph.l {
+		rotate: -9deg;
+		translate: -17px 0;
+	}
+	.ph.r {
+		rotate: 8deg;
+		translate: 17px 0;
+	}
+	.opt[aria-checked='true'] .ph.l {
+		rotate: -13deg;
+		translate: -22px 0;
+	}
+	.opt[aria-checked='true'] .ph.r {
+		rotate: 12deg;
+		translate: 22px 0;
+	}
+	.opt[aria-checked='true'] .ph.front {
+		translate: 0 -3px;
+	}
+	@media (hover: hover) {
+		.opt:hover .ph.l {
+			rotate: -13deg;
+			translate: -22px 0;
+		}
+		.opt:hover .ph.r {
+			rotate: 12deg;
+			translate: 22px 0;
+		}
+		.opt:hover .ph.front {
+			translate: 0 -3px;
+		}
+	}
+	.pwin {
+		position: relative;
+		height: 34px;
+		border-radius: 20px 20px 3px 3px;
+		overflow: hidden;
+	}
+	.pwin.day {
+		background: linear-gradient(180deg, #93bfe8, #e2eef8);
+	}
+	.pwin.night {
+		background: linear-gradient(180deg, #17253f, #3b5582);
+	}
+	.pwin.day::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 9px;
+		width: 8px;
+		height: 8px;
+		margin-left: -4px;
+		border-radius: 50%;
+		background: #f2b27a;
+	}
+	.pwin.night::before {
+		content: '';
+		position: absolute;
+		left: 26px;
+		top: 8px;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		box-shadow: -2px 1px 0 0 #f1eee6;
+	}
+	.pwin .st {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle, #fff 0.7px, transparent 1px) 8px 6px / 14px 11px;
+		opacity: 0.7;
+	}
+	.phill {
+		position: absolute;
+		left: -6px;
+		right: -6px;
+		bottom: -9px;
+		height: 18px;
+		border-radius: 50%;
+		background: var(--cream);
+	}
+	.ln {
+		height: 4px;
+		border-radius: 2px;
+		background: var(--line);
+	}
+	.ln.s {
+		width: 60%;
+	}
+	.pdoors {
+		display: grid !important;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 2px;
+		margin-top: auto;
+	}
+	.pdoors i {
+		height: 12px;
+		border-radius: 5px 5px 1px 1px;
+		background: var(--sunk);
+	}
+	.par {
+		font-family: var(--f-ar);
+		font-size: 12px;
+		text-align: center;
+		color: var(--navy);
+		padding: 5px 0 2px;
+		border-radius: 6px;
+		background: var(--navy-soft);
+	}
+	.rings {
+		display: grid !important;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 2px;
+		padding: 4px 0 2px;
+	}
+	.rings i {
+		aspect-ratio: 1;
+		border-radius: 50%;
+		border: 2px solid var(--line);
+	}
+	.rings i:nth-child(-n + 2) {
+		border-color: var(--navy);
+	}
+	.note.tn {
+		margin-top: 10px;
+		text-align: center;
+	}
+
+	/* ---------- kaki ---------- */
 	.foot {
+		position: relative;
+		z-index: 2;
 		flex: none;
 		display: flex;
 		flex-wrap: wrap;
@@ -372,24 +1241,87 @@
 		width: 20px;
 		background: var(--peach);
 	}
-	.go,
-	.later {
+	.go {
 		height: 50px;
+		padding: 0 34px;
 		border-radius: 16px;
 		font-size: 15px;
 		font-weight: 700;
-	}
-	.go {
-		padding: 0 34px;
 		background: var(--navy);
 		color: var(--on-navy);
 	}
-	.go.wide,
-	.later {
+	.go.wide {
 		width: 100%;
 	}
+	/* tombol mulai tour: gradasi navy, kilau tipis yang lewat sekali, ikon putar dan panah */
+	.go.start {
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 54px;
+		padding: 0 14px 0 8px;
+		border-radius: 18px;
+		background: linear-gradient(180deg, color-mix(in srgb, var(--navy) 82%, #fff), var(--navy) 70%);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.18),
+			0 12px 24px -14px rgba(34, 56, 79, 0.75);
+	}
+	.go.start::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -40%;
+		width: 34%;
+		background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22), transparent);
+		transform: skewX(-18deg);
+		animation: shine 1.1s var(--ease) 1.1s both;
+		pointer-events: none;
+	}
+	@keyframes shine {
+		to {
+			left: 120%;
+		}
+	}
+	.start .pi {
+		flex: none;
+		width: 38px;
+		height: 38px;
+		border-radius: 13px;
+		display: grid;
+		place-items: center;
+		background: rgb(255 255 255 / 0.16);
+		color: var(--on-navy);
+	}
+	.start .sl {
+		flex: 1;
+		text-align: center;
+		margin-left: -10px;
+	}
+	.start .arw {
+		flex: none;
+		display: grid;
+		opacity: 0.75;
+		transition: translate 0.2s var(--ease);
+	}
+	@media (hover: hover) {
+		.go.start:hover .arw {
+			translate: 3px 0;
+		}
+	}
+	/* "Langsung pakai" sebagai tautan teks, supaya tombol utama tetap satu */
 	.later {
-		background: var(--sunk);
-		color: var(--ink);
+		width: 100%;
+		height: 40px;
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--ink2);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ph {
+			transition: none;
+		}
 	}
 </style>

@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
-	import Icon from './Icon.svelte';
+	import Icon, { type IconName } from './Icon.svelte';
 	import { tr } from '#lib/i18n.svelte.ts';
 
 	/**
@@ -34,7 +34,9 @@
 		placeholder,
 		searchable = false,
 		searchPlaceholder,
-		size = 'md'
+		size = 'md',
+		icon,
+		prompt
 	}: {
 		options: PickerOption[];
 		value: string;
@@ -45,6 +47,10 @@
 		searchable?: boolean;
 		searchPlaceholder?: string;
 		size?: 'md' | 'sm';
+		/** ikon di depan teks tombol, opsional */
+		icon?: IconName;
+		/** teks tombol pengganti nilai terpilih, mis. "Cari daerah" saat nilainya sudah tampil di tempat lain */
+		prompt?: string;
 	} = $props();
 
 	const ph = $derived(placeholder ?? tr('Pilih', 'Choose'));
@@ -132,7 +138,8 @@
 		aria-label="{label}: {current?.label ?? ph}"
 		onclick={() => (open ? hide() : show())}
 	>
-		<span class="cur" class:ph={!current}>{current?.label ?? ph}</span>
+		{#if icon}<span class="lead" aria-hidden="true"><Icon name={icon} size={16} /></span>{/if}
+		<span class="cur" class:ph={!current || !!prompt}>{prompt ?? current?.label ?? ph}</span>
 		<span class="chev" class:up={open}><Icon name="chevron" size={size === 'sm' ? 13 : 15} stroke={2.2} /></span>
 	</button>
 
@@ -227,6 +234,11 @@
 		border-radius: 10px;
 		font-size: 12px;
 		font-weight: 700;
+	}
+	.lead {
+		flex: none;
+		display: grid;
+		color: var(--ink3);
 	}
 	.cur {
 		flex: 1;

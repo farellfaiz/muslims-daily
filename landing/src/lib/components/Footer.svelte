@@ -81,7 +81,6 @@
 	footer {
 		padding: 40px 0;
 		background: var(--paper);
-		border-top: 1px solid var(--line);
 	}
 	.row {
 		display: flex;

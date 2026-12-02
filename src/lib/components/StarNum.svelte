@@ -6,8 +6,8 @@
 <span class="star">
 	<svg viewBox="0 0 34 34" aria-hidden="true">
 		<g fill="none" stroke="var(--peach)" stroke-width="1">
-			<rect x="8" y="8" width="18" height="18" rx="1.5" />
-			<rect x="8" y="8" width="18" height="18" rx="1.5" transform="rotate(45 17 17)" />
+			<rect x="8" y="8" width="18" height="18" rx="3.5" />
+			<rect x="8" y="8" width="18" height="18" rx="3.5" transform="rotate(45 17 17)" />
 		</g>
 	</svg>
 	<span class="n num">{n}</span>

@@ -4,6 +4,14 @@
 
 	let { data } = $props();
 
+	// Label pill selalu berbahasa Inggris; isi catatan tetap berbahasa Indonesia seperti di CHANGELOG.md.
+	const GROUPS: Record<string, { label: string; tone: string }> = {
+		Baru: { label: 'New', tone: 'peach' },
+		Diubah: { label: 'Changed', tone: 'navy' },
+		Diperbaiki: { label: 'Fix', tone: 'gold' }
+	};
+	const group = (t: string) => GROUPS[t] ?? { label: t, tone: 'navy' };
+
 	const dateOf = (iso: string) =>
 		iso
 			? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`))
@@ -13,8 +21,8 @@
 <SubPage
 	title="Changelog"
 	sub={tr(
-		'Yang baru di tiap versi Muslims Daily.',
-		"What's new in each version of Muslims Daily. Notes are in Indonesian."
+		'Apa saja yang baru dan berubah di tiap versi Muslims Daily.',
+		"What's new and what changed in each version of Muslims Daily. Notes are in Indonesian."
 	)}
 >
 	<ol class="tl">
@@ -31,13 +39,20 @@
 						{/if}
 						<span class="date">{dateOf(r.date)}</span>
 					</header>
-					<ul>
-						{#each r.notes as item, k (k)}
-							<li lang="id">
-								{#each item as part, pi (pi)}{#if part.k === 'bold'}<strong>{part.v}</strong>{:else}{part.v}{/if}{/each}
-							</li>
-						{/each}
-					</ul>
+					{#each r.groups as g, gi (gi)}
+						{#if g.title}
+							<div class="gt t-{group(g.title).tone}">{group(g.title).label}</div>
+						{/if}
+						<ul>
+							{#each g.items as item, k (k)}
+								<li lang="id">
+									{#each item as part, pi (pi)}{#if part.k === 'code'}<code>{part.v}</code>{:else if part.k === 'bold'}<strong
+												>{part.v}</strong
+											>{:else}{part.v}{/if}{/each}
+								</li>
+							{/each}
+						</ul>
+					{/each}
 				</section>
 			</li>
 		{/each}
@@ -115,8 +130,28 @@
 		color: var(--ink3);
 		white-space: nowrap;
 	}
+	.gt {
+		display: inline-block;
+		margin-top: 10px;
+		padding: 3px 9px;
+		border-radius: 8px;
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		background: var(--navy-soft);
+		color: var(--navy);
+	}
+	.gt.t-peach {
+		background: var(--peach-soft);
+		color: var(--peach-ink);
+	}
+	.gt.t-gold {
+		background: var(--gold-soft);
+		color: var(--gold-ink);
+	}
 	ul {
-		margin: 8px 0 0;
+		margin: 6px 0 0;
 		padding-left: 18px;
 	}
 	ul li {
@@ -127,6 +162,15 @@
 	}
 	ul li::marker {
 		color: var(--ink3);
+	}
+	code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.86em;
+		padding: 1px 5px;
+		border-radius: 6px;
+		background: var(--sunk);
+		color: var(--ink);
+		word-break: break-word;
 	}
 	strong {
 		color: var(--ink);

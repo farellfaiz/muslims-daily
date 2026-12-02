@@ -36,7 +36,35 @@ async function page(path, tries = 4) {
 function flight(html) {
 	let out = '';
 	for (const m of html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)) out += JSON.parse(m[1]);
+	texts = textChunks(out);
 	return out;
+}
+
+/**
+ * Teks panjang dikirim Next.js sebagai potongan terpisah `<id>:T<panjang hex>,<teks>` (panjang dalam byte UTF-8),
+ * dan di dalam data hanya ditulis penunjuknya, mis. "$19". Kumpulkan potongan itu supaya penunjuk bisa diganti.
+ */
+let texts = new Map();
+function textChunks(out) {
+	const map = new Map();
+	const buf = Buffer.from(out, 'utf8');
+	let lastChar = 0;
+	let lastByte = 0;
+	for (const m of out.matchAll(/([0-9a-f]+):T([0-9a-f]+),/g)) {
+		const end = m.index + m[0].length;
+		lastByte += Buffer.byteLength(out.slice(lastChar, end));
+		lastChar = end;
+		map.set(m[1], buf.subarray(lastByte, lastByte + parseInt(m[2], 16)).toString('utf8'));
+	}
+	return map;
+}
+/** "$19" → isi potongan teks 19; string biasa dikembalikan apa adanya. */
+function deref(s) {
+	const m = typeof s === 'string' ? /^\$([0-9a-f]+)$/.exec(s) : null;
+	if (!m) return s;
+	const t = texts.get(m[1]);
+	if (t === undefined) throw new Error(`potongan teks ${s} tidak ditemukan`);
+	return t;
 }
 
 /** Ambil nilai JSON utuh (objek atau larik) sesudah `"key":` (menghitung kurung, peka string). */
@@ -67,9 +95,9 @@ const ARABIC = /[؀-ۿ]/;
  * Mempelai Wanita") atau berupa label Arab pendek seperti "الدعاء" adalah subjudul.
  */
 function part(p) {
-	const arabic = clean(p.arabic);
-	const latin = clean(p.transliteration);
-	const translation = clean(p.translate);
+	const arabic = clean(deref(p.arabic));
+	const latin = clean(deref(p.transliteration));
+	const translation = clean(deref(p.translate));
 	if (!latin && (!ARABIC.test(arabic) || arabic.split(/\s+/).length <= 2)) return { heading: translation || arabic };
 	return { arabic, latin, translation };
 }
@@ -97,7 +125,7 @@ for (const [cat, name] of cats) {
 			slug: v.slug,
 			category: cat,
 			title: v.name.trim(),
-			description: clean(v.description),
+			description: clean(deref(v.description)),
 			url: `${BASE}/doa/${cat}/${v.slug}`,
 			parts: v.content
 				.toSorted((a, b) => a.order - b.order)

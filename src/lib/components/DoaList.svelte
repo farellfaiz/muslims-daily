@@ -2,7 +2,9 @@
 	import { tr } from '#lib/i18n.svelte.ts';
 	import { onMount } from 'svelte';
 	import CatIcon from './CatIcon.svelte';
+	import CatMark from './CatMark.svelte';
 	import Icon from './Icon.svelte';
+	import KoleksiSheet from './KoleksiSheet.svelte';
 	import Picker from './Picker.svelte';
 	import StarNum from './StarNum.svelte';
 	import { withTransition as vt } from '#lib/transition.ts';
@@ -47,6 +49,18 @@
 
 	const prefs = $derived(doaPrefs.value);
 	const favs = $derived(new Set(prefs.favs));
+	/** doa yang sudah masuk ke koleksi mana pun */
+	const inKoleksi = $derived(new Set(prefs.koleksi.flatMap((k) => k.ids)));
+
+	// Satu lembar "Simpan ke koleksi" untuk seluruh daftar, dibuka untuk doa yang tombolnya diketuk.
+	let sheetDoa = $state<number | null>(null);
+	let sheetOpen = $state(false);
+	function openKoleksi(e: Event, id: number) {
+		e.preventDefault();
+		e.stopPropagation();
+		sheetDoa = id;
+		sheetOpen = true;
+	}
 	const todayKey = $derived(clock.now ? dateKey(clock.now) : '');
 	const readToday = $derived(new Set(prefs.readOn === todayKey ? prefs.read : []));
 
@@ -66,7 +80,8 @@
 	]);
 
 	const noMatch = $derived(tr('Belum ada doa yang cocok. Coba kata lain.', 'No matching duas yet. Try another word.'));
-	const readingsLabel = (n: number) => tr(`${n} bacaan`, `${n} ${n === 1 ? 'reading' : 'readings'}`);
+	// "Al-Qur'an", "Sehari-hari": tanda hubung jangan jadi titik potong baris.
+	const nobreak = (s: string) => s.replace(/-/g, '-⁠');
 
 	const results = $derived.by(() => {
 		const nq = normalize(q.trim());
@@ -109,29 +124,33 @@
 
 <div class="label count">{tr(`${results.length} doa`, `${results.length} ${results.length === 1 ? 'dua' : 'duas'}`)}</div>
 
+{#if sheetDoa !== null}<KoleksiSheet bind:open={sheetOpen} doaId={sheetDoa} />{/if}
+
 {#if !results.length}
 	<p class="empty">{q ? noMatch : (empty ?? noMatch)}</p>
 {:else if prefs.view === 'card'}
 	<div class="cards">
 		{#each results as d, i (d.id)}
+			{@const alt = catOrder[d.category] % 4 === 1 || catOrder[d.category] % 4 === 2}
 			<a class="card dcard" href={doaHref(d)}>
 				<div class="head">
 					<StarNum n={i + 1} />
 					<!-- Warnanya mengikuti kartu kategori yang sama di halaman Doa. -->
-					<span class="dico" class:alt={catOrder[d.category] % 4 === 1 || catOrder[d.category] % 4 === 2}><CatIcon slug={d.category} size={20} /></span>
+					<span class="dico" class:alt><CatIcon slug={d.category} size={20} /></span>
 					<span class="grow">{#if readToday.has(d.id)}<span class="read">{tr('Dibaca', 'Read')}</span>{/if}</span>
-					<button class="fav" class:on={favs.has(d.id)} aria-label={tr('Favorit', 'Favorite')} aria-pressed={favs.has(d.id)} onclick={(e) => fav(e, d.id)}>
+					<button class="act kol" class:on={inKoleksi.has(d.id)} aria-label={tr('Simpan ke koleksi', 'Save to collection')} onclick={(e) => openKoleksi(e, d.id)}>
+						<Icon name="bookmark" />
+					</button>
+					<button class="act fav" class:on={favs.has(d.id)} aria-label={tr('Favorit', 'Favorite')} aria-pressed={favs.has(d.id)} onclick={(e) => fav(e, d.id)}>
 						<Icon name="heart" />
 					</button>
 				</div>
-				<h2 class="t disp">{d.title}</h2>
-				{#if showCategory || d.readings > 1}
-					<div class="meta">
-						{#if showCategory}<span class="ell">{catName[d.category]}</span>{/if}
-						{#if showCategory && d.readings > 1}<span class="dot"></span>{/if}
-						{#if d.readings > 1}<span class="nw">{readingsLabel(d.readings)}</span>{/if}
-					</div>
+				<h2 class="t disp">{nobreak(d.title)}</h2>
+				{#if d.note}<p class="sub">{nobreak(d.note)}</p>{/if}
+				{#if showCategory}
+					<div class="meta"><span class="ell">{catName[d.category]}</span></div>
 				{/if}
+				<CatMark slug={d.category} {alt} />
 			</a>
 		{/each}
 	</div>
@@ -142,17 +161,19 @@
 				<StarNum n={i + 1} />
 				<div class="grow min">
 					<p class="t">{d.title}</p>
-					{#if showCategory || d.readings > 1 || readToday.has(d.id)}
+					{#if d.note}<p class="rsub">{d.note}</p>{/if}
+					{#if showCategory || readToday.has(d.id)}
 						<div class="meta">
 							{#if showCategory}<span class="ell">{catName[d.category]}</span>{/if}
-							{#if showCategory && d.readings > 1}<span class="dot"></span>{/if}
-							{#if d.readings > 1}<span class="nw">{readingsLabel(d.readings)}</span>{/if}
-							{#if readToday.has(d.id) && (showCategory || d.readings > 1)}<span class="dot"></span>{/if}
+							{#if readToday.has(d.id) && showCategory}<span class="dot"></span>{/if}
 							{#if readToday.has(d.id)}<span class="read">{tr('Dibaca', 'Read')}</span>{/if}
 						</div>
 					{/if}
 				</div>
-				<button class="fav" class:on={favs.has(d.id)} aria-label={tr('Favorit', 'Favorite')} aria-pressed={favs.has(d.id)} onclick={(e) => fav(e, d.id)}>
+				<button class="act kol" class:on={inKoleksi.has(d.id)} aria-label={tr('Simpan ke koleksi', 'Save to collection')} onclick={(e) => openKoleksi(e, d.id)}>
+					<Icon name="bookmark" />
+				</button>
+				<button class="act fav" class:on={favs.has(d.id)} aria-label={tr('Favorit', 'Favorite')} aria-pressed={favs.has(d.id)} onclick={(e) => fav(e, d.id)}>
 					<Icon name="heart" />
 				</button>
 			</a>
@@ -212,6 +233,9 @@
 		gap: 10px;
 	}
 	.dcard {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
 		display: flex;
 		flex-direction: column;
 		padding: 10px 10px 12px 12px;
@@ -229,8 +253,20 @@
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 4px;
 		margin: 0 0 10px -4px;
+	}
+	/* dua tombol (koleksi, favorit) di kartu yang sempit: lebih ringkas dan saling merapat */
+	.head .act {
+		width: 30px;
+		height: 30px;
+	}
+	.head .kol {
+		margin-right: -4px;
+	}
+	.head .act :global(svg) {
+		width: 19px;
+		height: 19px;
 	}
 	.head .read {
 		font-size: 11px;
@@ -264,19 +300,42 @@
 		font-size: 15.5px;
 		line-height: 1.28;
 		letter-spacing: -0.01em;
+		text-wrap: balance; /* "Doa Usai / Shalat Fardhu", bukan "Fardhu" sendirian */
 		display: -webkit-box;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
+	.sub {
+		margin: 4px 0 0;
+		font-size: 11.5px;
+		line-height: 1.35;
+		color: var(--ink3);
+		text-wrap: balance;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.rsub {
+		margin: 2px 0 0;
+		font-size: 12px;
+		line-height: 1.35;
+		color: var(--ink3);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.drow .kol {
+		margin-right: -8px;
+	}
 	.dcard .meta {
 		margin-top: auto;
 		padding-top: 8px;
-	}
-	.nw {
-		flex: none;
-		white-space: nowrap;
 	}
 	.meta {
 		display: flex;
@@ -324,7 +383,7 @@
 		font-weight: 700;
 		font-size: 14.5px;
 	}
-	.fav {
+	.act {
 		width: 36px;
 		height: 36px;
 		flex: none;
@@ -342,7 +401,13 @@
 	.fav.on :global(svg) {
 		fill: var(--rose);
 	}
-	.fav:active {
+	.kol.on {
+		color: var(--navy);
+	}
+	.kol.on :global(svg) {
+		fill: var(--navy);
+	}
+	.act:active {
 		transform: scale(1.25);
 	}
 </style>

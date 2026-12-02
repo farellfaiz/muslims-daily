@@ -255,13 +255,15 @@ button {
 }
 .btn.ghost {
 	color: var(--ink);
-	box-shadow: inset 0 0 0 1.5px var(--line-strong);
-}
-.btn.ghost:hover {
 	background: var(--card);
 	box-shadow:
-		inset 0 0 0 1.5px var(--line-strong),
+		inset 0 0 0 1px var(--line),
 		var(--shadow);
+}
+.btn.ghost:hover {
+	box-shadow:
+		inset 0 0 0 1px var(--line-strong),
+		var(--shadow-lg);
 }
 .btn svg {
 	flex: none;
@@ -393,4 +395,53 @@ svg.i {
 	opacity: 1;
 	transform: none;
 	filter: none;
+}
+
+/* Skeleton saat data belum siap: kilau tipis lewat dari kiri ke kanan, sama dengan aplikasinya. */
+.shimmer {
+	display: inline-block;
+	vertical-align: middle;
+	border-radius: 999px;
+	background: linear-gradient(90deg, var(--sunk) 0%, var(--sunk) 35%, color-mix(in srgb, var(--card) 85%, transparent) 50%, var(--sunk) 65%, var(--sunk) 100%) 0 0 / 300% 100%;
+	animation: shimmer 1.6s ease-in-out infinite;
+}
+@keyframes shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: 0 0;
+	}
+}
+/* Tiga titik memantul di samping teks "Memuat". */
+.ld {
+	display: inline-flex;
+	gap: 3px;
+	margin-left: 6px;
+	vertical-align: middle;
+}
+.ld i {
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: currentColor;
+	animation: hop 1.1s ease-in-out infinite;
+}
+.ld i:nth-child(2) {
+	animation-delay: 0.15s;
+}
+.ld i:nth-child(3) {
+	animation-delay: 0.3s;
+}
+@keyframes hop {
+	0%,
+	60%,
+	100% {
+		transform: translateY(0);
+		opacity: 0.45;
+	}
+	30% {
+		transform: translateY(-4px);
+		opacity: 1;
+	}
 }

@@ -5,7 +5,8 @@
 	import DoaIndexList from '#lib/components/DoaIndexList.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
-	import { NAME_MAX, remove, rename } from '#lib/koleksi.ts';
+	import KoleksiIconPick from '#lib/components/KoleksiIconPick.svelte';
+	import { DEFAULT_ICON, iconOf, NAME_MAX, remove, rename, setIcon, type KoleksiIcon } from '#lib/koleksi.ts';
 	import { doaPrefs, toast } from '#lib/state/app.svelte.ts';
 
 	const duas = (n: number) => tr(`${n} doa`, `${n} ${n === 1 ? 'dua' : 'duas'}`);
@@ -21,21 +22,24 @@
 
 	const list = $derived(doaPrefs.value.koleksi);
 	const k = $derived(list.find((x) => x.id === id));
+	const kIcon = $derived(iconOf(k ?? {}));
 	const save = (koleksi: typeof list) => (doaPrefs.value = { ...doaPrefs.value, koleksi });
 
 	let renameOpen = $state(false);
 	let delOpen = $state(false);
 	let name = $state('');
+	let icon = $state<KoleksiIcon>(DEFAULT_ICON);
 	function openRename() {
 		name = k?.name ?? '';
+		icon = k ? iconOf(k).key : DEFAULT_ICON;
 		renameOpen = true;
 	}
 	function doRename(e: SubmitEvent) {
 		e.preventDefault();
 		if (!k || !name.trim()) return;
-		save(rename(list, k.id, name));
+		save(setIcon(rename(list, k.id, name), k.id, icon));
 		renameOpen = false;
-		toast.say(tr('Nama koleksi diganti', 'Collection renamed'));
+		toast.say(tr('Koleksi diperbarui', 'Collection updated'));
 	}
 	function doDelete() {
 		if (!k) return;
@@ -55,10 +59,11 @@
 	<header class="page-head"><div class="label">{tr('Kumpulan doa', 'Duas')}</div><h1>{tr('Koleksi', 'Collections')}</h1></header>
 {:else if k}
 	<header class="page-head">
+		<span class="hic tn-{kIcon.tone}" aria-hidden="true"><Icon name={kIcon.key} size={24} /></span>
 		<div class="label">{tr('Koleksi', 'Collection')}</div>
 		<h1>{k.name}</h1>
 		<div class="acts">
-			<button class="press" onclick={openRename}><Icon name="sliders" size={15} />{tr('Ubah nama', 'Rename')}</button>
+			<button class="press" onclick={openRename}><Icon name="edit" size={15} />{tr('Ubah', 'Edit')}</button>
 			<button class="press del" onclick={() => (delOpen = true)}><Icon name="x" size={15} />{tr('Hapus', 'Delete')}</button>
 		</div>
 	</header>
@@ -72,10 +77,15 @@
 		)}
 	/>
 
-	<Sheet bind:open={renameOpen} title={tr('Ubah nama koleksi', 'Rename collection')}>
-		<form class="ren" onsubmit={doRename}>
-			<input bind:value={name} maxlength={NAME_MAX} aria-label={tr('Nama koleksi', 'Collection name')} autocomplete="off" enterkeyhint="done" />
-			<button class="primary press" type="submit" disabled={!name.trim()}>{tr('Simpan', 'Save')}</button>
+	<Sheet bind:open={renameOpen} title={tr('Ubah koleksi', 'Edit collection')}>
+		<form onsubmit={doRename}>
+			<span class="label fl">{tr('Nama', 'Name')}</span>
+			<div class="ren">
+				<input bind:value={name} maxlength={NAME_MAX} aria-label={tr('Nama koleksi', 'Collection name')} autocomplete="off" enterkeyhint="done" />
+				<button class="primary press" type="submit" disabled={!name.trim()}>{tr('Simpan', 'Save')}</button>
+			</div>
+			<span class="label fl">{tr('Ikon', 'Icon')}</span>
+			<KoleksiIconPick bind:value={icon} />
 		</form>
 	</Sheet>
 
@@ -96,7 +106,9 @@
 	{#if list.length}
 		<div class="card rows">
 			{#each list as x (x.id)}
+				{@const ic = iconOf(x)}
 				<a class="row press" href="/doa/koleksi?id={x.id}">
+					<span class="ric tn-{ic.tone}" aria-hidden="true"><Icon name={ic.key} size={17} /></span>
 					<span class="grow">{x.name}</span>
 					<span class="num n">{duas(x.ids.length)}</span>
 					<Icon name="chevron" size={16} stroke={2.2} />
@@ -114,6 +126,33 @@
 {/if}
 
 <style>
+	.hic {
+		width: 48px;
+		height: 48px;
+		display: grid;
+		place-items: center;
+		margin-bottom: 12px;
+		border-radius: 16px;
+		background: var(--tint);
+		color: var(--ink-t);
+	}
+	.ric {
+		width: 34px;
+		height: 34px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		border-radius: 11px;
+		background: var(--tint);
+		color: var(--ink-t);
+	}
+	.fl {
+		display: block;
+		margin: 4px 2px 10px;
+	}
+	.ren + .fl {
+		margin: 20px 2px 12px;
+	}
 	.acts {
 		display: flex;
 		gap: 8px;
@@ -192,8 +231,9 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 14px 14px 14px 16px;
+		padding: 12px 14px 12px 12px;
 		color: var(--ink);
+		text-decoration: none;
 		font-weight: 700;
 		font-size: 14.5px;
 	}

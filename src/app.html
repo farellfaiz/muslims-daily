@@ -82,60 +82,72 @@
 				position: relative;
 				z-index: 1;
 			}
+			/* Pintu berbentuk ikon aplikasi: garisnya tergambar dulu, lalu terisi langit malam berbintang,
+			   fajar datang (bintang memudar, matahari terbit di puncak bukit). Tiga lentera emas turun dan berayun. */
 			#splash .door {
-				--ogee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V52C0 33 13 23 29 15C39 10 46 6 50 0C54 6 61 10 71 15C87 23 100 33 100 52V100Z'/%3E%3C/svg%3E");
 				position: relative;
 				width: 148px;
 				height: 188px;
-				background: #33506f;
-				-webkit-mask: var(--ogee) 0 0/100% 100% no-repeat;
-				mask: var(--ogee) 0 0/100% 100% no-repeat;
-				border-radius: 0 0 22px 22px;
-				animation: sp-door 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 			}
-			#splash .win {
-				position: absolute;
-				inset: 15px 13px 0 13px;
-				overflow: hidden;
-				background: linear-gradient(#bcd5ec 0%, #d9e6f2 45%, #f6dccb 100%);
-				-webkit-mask: var(--ogee) 0 0/100% 100% no-repeat;
-				mask: var(--ogee) 0 0/100% 100% no-repeat;
+			#splash .door svg {
+				display: block;
+				width: 100%;
+				height: 100%;
+				overflow: visible;
 			}
-			#splash .glow {
+			#splash .frame,
+			#splash .hill,
+			#splash .sky-n,
+			#splash .sky-d,
+			#splash .stars,
+			#splash .sunw {
+				opacity: 0;
+			}
+			#splash .line {
+				fill: none;
+				stroke: #33506f;
+				stroke-width: 3.4;
+				stroke-linejoin: round;
+				stroke-linecap: round;
+				stroke-dasharray: 640;
+				stroke-dashoffset: 640;
+				animation: sp-draw 1.2s 0.1s cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
+			}
+			#splash .frame,
+			#splash .hill { animation: sp-show 0.4s 1.15s ease forwards; }
+			#splash .sky-n { animation: sp-show 0.5s 1.2s ease forwards; }
+			#splash .stars { animation: sp-show 0.4s 1.35s ease forwards, sp-hide 1s 2.15s ease forwards; }
+			#splash .stars circle { animation: sp-tw 1.8s ease-in-out infinite; }
+			#splash .stars circle:nth-child(2) { animation-delay: 0.5s; }
+			#splash .stars circle:nth-child(3) { animation-delay: 0.9s; }
+			#splash .stars circle:nth-child(4) { animation-delay: 0.3s; }
+			#splash .stars circle:nth-child(5) { animation-delay: 1.2s; }
+			#splash .sky-d { animation: sp-show 1.3s 1.85s ease forwards; }
+			#splash .sunw { animation: sp-show 0.25s 1.85s forwards, sp-rise 1.7s 1.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+			/* lentera: tergantung dari tepi atas kolom aplikasi */
+			#splash .lamps {
 				position: absolute;
+				top: 0;
 				left: 50%;
-				top: 58%;
-				width: 150px;
-				height: 150px;
-				margin: -75px 0 0 -75px;
-				border-radius: 50%;
-				background: radial-gradient(rgba(237, 160, 125, 0.55), rgba(237, 160, 125, 0) 65%);
-				animation: sp-glow 1.3s 0.35s ease-out both;
+				width: min(430px, 100%);
+				height: 180px;
+				transform: translateX(-50%);
+				pointer-events: none;
 			}
-			#splash .sun {
+			#splash .lamp {
 				position: absolute;
-				left: 50%;
-				top: 58%;
-				width: 46px;
-				height: 46px;
-				margin: -23px 0 0 -23px;
-				border-radius: 50%;
-				background: #eda07d;
-				box-shadow: 0 0 0 9px rgba(237, 160, 125, 0.22);
-				animation: sp-rise 1.1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+				top: 0;
+				transform-origin: 50% 0;
+				animation: sp-drop 1s cubic-bezier(0.2, 0.8, 0.2, 1) both, sp-sway 4s 1s ease-in-out infinite;
 			}
-			#splash .hill {
-				position: absolute;
-				left: -30%;
-				right: -30%;
-				bottom: -54px;
-				height: 112px;
-				border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-				background: #fdf3ea;
-			}
+			#splash .lamp svg { display: block; overflow: visible; }
+			#splash .l1 { left: 16%; animation-delay: 0.15s, 1.15s; }
+			#splash .l2 { left: 72%; animation-delay: 0.35s, 1.75s; }
+			#splash .l3 { left: 56%; animation-delay: 0.5s, 2.25s; opacity: 0.7; }
+			#splash .l1 .flame, #splash .l2 .flame { animation: sp-flick 2.4s ease-in-out infinite; }
 			#splash .word {
 				text-align: center;
-				animation: sp-word 0.7s 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+				animation: sp-word 0.8s 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 			}
 			#splash .name {
 				font-family: 'Fraunces Variable', Georgia, serif;
@@ -153,54 +165,91 @@
 				text-transform: uppercase;
 				color: var(--ink2, #5d7187);
 			}
-			/* Keluar: pintu membesar seperti kita melangkah masuk, lalu semuanya memudar ke aplikasi. */
+			/* Keluar, kebalikan dari masuk: lentera ditarik ke atas, pintu dan nama turun sambil memudar,
+			   lalu seluruh splash memudar ke aplikasi. */
 			#splash.out {
-				animation: sp-out 0.55s 0.15s ease-in both;
+				animation: sp-out 0.45s 0.4s ease-in both;
 				pointer-events: none;
 			}
-			#splash.out .door {
-				animation: sp-enter 0.7s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+			#splash.out .lamps {
+				animation: sp-lift 0.55s cubic-bezier(0.5, 0, 0.75, 0) both;
+			}
+			#splash.out .door,
+			#splash.out .word {
+				animation: sp-sink 0.45s 0.12s cubic-bezier(0.5, 0, 0.75, 0) both;
 			}
 			#splash.out .word {
-				animation: sp-leave 0.3s ease-in both;
+				animation-delay: 0.05s;
 			}
-			@keyframes sp-door {
-				from { opacity: 0; transform: translateY(14px) scale(0.94); }
-			}
+			@keyframes sp-draw { to { stroke-dashoffset: 0; } }
+			@keyframes sp-show { to { opacity: 1; } }
+			@keyframes sp-hide { to { opacity: 0; } }
+			@keyframes sp-tw { 50% { opacity: 0.3; } }
 			@keyframes sp-rise {
-				from { transform: translateY(70px); }
+				from { transform: translateY(40px); }
+				to { transform: translateY(0); }
 			}
-			@keyframes sp-glow {
-				from { opacity: 0; transform: scale(0.5); }
+			@keyframes sp-drop {
+				from { opacity: 0; transform: translateY(-70px); }
 			}
+			@keyframes sp-sway {
+				0%, 100% { rotate: -3deg; }
+				50% { rotate: 3deg; }
+			}
+			@keyframes sp-flick { 50% { opacity: 0.55; } }
 			@keyframes sp-word {
 				from { opacity: 0; transform: translateY(10px); }
 			}
-			@keyframes sp-enter {
-				to { transform: translateY(40px) scale(7); }
+			@keyframes sp-lift {
+				to { translate: 0 -220px; }
 			}
-			@keyframes sp-leave {
-				to { opacity: 0; transform: translateY(8px); }
+			@keyframes sp-sink {
+				to { opacity: 0; transform: translateY(18px); }
 			}
 			@keyframes sp-out {
 				to { opacity: 0; }
 			}
 			@media (prefers-reduced-motion: reduce) {
-				#splash *, #splash.out .door { animation: none !important; }
+				#splash *, #splash.out .door, #splash.out .word, #splash.out .lamps { animation: none !important; }
+				#splash .frame, #splash .hill, #splash .sky-d, #splash .sunw { opacity: 1; }
+				#splash .line { stroke-dashoffset: 0; }
 				#splash.out { animation-duration: 0.3s; animation-delay: 0s; }
 			}
 		</style>
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div id="splash" aria-hidden="true">
-			<div class="door"><div class="win"><div class="glow"></div><div class="sun"></div><div class="hill"></div></div></div>
-			<div class="word"><div class="name">Muslims Daily</div><div class="tag">Your daily Muslim companion</div></div>
+			<div class="lamps">
+				<div class="lamp l1"><svg width="34" height="104" viewBox="0 0 34 104"><line x1="17" y1="0" x2="17" y2="52" stroke="#c9a24a" stroke-width="1.2" /><path d="M17 52l9 9v21q0 9-9 13q-9-4-9-13V61z" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" /><path d="M13.5 95h7L17 102z" fill="#c9a24a" /><circle class="flame" cx="17" cy="76" r="3.6" fill="#eda07d" /></svg></div>
+				<div class="lamp l2"><svg width="40" height="150" viewBox="0 0 40 150"><line x1="20" y1="0" x2="20" y2="84" stroke="#c9a24a" stroke-width="1.2" /><path d="M20 84l11 11v26q0 11-11 16q-11-5-11-16V95z" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" /><path d="M16 137h8L20 145z" fill="#c9a24a" /><circle class="flame" cx="20" cy="114" r="4.2" fill="#eda07d" /></svg></div>
+				<div class="lamp l3"><svg width="26" height="70" viewBox="0 0 26 70"><line x1="13" y1="0" x2="13" y2="32" stroke="#c9a24a" stroke-width="1" /><path d="M13 32l7 7v15q0 7-7 10q-7-3-7-10V39z" fill="none" stroke="#c9a24a" stroke-width="1.4" stroke-linejoin="round" /></svg></div>
+			</div>
+			<div class="door">
+				<svg viewBox="0 0 148 188">
+					<defs>
+						<clipPath id="sp-win"><path d="M14 188V104C14 72 30 55 49 41C61 32 69 25 74 15C79 25 87 32 99 41C118 55 134 72 134 104V188Z" /></clipPath>
+						<linearGradient id="sp-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17253f" /><stop offset="1" stop-color="#3b5582" /></linearGradient>
+						<linearGradient id="sp-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e5287" /><stop offset=".55" stop-color="#9a86a8" /><stop offset="1" stop-color="#f1b497" /></linearGradient>
+					</defs>
+					<path class="frame" d="M0 166V98C0 62 19 43 43 28C58 19 68 11 74 0C80 11 90 19 105 28C129 43 148 62 148 98V166Q148 188 126 188H22Q0 188 0 166Z" fill="#33506f" />
+					<g clip-path="url(#sp-win)">
+						<rect class="sky-n" width="148" height="188" fill="url(#sp-night)" />
+						<rect class="sky-d" width="148" height="188" fill="url(#sp-dawn)" />
+						<g class="stars" fill="#fff"><circle cx="46" cy="66" r="1.3" /><circle cx="96" cy="56" r="1.1" /><circle cx="72" cy="86" r="1.4" /><circle cx="36" cy="102" r="1.1" /><circle cx="110" cy="96" r="1.2" /></g>
+						<g class="sunw"><circle cx="74" cy="134" r="31" fill="#eda07d" opacity=".22" /><circle cx="74" cy="134" r="20" fill="#eda07d" /></g>
+						<path class="hill" d="M-14 188V160C16 126 132 126 162 160V188Z" fill="#fdf3ea" />
+					</g>
+					<path class="line" d="M22 188Q0 188 0 166V98C0 62 19 43 43 28C58 19 68 11 74 0C80 11 90 19 105 28C129 43 148 62 148 98V166Q148 188 126 188Z" />
+				</svg>
+			</div>
+			<div class="word"><div class="name">Muslims Daily</div><div class="tag" id="sp-tag">Teman ibadahmu sehari-hari</div></div>
 		</div>
 		<script>
 			// Splash sekali per sesi (bukan tiap pindah halaman). Ditutup saat aplikasi siap, minimal sempat
 			// tampil utuh; tap untuk melewati. Pengaman: tetap tertutup sendiri bila JavaScript gagal dimuat.
 			(function () {
 				var s = document.getElementById('splash');
+				if (document.documentElement.lang === 'en') document.getElementById('sp-tag').textContent = 'Your daily worship companion';
 				var gone = function () {
 					window.__splashGone = true;
 					dispatchEvent(new Event('splash:gone'));
@@ -216,7 +265,7 @@
 					return gone();
 				}
 				var t0 = Date.now();
-				var min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 1700;
+				var min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 3100;
 				var closed = false;
 				function hide() {
 					if (closed) return;
@@ -225,13 +274,13 @@
 					setTimeout(function () {
 						s.remove();
 						gone();
-					}, 720);
+					}, 880);
 				}
 				window.__splashDone = function () {
 					setTimeout(hide, Math.max(0, min - (Date.now() - t0)));
 				};
 				s.addEventListener('click', hide);
-				setTimeout(hide, 5000);
+				setTimeout(hide, 6000);
 			})();
 		</script>
 		<div style="display: contents">%sveltekit.body%</div>

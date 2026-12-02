@@ -10,4 +10,4 @@ export interface City {
 }
 
 /** Sama dengan entri "jakarta" di wilayah.json (dicek oleh tes). */
-export const DEFAULT_CITY: City = { id: 'jakarta', name: 'Jakarta', lat: -6.2088, lng: 106.8456 };
+export const DEFAULT_CITY: City = { id: 'jakarta', name: 'DKI Jakarta', lat: -6.2088, lng: 106.8456 };

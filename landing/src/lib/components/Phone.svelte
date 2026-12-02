@@ -20,7 +20,13 @@
 	const clockOf = (at: string) => at.slice(11, 16).replace(':', '.');
 
 	// Layar yang belum tampil baru didekode saat pertama digambar, dan itu bikin gulir tersendat. Dekode duluan.
-	function predecode(e: Event) {
+	let loaded = $state<Record<string, boolean>>({});
+	// Gambar dari cache bisa selesai dimuat sebelum halaman aktif, jadi onload-nya terlewat: cek langsung.
+	function seen(node: HTMLImageElement, id: string) {
+		if (node.complete && node.naturalWidth) loaded[id] = true;
+	}
+	function predecode(e: Event, id: string) {
+		loaded[id] = true;
 		(e.currentTarget as HTMLImageElement).decode().catch(() => {});
 	}
 </script>
@@ -29,7 +35,7 @@
 	<div class="bezel">
 		<div class="screen">
 			{#each shots as s, i (s.id)}
-				<figure class="shot" class:on={i === active} class:dark={s.theme === 'dark'}>
+				<figure class="shot" class:on={i === active} class:dark={s.theme === 'dark'} class:wait={!loaded[s.id]}>
 					<div class="bar" aria-hidden="true">
 						<span class="time num">{clockOf(s.at)}</span>
 						<span class="sys">
@@ -45,7 +51,8 @@
 						height="1594"
 						loading={gated ? 'eager' : 'lazy'}
 						decoding="async"
-						onload={predecode}
+						onload={(e) => predecode(e, s.id)}
+						use:seen={s.id}
 					/>
 				</figure>
 			{/each}
@@ -128,6 +135,23 @@
 	.shot.dark {
 		background: #0f1a26;
 		color: #e9eef4;
+	}
+	/* Selama screenshot belum termuat: kerangka layar berkilau, bukan layar kosong. */
+	.shot.wait::after {
+		content: '';
+		position: absolute;
+		inset: 13cqw 7cqw 7cqw;
+		border-radius: 6cqw;
+		background:
+			linear-gradient(90deg, transparent 0%, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%, transparent 100%) 0 0 / 300% 100%,
+			linear-gradient(180deg, #e8eef5 0 46%, transparent 46% 52%, #eef2f6 52% 58%, transparent 58% 62%, #eef2f6 62% 68%, transparent 68%);
+		animation: shimmer 1.6s ease-in-out infinite;
+		pointer-events: none;
+	}
+	.shot.dark.wait::after {
+		background:
+			linear-gradient(90deg, transparent 0%, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%, transparent 100%) 0 0 / 300% 100%,
+			linear-gradient(180deg, #1e2f42 0 46%, transparent 46% 52%, #172535 52% 58%, transparent 58% 62%, #172535 62% 68%, transparent 68%);
 	}
 	.bar {
 		flex: none;

@@ -108,9 +108,57 @@ function trackerFor(at, today) {
 	return { logs, udzurDays: [], udzurSince: null };
 }
 
+/**
+ * Catatan ibadah contoh (src/lib/ibadah.ts): sunnah, Al-Qur'an per halaman, puasa Senin-Kamis,
+ * dan sedekah, 200 hari ke belakang. Hari ini diisi lewat `todayIbadah` per layar.
+ */
+function ibadahFor(at, todayIbadah) {
+	const rand = rng(77);
+	const log = {};
+	for (let back = 1; back <= 200; back++) {
+		const key = dayKey(at, back);
+		const dow = new Date(key + 'T12:00:00Z').getUTCDay();
+		const day = {};
+		const s = [];
+		if (rand() < 0.72) s.push('dhuha');
+		if (rand() < 0.4) s.push('tahajjud');
+		if (rand() < 0.55) s.push('witir');
+		for (const r of ['q-subuh', 'q-dzuhur', 'b-dzuhur', 'b-maghrib', 'b-isya']) if (rand() < 0.6) s.push(r);
+		if (s.length) day.s = s;
+		if (rand() < 0.78) day.qp = 1 + Math.floor(rand() * 4);
+		if ((dow === 1 || dow === 4) && rand() < 0.8) day.puasa = 'senin-kamis';
+		if (dow === 5 && rand() < 0.85) day.sedekah = [20000, 25000, 50000, 50000, 100000][Math.floor(rand() * 5)];
+		else if (rand() < 0.12) day.sedekah = [5000, 10000, 15000, 0][Math.floor(rand() * 4)];
+		if (Object.keys(day).length) log[key] = day;
+	}
+	if (todayIbadah) log[dayKey(at, 0)] = todayIbadah;
+	return log;
+}
+/** Lokasi contoh: Jakarta, dengan lambang DKI yang ikut tampil di kartu jadwal (lihat PlaceBadge di app). */
+const SETTINGS = {
+	place: 'jakarta',
+	label: 'DKI Jakarta',
+	lat: -6.2088,
+	lng: 106.8456,
+	method: 'kemenag',
+	madhab: 'syafii',
+	adjust: {},
+	imsak: 10
+};
+const IBADAH_PREFS = {
+	tracked: ['wajib', 'sunnah', 'quran', 'puasa', 'sedekah'],
+	setup: true,
+	sunnah: ['dhuha', 'tahajjud', 'witir', 'rawatib'],
+	puasa: ['ramadan', 'senin-kamis', 'ayyamul-bidh'],
+	quranUnit: 'halaman',
+	quranGoal: 2,
+	prayerView: 'hari',
+	overview: true
+};
+
 /** Data tambahan per layar. */
 const EXTRA = {
-	'beranda-subuh': { today: ['subuh'] },
+	'beranda-subuh': { today: ['subuh'], todayIbadah: { s: ['q-subuh'] } },
 	'dzikir-pagi': {
 		today: ['subuh'],
 		// Tiga belas bacaan pertama selesai, Radhitu billah (3x) baru sekali: penghitungnya terlihat setengah jalan.
@@ -121,13 +169,35 @@ const EXTRA = {
 					n: { 1: 1, 2: 3, 20: 3, 21: 3, 3: 1, 4: 1, 5: 1, 6: 4, 7: 1, 8: 3, 9: 1, 10: 1, 11: 3, 12: 1 }
 				}
 			}
-		}),
-		scrollTo: '#dz-12'
+		})
+		// Tanpa gulir: kartu Journey (progres dan bacaan berikutnya) terlihat di atas.
 	},
-	tracker: { today: ['subuh', 'dzuhur'] },
+	tracker: { today: ['subuh', 'dzuhur'], todayIbadah: { s: ['q-subuh', 'dhuha', 'q-dzuhur'], qp: 1 } },
+	'tracker-bulan': {
+		today: ['subuh', 'dzuhur'],
+		todayIbadah: { s: ['q-subuh', 'dhuha', 'q-dzuhur'], qp: 1 },
+		// Overview: buka pilihan periode lalu pilih Bulanan.
+		clickText: ['Mingguan', 'Bulanan']
+	},
+	'tracker-puasa': { today: ['subuh', 'dzuhur'], todayIbadah: { puasa: 'senin-kamis' }, clickText: ['Puasa'], scrollTo: '#pane-puasa' },
+	'tracker-sedekah': { today: ['subuh', 'dzuhur', 'ashar'], todayIbadah: { sedekah: 50000 }, clickText: ['Sedekah'], scrollTo: '#pane-sedekah' },
+	// Buka pemilih kabupaten/kota.
+	lainnya: { today: ['subuh', 'dzuhur'] },
 	doa: { today: ['subuh', 'dzuhur', 'ashar'] },
-	quran: { today: ['subuh', 'dzuhur', 'ashar', 'maghrib'], storage: () => ({ quran: { s: 67, a: 1 } }) },
-	'beranda-malam': { today: [] },
+	quran: {
+		today: ['subuh', 'dzuhur', 'ashar', 'maghrib'],
+		todayIbadah: { s: ['q-subuh', 'dhuha', 'q-dzuhur', 'b-maghrib'] },
+		// Sesi baca sedang berjalan di Al-Mulk, sudah melewati beberapa ayat.
+		storage: (at) => ({
+			quran: { s: 67, a: 1 },
+			'baca-sesi': { active: true, start: new Date(at).getTime() - 6 * 60000, verses: ['67:1', '67:2', '67:3', '67:4'] }
+		})
+	},
+	'beranda-malam': {
+		today: [],
+		// Lanjut baca dari sesi kemarin.
+		storage: (at) => ({ 'baca-last': { s: 18, a: 10, at: new Date(at).getTime() - 9 * 3600000 } })
+	},
 	kiblat: { today: ['subuh', 'dzuhur'] },
 	koreksi: {
 		today: ['subuh', 'dzuhur'],
@@ -144,7 +214,8 @@ const EXTRA = {
 			}
 		})
 	},
-	'doa-kategori': { today: ['subuh', 'dzuhur', 'ashar'] }
+	// Gulir ke kisi kategori supaya kartu dengan ikon dan keterangannya terlihat.
+	'doa-kategori': { today: ['subuh', 'dzuhur', 'ashar'], scrollY: 1070 }
 };
 
 /** Dijalankan di halaman sebelum skrip app mana pun: jam palsu + isi localStorage. */
@@ -190,7 +261,10 @@ try {
 			visits: { visits: 3, lastSeen: fixed, dismissedAt: 0, installed: true },
 			tour: { offered: true, done: true },
 			lang: { code: 'id' },
+			settings: SETTINGS,
 			tracker: trackerFor(s.at, extra.today ?? []),
+			'ibadah-prefs': IBADAH_PREFS,
+			ibadah: ibadahFor(s.at, extra.todayIbadah),
 			...(extra.storage?.(s.at) ?? {})
 		};
 		const entries = Object.entries(store).map(([k, v]) => ['md:' + k, JSON.stringify(v)]);
@@ -207,12 +281,34 @@ try {
 		}
 		await page.goto(base + s.path, { waitUntil: 'networkidle2', timeout: 60_000 });
 		await page.evaluate(() => document.fonts.ready);
+		// Klik tombol berdasarkan teksnya (tab ibadah, menu periode), satu per satu.
+		for (const text of extra.clickText ?? []) {
+			const ok = await page.evaluate((t) => {
+				const el = [...document.querySelectorAll('button, [role="tab"], [role="option"], [role="menuitemradio"]')].find(
+					(b) => b.textContent?.trim().startsWith(t) && b.getClientRects().length
+				);
+				el?.click();
+				return !!el;
+			}, text);
+			if (!ok) console.warn('  tombol tidak ditemukan:', text);
+			await new Promise((r) => setTimeout(r, 500));
+		}
+		for (const sel of extra.clickSel ?? []) {
+			const ok = await page.evaluate((q) => {
+				const el = document.querySelector(q);
+				el?.click();
+				return !!el;
+			}, sel);
+			if (!ok) console.warn('  elemen tidak ditemukan:', sel);
+			await new Promise((r) => setTimeout(r, 500));
+		}
 		if (extra.scrollTo) {
 			await page.evaluate((sel) => {
 				const el = document.querySelector(sel);
 				if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16);
 			}, extra.scrollTo);
 		}
+		if (extra.scrollY) await page.evaluate((y) => window.scrollTo(0, y), extra.scrollY);
 		await new Promise((r) => setTimeout(r, 1200));
 		const file = join(out, `${s.id}.webp`);
 		await page.screenshot({ path: file, type: 'webp', quality: 82 });

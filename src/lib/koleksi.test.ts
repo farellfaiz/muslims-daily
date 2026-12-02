@@ -16,7 +16,7 @@ describe('koleksi', () => {
 	it('membuat koleksi, langsung berisi doa bila diberikan', () => {
 		const r = create(base, ' Safar ', 7)!;
 		expect(r.list).toHaveLength(3);
-		expect(r.list.at(-1)).toEqual({ id: r.id, name: 'Safar', ids: [7] });
+		expect(r.list.at(-1)).toEqual({ id: r.id, name: 'Safar', icon: 'dua', ids: [7] });
 		expect(create(base, '  ')).toBeNull();
 	});
 
@@ -65,5 +65,20 @@ describe('koleksi', () => {
 			['b', 'Anak', [2, 4]],
 			['c', 'Baru', [9]]
 		]);
+	});
+
+	it('ikon koleksi: bawaan dua, bisa dipilih dan diganti, ikon asing ditolak', async () => {
+		const { setIcon, iconOf } = await import('./koleksi.ts');
+		const a = create([], 'Anak')!;
+		expect(a.list[0].icon).toBe('dua');
+		const b = create([], 'Safar', undefined, 1, 'compass')!;
+		expect(b.list[0].icon).toBe('compass');
+		expect(setIcon(b.list, b.id, 'heart')[0].icon).toBe('heart');
+		expect(setIcon(b.list, b.id, 'bukan-ikon')[0].icon).toBe('compass');
+		expect(iconOf({}).key).toBe('dua');
+		// data lama tanpa ikon tetap sah; ikon rusak dibuang saat dibersihkan
+		expect(clean([{ id: 'x', name: 'Lama', ids: [1] }])[0].icon).toBeUndefined();
+		expect(clean([{ id: 'y', name: 'Rusak', ids: [], icon: 'zzz' }])[0].icon).toBeUndefined();
+		expect(clean([{ id: 'z', name: 'Ok', ids: [], icon: 'moon' }])[0].icon).toBe('moon');
 	});
 });

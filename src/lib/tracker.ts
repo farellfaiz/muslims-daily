@@ -81,11 +81,14 @@ export interface HeatCell {
 	future: boolean;
 }
 
-/** Grid ala kontribusi GitHub: kolom = minggu (Senin di atas), kolom terakhir = minggu ini. */
-export function heatmap(d: TrackerData, today: Date, weeks: number): HeatCell[][] {
+/**
+ * Grid ala kontribusi GitHub: kolom = minggu (Senin di atas), kolom terakhir = minggu yang memuat `end`
+ * (bawaan: minggu ini). Hari sesudah `today` ditandai future.
+ */
+export function heatmap(d: TrackerData, today: Date, weeks: number, end: Date = today): HeatCell[][] {
 	const todayKey = dateKey(today);
-	const mondayOffset = (today.getDay() + 6) % 7;
-	const start = addDays(today, -mondayOffset - (weeks - 1) * 7);
+	const mondayOffset = (end.getDay() + 6) % 7;
+	const start = addDays(end, -mondayOffset - (weeks - 1) * 7);
 	const cols: HeatCell[][] = [];
 	for (let w = 0; w < weeks; w++) {
 		const col: HeatCell[] = [];

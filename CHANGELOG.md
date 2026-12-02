@@ -13,127 +13,116 @@ Pakai [Semantic Versioning](https://semver.org/lang/id/) `MAYOR.MINOR.PATCH`:
 Setiap commit yang mengubah aplikasi:
 
 1. Tambah catatan di bagian versi teratas (kelompok **Baru**, **Diubah**, **Diperbaiki**).
-   Tiap versi juga punya kelompok **Ringkasan**: 1-4 poin pendek berbahasa sehari-hari, tanpa nama file atau istilah teknis. Hanya Ringkasan yang tampil di halaman Changelog di aplikasi.
+   Catatan ini tampil apa adanya di halaman Changelog di aplikasi, jadi tulis singkat dengan bahasa sehari-hari: satu kalimat per poin, tanpa nama file atau istilah teknis. Detail teknis cukup di pesan commit.
 2. Naikkan `version` di `package.json` sesuai aturan di atas. Beberapa commit boleh masuk ke versi yang sama selama belum dirilis.
 3. Setelah dirilis atau di-deploy, beri tag git: `git tag -a v1.1.0 -m v1.1.0`.
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.0.0 (2026-12-02)
+
+### Baru
+- Tracker bisa mencatat salat sunnah, baca Al-Qur'an, puasa, dan sedekah. Pilih sendiri yang mau dijaga.
+- Kartu catatan ibadah di Beranda, tepat di bawah kartu salat.
+- Overview di Tracker dengan chart mingguan dan kalender bulanan.
+- Tiap ibadah punya tab sendiri di Tracker, termasuk tampilan per salat dengan streak masing-masing.
+- Bacaan Al-Qur'an dicatat lewat sesi baca: tekan Mulai baca, lalu Selesai. Bacaan mushaf bisa diisi sendiri.
+- Ayat bisa disimpan ke bookmark dan disalin lewat nomor ayat.
+- Kartu Lanjut baca di Beranda membuka ayat berikutnya dan langsung memulai sesi.
+- Saran puasa harian sesuai jenis puasa yang kamu pilih, misalnya Senin-Kamis atau Ayyamul bidh.
+- Backup ikut menyimpan catatan ibadah. Backup lama tetap bisa dipulihkan.
+- Tab Sedekah punya grafik total per bulan selama 6 bulan terakhir. Ketuk batangnya untuk membuka bulan itu.
+- Onboarding punya langkah untuk memilih ibadah yang mau dijaga, jadi Beranda dan Laporan langsung siap.
+- Onboarding ditutup dengan langit perayaan, ringkasan pilihanmu, dan pilihan tour singkat atau lengkap.
+
+### Diubah
+- Bagian "Konsistensi per salat" diganti tampilan per salat dengan streak.
+- Kalau belum memilih ibadah, Beranda dan Tracker tetap seperti sebelumnya.
+- Changelog kembali menampilkan catatan lengkap per kelompok.
+- Kartu kategori dan kartu doa berhias ikon besar yang samar di sudut, jadi tidak terlalu kosong.
+- Judul doa yang panjang terpotong di tempat yang lebih enak dibaca.
+- Tiap kategori doa punya keterangan singkat di bawah judulnya.
+- Ikon kategori Ilmu, Waktu Tertentu, Hamil & Persalinan, dan Shalat diganti supaya lebih pas.
+- Kartu dan daftar doa menampilkan ringkasan singkat isi doanya, menggantikan jumlah bacaan.
+- Doa bisa disimpan ke koleksi langsung dari daftar doa, tanpa membukanya dulu.
+- Nominal sedekah ditulis lengkap, misalnya Rp88.500, dan kotak angkanya ditata ulang supaya muat di HP kecil.
+- Motif bintang di latar, kartu, dan nomor ayat dibuat lebih lembut dengan sudut membulat.
+- Penanda sepertiga malam terakhir di Beranda kini biru malam, dengan ikon bulan sabit dan bilah progresnya.
+- Jakarta kini tampil sebagai DKI Jakarta, satu pilihan untuk seluruh provinsi.
+- Layar sambutan onboarding lebih hidup, dengan salam berbahasa Arab dan pilihan bahasa yang lebih besar.
+- Kartu lokasi menampilkan lambang daerah yang dipilih.
+- Splash baru: pintu tergambar, fajar terbit di dalamnya, dan lentera emas turun dari atas.
+
+### Diperbaiki
+- Animasi tumpukan lembar di halaman Doa tidak lagi tersendat saat pindah halaman.
+- Jam salat di kartu Beranda tidak lagi menempel ke garis pemisah di bawahnya.
+
 ## 1.5.0 (2026-11-30)
 
-### Ringkasan
-- Lokasi bisa dipilih dari semua kabupaten dan kota di Indonesia.
+### Baru
+- Lokasi bisa dipilih dari semua kabupaten dan kota di Indonesia, bisa dicari lewat nama atau provinsi.
 - Kartu jadwal menampilkan lambang daerahmu, atau bendera negara kalau sedang di luar Indonesia.
 - Panduan install menyesuaikan HP dan browser yang kamu pakai.
 
-### Baru
-- Lokasi jadwal bisa dipilih dari semua kabupaten dan kota di Indonesia (sebelumnya 24 kota), dengan pencarian nama atau provinsi. Data dari Wikidata lewat `scripts/wilayah-data.mjs`. DKI Jakarta tetap satu entri.
-- Kepala kartu jadwal di Lainnya menampilkan lambang daerah yang dipilih. Lokasi GPS di Indonesia memakai lambang daerah terdekat; di luar Indonesia memakai bendera negaranya (bulat), ditentukan offline dari koordinat. Lambang dan bendera diunduh hanya saat dipakai lalu disimpan untuk offline.
-- Lembar panduan install menyesuaikan perangkat dan browser yang terdeteksi (`detectEnv` di `src/lib/install.ts`, langkah di `src/lib/installSteps.ts`): Safari iPhone/iPad, browser lain di iOS (diarahkan ke Safari), Chrome/Edge/Samsung Internet/Firefox di Android, Chrome/Edge/Safari/Firefox di komputer. Label perangkat terdeteksi tampil di atas langkah.
-- Kredit baru: Wikidata dan Wikimedia Commons (lambang daerah, dengan catatan tidak berafiliasi dengan pemerintah daerah), flag-icons, dan country-coder.
-
 ### Diubah
-- Lokasi yang tersimpan dari daftar lama (mis. "bogor") otomatis menunjuk ke kotanya ("Kota Bogor").
+- Lokasi lama yang sudah tersimpan otomatis pindah ke kota yang sama di daftar baru.
 
 ## 1.4.1 (2026-11-30)
 
-### Ringkasan
-- Kartu jadwal salat di Lainnya ditata ulang supaya lebih mudah dibaca.
-
 ### Diubah
-- Lainnya: kartu ringkasan jadwal pindah tepat setelah banner Install, sebelum Tampilan.
-- Kartu jadwal salat didesain ulang: kepala kartu biru lembut dengan pintu lengkung dan tulisan besar "Jadwal salat untuk <kota>", lalu baris Metode perhitungan, Koreksi jadwal, dan Notifikasi adzan dengan subjudul lengkap (metode + waktu Ashar, koreksi + imsak). Masalah adzan tampil sebagai label "Ditolak" atau "Install dulu" di kanan baris.
+- Kartu jadwal salat di Lainnya ditata ulang supaya lebih mudah dibaca.
 
 ## 1.4.0 (2026-11-30)
 
-### Ringkasan
-- Huruf Arab bawaan sekarang Scheherazade New.
-- Ukuran huruf Arab bisa diatur sekali untuk semua bacaan.
-- Ada menu Changelog, dan halaman Lainnya tampil lebih rapi.
-
 ### Baru
-- Menu Changelog di Lainnya: daftar perubahan tiap versi, versi yang sedang dipakai ditandai.
-- Ukuran huruf Arab global di Lainnya > Huruf Arab: slider dengan contoh langsung dan tombol kembali ke bawaan. Ukurannya sama dengan tombol A−/A+ di layar baca, dan sekarang ikut mengubah kartu Ayat hari ini dan Doa pilihan di Beranda.
-- Pratinjau di Lainnya > Huruf Arab bisa dibuka dan dilipat (bawaannya tertutup), posisinya diingat.
+- Menu Changelog di Lainnya.
+- Ukuran huruf Arab bisa diatur sekali untuk semua bacaan, termasuk kartu di Beranda.
 
 ### Diubah
-- Huruf Arab bawaan sekarang Scheherazade New (ikut disimpan untuk offline). Yang sudah memilih Amiri tetap memakai Amiri; Amiri sekarang diunduh saat dipilih.
-- Kartu pilihan di Lainnya > Huruf Arab dirapikan: panel contoh huruf besar berpola, label Bawaan, dan tanda centang.
-- Bagian Tampilan di Lainnya dirapikan: Huruf Arab paling atas dengan ubin pintu lengkung, lalu Tema dan Bahasa dipisah garis tipis.
-- Pilihan Tema jadi tiga ubin bergambar pintu lengkung (siang, malam, dan separuh-separuh untuk Device) dengan tanda centang; pilihan Bahasa memakai indikator yang meluncur.
-- Halaman Lainnya ditata ulang: banner Install navy dengan gambar pintu lengkung, lalu Tampilan, lalu satu kartu ringkasan jadwal (lokasi, metode, imsak) dengan tiga ubin Metode, Koreksi, dan Adzan. Ubin Adzan berwarna rose bila izin notifikasi ditolak. Cadangan data dan Tour aplikasi dikumpulkan di satu daftar.
+- Huruf Arab bawaan sekarang Scheherazade New. Yang sudah memilih Amiri tetap memakai Amiri.
+- Halaman Lainnya, pilihan Tema, dan pilihan Huruf Arab tampil lebih rapi.
 
 ## 1.3.0 (2026-11-30)
 
-### Ringkasan
-- Huruf Arab bisa dipilih di Lainnya, lengkap dengan pratinjau.
-- Kartu di Beranda bisa digeser pakai mouse di laptop.
-
 ### Baru
-- Pilihan huruf Arab di Lainnya > Huruf Arab: Amiri (bawaan), Scheherazade New, Noto Naskh Arabic, dan Harmattan, dengan pratinjau Al-Fatihah dan tombol ukuran huruf. Berlaku untuk ayat, doa, dan dzikir. Huruf selain Amiri diunduh saat pertama dipakai lalu disimpan untuk offline.
+- Huruf Arab bisa dipilih di Lainnya, lengkap dengan pratinjau.
 
 ### Diperbaiki
-- Kartu Ayat hari ini dan Doa pilihan bisa digeser dengan mouse di laptop; sebelumnya yang terseret malah link kartunya.
+- Kartu di Beranda sekarang bisa digeser pakai mouse di laptop.
 
 ## 1.2.0 (2026-11-30)
 
-### Ringkasan
-- Ada Ayat hari ini di Beranda.
-- Teks Al-Qur'an lebih rapi, tanda-tandanya tidak saling tabrak lagi.
-- Pilihan tampilan bacaan tetap bisa dibuka saat menggulir surat.
-
 ### Baru
-- Kartu "Ayat hari ini" di Beranda: satu ayat pilihan per hari (teks Utsmani + terjemahan Kemenag dari data Al-Qur'an yang sudah ada), tap untuk membuka ayat itu di suratnya. Daftar ayat ada di `src/lib/server/ayat.ts`.
-- Ayat hari ini dan Doa pilihan jadi satu deretan yang bisa di-swipe, dengan fade in/out dan titik penanda.
+- Ayat hari ini di Beranda, bisa di-swipe bareng Doa pilihan.
 
 ### Diubah
-- Teks Al-Qur'an memakai font Amiri Quran: tanda waqaf dan harakat bertumpuk tidak lagi saling tabrak, jarak baris lebih lega.
-- Halaman surat: setelah bilah atas tergulir, pilihan Latin, Terjemahan, Per kata, dan ukuran huruf bisa dibuka di bilah lengket lewat tombol di sebelah "Ke ayat" (bawaannya tertutup, pilihannya diingat).
+- Teks Al-Qur'an lebih rapi dan jarak barisnya lebih lega.
+- Pilihan tampilan bacaan tetap bisa dibuka saat menggulir surat.
 
 ### Diperbaiki
-- Tanda waqaf di Al-Qur'an tidak lagi melayang sendiri (data quran.com menaruh spasi sebelum tanda itu).
-- Tidak ada lagi mim kecil melayang di bawah kata (mis. "هُدًى"): kode tanwin quran.com diganti tanwin terbuka untuk idgham/ikhfa', dan harakat + mim kecil untuk iqlab, seperti di Mushaf Madinah.
+- Tanda waqaf dan harakat di Al-Qur'an tidak lagi saling tabrak atau melayang.
 
 ## 1.1.0 (2026-11-26)
 
-### Ringkasan
-- Nomor versi tampil di bawah halaman Lainnya.
-- Menu bawah lebih mulus, termasuk di iPhone.
-- Tour aplikasi tidak lagi lambat atau dobel.
-
 ### Baru
-- Panduan tone of voice di `docs/tone-of-voice.md`.
-- Versi aplikasi dan hash commit tampil di bagian bawah halaman Lainnya.
+- Nomor versi tampil di bawah halaman Lainnya.
 
 ### Diubah
-- Tagline jadi "Teman ibadahmu sehari-hari" di landing (judul hero, title halaman) dan onboarding.
-- Onboarding dan splash memakai bingkai yang sama dengan aplikasi: kolom krem di tengah, latar biru langit dengan pola bintang.
-- Animasi nav bawah ditulis ulang memakai transform dan opacity saja supaya mulus, termasuk di iPhone.
+- Menu bawah lebih mulus, termasuk di iPhone.
+- Onboarding dan splash tampil serasi dengan aplikasi.
 
 ### Diperbaiki
-- Tour: pindah ke halaman Kumpulan doa tidak lagi lambat dan kartunya tidak tampil dobel.
-- Tour: sorotan tidak meleset bila Lanjut diketuk saat halaman masih bergulir.
-- Strip biru di pinggir kanan onboarding dan splash.
+- Tour aplikasi tidak lagi lambat, dobel, atau salah sorot.
+- Strip biru di pinggir onboarding dan splash hilang.
 
 ## 1.0.0 (2026-11-08)
 
-### Ringkasan
-- Rilis pertama: jadwal salat, tracker salat, doa, dzikir, Al-Qur'an, dan kiblat.
-- Bisa dipakai offline, ada mode gelap, dan dua bahasa.
-
-Rilis pertama. Mencakup semua commit sampai `aea1ae0`, termasuk persiapan deploy ke Cloudflare Pages.
-
-### Isi rilis
-
-- Jadwal salat dengan hero langit siang dan malam, koreksi jadwal per salat, dan pengaturan imsak.
-- Tracker salat: sudah atau belum, streak, heatmap, konsistensi per salat.
-- Kumpulan doa dari NU Online dan buku Kemenag RI, dengan favorit dan koleksi pribadi.
+### Baru
+- Jadwal salat lengkap dengan koreksi jadwal dan imsak.
+- Tracker salat dengan streak dan heatmap.
+- Kumpulan doa dari NU Online dan Kemenag RI, dengan favorit.
 - Dzikir setelah salat dan dzikir pagi petang dengan penghitung.
-- Al-Qur'an: daftar surat, juz, halaman baca, arti per kata, dan progres baca.
+- Al-Qur'an dengan arti per kata dan progres baca.
 - Kiblat dengan kompas.
-- Notifikasi adzan, ajakan install ke home screen, splash, tour aplikasi.
-- Mode gelap, dua bahasa (Indonesia dan English), backup dan restore data.
-- Landing page dengan animasi scroll.
-- Onboarding layar penuh untuk pengguna baru: bahasa, isi aplikasi, lokasi, dan tawaran tour.
-- Udzur ditandai per hari langsung dari kartu catatan salat di Beranda.
-- Landing: tampilan mobile yang lebih rapi, animasi lebih ringan, tombol Lanjut, dan toggle bahasa.
+- Notifikasi adzan, install ke home screen, dan tour aplikasi.
+- Bisa dipakai offline, ada mode gelap, dua bahasa, serta backup dan restore.

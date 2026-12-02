@@ -31,10 +31,10 @@
 		<section class="card group"><p class="hint top">{tr('Memuat…', 'Loading…')}</p></section>
 	{:else if adzan.support === 'ios-install'}
 		<section class="card group warn-card">
-			<div class="v">{tr('Pasang aplikasinya dulu', 'Install the app first')}</div>
+			<div class="v">{tr('Install aplikasinya dulu', 'Install the app first')}</div>
 			<p class="sub">
 				{tr(
-					'Di iPhone dan iPad, notifikasi hanya bisa untuk aplikasi yang sudah dipasang di layar utama. Pasang dulu, lalu buka Muslims Daily dari layar utama dan kembali ke halaman ini.',
+					'Di iPhone dan iPad, notifikasi hanya bisa untuk aplikasi yang sudah di-install di home screen. Install dulu, lalu buka Muslims Daily dari home screen dan kembali ke halaman ini.',
 					'On iPhone and iPad, notifications only work for apps installed on the home screen. Install it first, then open Muslims Daily from your home screen and come back to this page.'
 				)}
 			</p>
@@ -76,7 +76,7 @@
 			{#if adzan.permission === 'denied'}
 				<p class="hint warn">
 					{tr(
-						'Browser memblokir notifikasi untuk situs ini. Buka pengaturan situs di browser (ikon gembok di bilah alamat), izinkan Notifikasi, lalu kembali ke sini.',
+						'Browser memblokir notifikasi untuk situs ini. Buka pengaturan situs di browser (ikon gembok di search bar), izinkan Notifikasi, lalu kembali ke sini.',
 						'Your browser is blocking notifications for this site. Open the site settings (the lock icon in the address bar), allow Notifications, then come back here.'
 					)}
 				</p>

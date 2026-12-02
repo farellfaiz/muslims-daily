@@ -13,7 +13,10 @@
 	import { isEn, lang, locale, tr } from '#lib/i18n.svelte.ts';
 	import { adzanPrefs } from '#lib/state/adzan.svelte.ts';
 	import { merge as mergeKoleksi } from '#lib/koleksi.ts';
-	import { backupMeta, doaPrefs, dzikirPrefs, quranLast, reading, settings, theme, toast, tracker } from '#lib/state/app.svelte.ts';
+	import { bacaLast, tandaAyat } from '#lib/state/baca.svelte.ts';
+	import { mergeTanda } from '#lib/baca.ts';
+	import { backupMeta, doaPrefs, dzikirPrefs, ibadah, ibadahPrefs, quranLast, reading, settings, theme, toast, tracker } from '#lib/state/app.svelte.ts';
+	import { mergeIbadah } from '#lib/ibadah.ts';
 
 	const sum = $derived(trackerSummary(tracker.value));
 	const favs = $derived(doaPrefs.value.favs.length);
@@ -36,8 +39,11 @@
 					dzikir: dzikirPrefs.value,
 					adzan: adzanPrefs.value,
 					lang: lang.value.code,
-					theme: theme.value.mode
-				}
+					theme: theme.value.mode,
+					...(bacaLast.value.s ? { bacaLast: bacaLast.value } : {}),
+					tanda: tandaAyat.value.items
+				},
+				ibadah: { log: ibadah.value, prefs: ibadahPrefs.value }
 			},
 			now
 		);
@@ -81,6 +87,14 @@
 		if (x.adzan) adzanPrefs.value = x.adzan;
 		if (x.lang) lang.value = { code: x.lang };
 		if (x.theme) theme.value = { mode: x.theme };
+		// posisi "Lanjut baca": yang lebih baru yang dipakai
+		if (x.bacaLast && x.bacaLast.at > bacaLast.value.at) bacaLast.value = x.bacaLast;
+		if (x.tanda?.length) tandaAyat.value = { items: mergeTanda(tandaAyat.value.items, x.tanda) };
+		if (p.ibadah) {
+			ibadah.value = mergeIbadah(ibadah.value, p.ibadah.log);
+			// pilihan ibadah dari cadangan dipakai bila di perangkat ini belum pernah memilih
+			if (p.ibadah.prefs && !ibadahPrefs.value.setup) ibadahPrefs.value = p.ibadah.prefs;
+		}
 		pending = null;
 		toast.say(tr('Data dipulihkan', 'Data restored'));
 	}

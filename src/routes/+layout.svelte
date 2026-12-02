@@ -10,10 +10,11 @@
 	import '../app.css';
 
 	import { onMount } from 'svelte';
-	import { onNavigate } from '$app/navigation';
-	import { page } from '$app/state';
+	import { onNavigate, preloadCode } from '$app/navigation';
+	import { navigating, page } from '$app/state';
 	import { pwaInfo } from 'virtual:pwa-info';
 	import BottomNav from '#lib/components/BottomNav.svelte';
+	import BacaSesi from '#lib/components/BacaSesi.svelte';
 	import InstallSheet from '#lib/components/InstallSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import Tour from '#lib/components/Tour.svelte';
@@ -25,6 +26,27 @@
 	import { quiet } from '#lib/transition.ts';
 
 	let { children } = $props();
+
+	// Kode tab utama dimuat diam-diam saat app santai, supaya pindah tab tidak menunggu unduhan dulu.
+	onMount(() => {
+		const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
+		const id = idle(() => {
+			for (const r of ['/', '/tracker', '/quran', '/doa', '/lainnya', '/quran/[n]', '/dzikir', '/kiblat'] as const) preloadCode(r).catch(() => {});
+		});
+		return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+	});
+
+	// Pindah halaman yang belum selesai dalam 120 ms: garis loading di atas dan halaman lama sedikit meredup,
+	// jadi layar tidak terasa membeku walau pil navigasi sudah pindah.
+	let waiting = $state(false);
+	$effect(() => {
+		if (!navigating.to) return;
+		const t = setTimeout(() => (waiting = true), 120);
+		return () => {
+			clearTimeout(t);
+			waiting = false;
+		};
+	});
 
 	onMount(() => {
 		const stop = clock.start();
@@ -100,9 +122,11 @@
 </svelte:head>
 
 <div class="app">
-	<main>{@render children()}</main>
+	<main class:waiting>{@render children()}</main>
 </div>
+<div class="nav-load" class:on={waiting} aria-hidden="true"><span></span></div>
 <BottomNav />
+<BacaSesi />
 <InstallSheet />
 <Toast />
 <Tour />
@@ -123,6 +147,54 @@
 		background: var(--paper);
 		padding: 0 18px calc(var(--nav-h) + 40px + var(--safe-b));
 		overflow-x: clip;
+	}
+	main {
+		transition: opacity 0.2s var(--ease);
+	}
+	main.waiting {
+		opacity: 0.55;
+		pointer-events: none;
+	}
+	/* garis loading tipis di atas layar, bergerak bolak-balik selama halaman baru dimuat */
+	.nav-load {
+		position: fixed;
+		z-index: 50;
+		top: 0;
+		left: 50%;
+		width: min(430px, 100%);
+		height: 3px;
+		translate: -50% 0;
+		overflow: hidden;
+		opacity: 0;
+		transition: opacity 0.2s var(--ease);
+		pointer-events: none;
+	}
+	.nav-load.on {
+		opacity: 1;
+	}
+	.nav-load span {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 40%;
+		border-radius: 0 3px 3px 0;
+		background: linear-gradient(90deg, transparent, var(--navy), var(--gold));
+		animation: nav-load 1s ease-in-out infinite;
+	}
+	@keyframes nav-load {
+		from {
+			left: -40%;
+		}
+		to {
+			left: 100%;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nav-load span {
+			left: 0;
+			width: 100%;
+			animation: none;
+		}
 	}
 	@media (min-width: 520px) {
 		.app {

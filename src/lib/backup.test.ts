@@ -141,3 +141,34 @@ describe('pengaturan tambahan di cadangan', () => {
 	});
 });
 
+
+describe('tracker ibadah di cadangan', () => {
+	it('catatan dan pilihan ibadah ikut tersimpan lalu terbaca lagi', () => {
+		const ibadah = {
+			log: { '2026-11-30': { s: ['dhuha' as const], qp: 3, sedekah: 20000 } },
+			prefs: { tracked: ['wajib' as const, 'quran' as const], setup: true, sunnah: ['dhuha' as const], puasa: ['senin-kamis' as const], quranUnit: 'halaman' as const, quranGoal: 3, prayerView: 'salat' as const, overview: true }
+		};
+		const p = parseBackup(JSON.stringify(makeBackup({ settings, tracker, doa, reading, ibadah }, now)));
+		expect(p.ibadah?.log).toEqual(ibadah.log);
+		expect(p.ibadah?.prefs).toEqual(ibadah.prefs);
+	});
+
+	it('cadangan lama tanpa ibadah tetap bisa dipulihkan', () => {
+		expect(parseBackup(roundTrip()).ibadah).toBeNull();
+	});
+});
+
+describe('sesi baca di cadangan', () => {
+	it('bookmark dan posisi terakhir ikut tersimpan; isi yang rusak dibuang', () => {
+		const prefs = { bacaLast: { s: 17, a: 9, at: 100 }, tanda: [{ s: 2, a: 255, at: 5 }, { s: 999, a: 1, at: 1 }] };
+		const p = parseBackup(JSON.stringify(makeBackup({ settings, tracker, doa, reading, prefs: prefs as never }, now)));
+		expect(p.prefs.bacaLast).toEqual({ s: 17, a: 9, at: 100 });
+		expect(p.prefs.tanda).toEqual([{ s: 2, a: 255, at: 5 }]);
+	});
+
+	it('cadangan lama tanpa sesi baca tetap bisa dipulihkan', () => {
+		const p = parseBackup(roundTrip());
+		expect(p.prefs.bacaLast).toBeUndefined();
+		expect(p.prefs.tanda).toBeUndefined();
+	});
+});

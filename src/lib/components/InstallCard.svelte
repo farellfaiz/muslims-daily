@@ -1,22 +1,37 @@
 <script lang="ts">
-	import Icon from './Icon.svelte';
+	import { slide } from 'svelte/transition';
+	import { cubicIn } from 'svelte/easing';
 	import { install } from '#lib/state/install.svelte.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
 
 	// Kunjungan pertama: perkenalan. Kunjungan kelima: pengingat untuk yang sudah sering mampir.
 	const again = $derived(install.visits > 1);
-	const cta = $derived(install.platform === 'prompt' ? tr('Pasang', 'Install') : tr('Lihat caranya', 'Show me how'));
+	const cta = $derived(install.platform === 'prompt' ? tr('Install', 'Install') : tr('Lihat caranya', 'Show me how'));
+
+	// animasi tutup: kartu mengecil dan memudar, lalu tingginya melipat supaya konten di bawahnya naik halus.
+	// Untuk animasi keluar t berjalan 1 → 0 lewat easing(1 - p); cubicIn membuatnya langsung bergerak saat diketuk
+	// dan melambat di akhir.
+	function close(node: HTMLElement) {
+		const fold = slide(node, { duration: 380 });
+		return {
+			duration: 380,
+			easing: cubicIn,
+			css: (t: number, u: number) => `${fold.css?.(t, u) ?? ''};opacity:${Math.min(1, t * 1.6)};transform:scale(${0.94 + 0.06 * t});`
+		};
+	}
 </script>
 
 {#if install.offer}
-	<aside class="card offer" aria-label={tr('Pasang aplikasi', 'Install the app')}>
-		<img src="/icons/icon-192.png" alt="" width="44" height="44" />
-		<div class="grow">
-			<div class="t">{again ? tr('Sudah lima kali mampir', "You've stopped by five times") : tr('Pasang di layar utama', 'Add to your home screen')}</div>
+	<!-- kartu putih: ikon + teks di atas, dua tombol sejajar selebar kartu di bawah -->
+	<aside class="card offer" aria-label={tr('Install aplikasi', 'Install the app')} out:close>
+		<div class="top">
+			<img src="/icons/icon-192.png" alt="" width="44" height="44" />
+			<div class="grow">
+			<div class="t">{again ? tr('Sudah lima kali mampir', "You've stopped by five times") : tr('Install di home screen', 'Add to your home screen')}</div>
 			<p>
 				{again
 					? tr(
-							'Pasang Muslims Daily supaya jadwal salat tinggal sekali ketuk.',
+							'Install Muslims Daily supaya jadwal salat tinggal sekali ketuk.',
 							'Install Muslims Daily and your prayer times are one tap away.'
 						)
 					: tr(
@@ -24,22 +39,36 @@
 							'Prayer times one tap away, full screen, and it still works offline.'
 						)}
 			</p>
+			</div>
+		</div>
+		<div class="acts">
+			<button class="later press" onclick={() => install.dismiss()}>{tr('Nanti saja', 'Not now')}</button>
 			<button class="go press" onclick={() => install.ask()}>{cta}</button>
 		</div>
-		<button class="x press" aria-label={tr('Nanti saja', 'Not now')} onclick={() => install.dismiss()}><Icon name="x" size={16} /></button>
 	</aside>
 {/if}
 
 <style>
 	.offer {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+		padding: 14px;
+		margin-top: 14px;
+		animation: rise 0.4s var(--ease) backwards;
+	}
+	/* cahaya biru tipis dari kanan atas */
+	.offer::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background: radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--navy-soft) 80%, transparent), transparent 60%);
+	}
+	.top {
 		display: flex;
 		gap: 12px;
 		align-items: flex-start;
-		padding: 14px 12px 14px 14px;
-		margin-top: 14px;
-		background: var(--navy-soft);
-		border-color: transparent;
-		box-shadow: none;
 	}
 	img {
 		border-radius: 12px;
@@ -55,27 +84,33 @@
 		color: var(--ink);
 	}
 	p {
-		margin: 2px 0 10px;
+		margin: 2px 0 0;
 		font-size: 12.5px;
 		line-height: 1.5;
 		color: var(--ink2);
 	}
-	.go {
-		height: 34px;
-		padding: 0 16px;
+	.acts {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		margin-top: 12px;
+	}
+	.acts button {
+		height: 40px;
 		border-radius: 999px;
-		background: var(--navy);
-		color: var(--on-navy);
 		font-weight: 700;
 		font-size: 13px;
+		transition: background 0.2s var(--ease);
 	}
-	.x {
-		width: 30px;
-		height: 30px;
-		flex: none;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
+	.later {
+		background: var(--sunk);
 		color: var(--ink2);
+	}
+	.later:hover {
+		background: color-mix(in srgb, var(--ink) 8%, var(--sunk));
+	}
+	.go {
+		background: var(--navy);
+		color: var(--on-navy);
 	}
 </style>

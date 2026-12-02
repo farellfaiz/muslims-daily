@@ -4,6 +4,7 @@
  */
 import nuRaw from '#lib/data/doa.json';
 import kemenagRaw from '#lib/data/doa-kemenag.json';
+import { DOA_NOTES } from '#lib/data/doaNotes.ts';
 import {
 	doaHref,
 	isReading,
@@ -83,6 +84,7 @@ export const ITEMS: DoaItem[] = DATA.doa.map((d) => {
 		title: d.title,
 		readings: r.length,
 		words: wordsOf(d),
+		note: DOA_NOTES[d.slug],
 		search: normalize([d.title, cat.short, clip(r.map((p) => `${p.translation} ${p.latin}`).join(' '), 600)].join(' '))
 	};
 });

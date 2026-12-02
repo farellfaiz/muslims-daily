@@ -17,24 +17,27 @@
 	// Indeks kata yang disorot: akun, iklan, pelacak (ID) / accounts, ads, trackers (EN).
 	const HOT = $derived(new Set(isEn() ? [1, 2, 4] : [2, 3, 5]));
 
-	const FACTS: { icon: IconName; title: string; text: string }[] = $derived([
+	const FACTS: { key: 'lokasi' | 'backup' | 'kode'; icon: IconName; title: string; text: string }[] = $derived([
 		{
+			key: 'lokasi',
 			icon: 'pin',
 			title: tr('Lokasi tidak dikirim', 'Your location stays put'),
 			text: tr(
-				'Jadwal dihitung di HP. Lokasi GPS dibulatkan dan tidak dikirim ke mana pun, atau pilih saja dari 24 kota.',
-				'Prayer times are calculated on your phone. GPS location is rounded and never sent anywhere, or just pick from 24 cities.'
+				'Jadwal dihitung di HP. Lokasi GPS dibulatkan dan tidak dikirim ke mana pun, atau pilih saja dari 508 kabupaten dan kota.',
+				'Prayer times are calculated on your phone. GPS location is rounded and never sent anywhere, or just pick from 508 regencies and cities.'
 			)
 		},
 		{
+			key: 'backup',
 			icon: 'file',
 			title: tr('Backup satu file', 'One-file backup'),
 			text: tr(
-				'Simpan semua catatan ke file JSON, lalu restore di HP lain tanpa ada centang yang hilang.',
-				'Save all your records to a JSON file, then restore on another phone without losing a single check.'
+				'Simpan catatan salat dan ibadah lainnya ke satu file JSON, lalu restore di HP lain tanpa ada centang yang hilang.',
+				'Save your prayer and worship records to one JSON file, then restore on another phone without losing a single check.'
 			)
 		},
 		{
+			key: 'kode',
 			icon: 'code',
 			title: tr('Bisa diperiksa', 'Open to inspect'),
 			text: tr(
@@ -75,9 +78,30 @@
 	</div>
 	<div class="wrap">
 		<ul class="facts" data-stop>
-			{#each FACTS as f, i (f.icon)}
+			{#each FACTS as f, i (f.key)}
 				<li class="rv" use:reveal style:--d="{i * 90}ms">
-					<span class="ico"><Icon name={f.icon} size={22} /></span>
+					<!-- Ilustrasi mini yang membuktikan isi kartunya, serasi dengan kartu Fitur lainnya. -->
+					<div class="viz" aria-hidden="true">
+						{#if f.key === 'lokasi'}
+							<span class="mono raw">-6.2088347, 106.8455992</span>
+							<span class="down">↓</span>
+							<span class="chip mono hot"><Icon name="pin" size={13} /> -6.2088, 106.8456</span>
+							<span class="note">{tr('dibulatkan, tidak dikirim', 'rounded, never sent')}</span>
+						{:else if f.key === 'backup'}
+							<div class="phones">
+								<span class="dev"><span class="phone"></span><span class="note">{tr('HP lama', 'Old phone')}</span></span>
+								<span class="hop">
+									<span class="chip file"><Icon name="file" size={13} /> {tr('File backup', 'Backup file')}</span>
+									<span class="arrow">→</span>
+								</span>
+								<span class="dev"><span class="phone new"></span><span class="note">{tr('HP baru', 'New phone')}</span></span>
+							</div>
+						{:else}
+							<pre class="code"><code><span class="k">localStorage</span>.setItem(
+  <span class="s">'md:tracker'</span>, …)
+<span class="c">// {tr('tanpa server', 'no server')}</span></code></pre>
+						{/if}
+					</div>
 					<h3>{f.title}</h3>
 					<p>{f.text}</p>
 				</li>
@@ -164,17 +188,114 @@
 		background: rgba(255, 255, 255, 0.04);
 		border: 1px solid rgba(190, 212, 236, 0.1);
 	}
-	.ico {
-		display: grid;
-		place-items: center;
-		width: 46px;
-		height: 46px;
-		border-radius: 14px;
-		background: rgba(157, 193, 231, 0.12);
+	/* Ilustrasi mini (bagian ini selalu malam, jadi warnanya tetap) */
+	.viz {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		height: 150px;
+		padding: 14px;
+		border-radius: 18px;
+		background: rgba(157, 193, 231, 0.07);
+		box-sizing: border-box;
+	}
+	.mono {
+		font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+		font-size: 12px;
+	}
+	.raw {
+		color: #71849a;
+		text-decoration: line-through;
+	}
+	.down,
+	.arrow {
+		color: #71849a;
+		font-size: 14px;
+		line-height: 1;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 5px 11px;
+		border-radius: 999px;
+		background: #172535;
+		color: #c4d1de;
+		white-space: nowrap;
+	}
+	.chip.hot {
+		color: #f1b493;
+		box-shadow: inset 0 0 0 1px rgba(241, 180, 147, 0.25);
+	}
+	.chip.file {
+		background: #233a54;
+		color: #e9eef4;
+		font-size: 12.5px;
+		font-weight: 700;
+	}
+	.note {
+		font-size: 11.5px;
+		color: #71849a;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.phones {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.dev {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+	}
+	.phone {
+		width: 34px;
+		height: 60px;
+		border-radius: 9px;
+		box-shadow: inset 0 0 0 1.5px #4a6585;
+	}
+	.phone.new {
+		box-shadow: inset 0 0 0 1.5px #9dc1e7;
+	}
+	.hop {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+	}
+	.arrow {
 		color: #9dc1e7;
 	}
+	.code {
+		align-self: stretch;
+		margin: 0;
+		padding: 12px 14px;
+		border-radius: 12px;
+		background: #0f1a26;
+		font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+		font-size: 12px;
+		line-height: 1.65;
+		color: #c4d1de;
+		white-space: pre;
+		overflow: hidden;
+	}
+	.code .k {
+		color: #9dc1e7;
+	}
+	.code .s {
+		color: #f1b493;
+	}
+	.code .c {
+		color: #71849a;
+	}
 	.facts h3 {
-		margin: 18px 0 8px;
+		margin: 22px 0 8px;
 		font-size: 18px;
 		font-weight: 700;
 	}

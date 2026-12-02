@@ -32,6 +32,17 @@
 	--gold: #b07d24; /* piala rekor */
 	--gold-ink: #8a5f14;
 	--gold-soft: #fbf0d9;
+	/* coral: sedekah di tracker ibadah */
+	--coral: #d9687a;
+	--coral-ink: #b04a5c;
+	--coral-soft: #fbe4e8;
+	/* teal: salat sunnah, ungu: puasa (tracker ibadah) */
+	--teal: #2a8c86;
+	--teal-ink: #1f6e69;
+	--teal-soft: #ddf0ee;
+	--plum: #8c6bb1;
+	--plum-ink: #6b4d8f;
+	--plum-soft: #efe8f6;
 	--peach-wash: #fdf1ea;
 	--peach-line: #f3d3c2;
 	--paper-glass: rgba(250, 246, 241, 0.92);
@@ -48,7 +59,7 @@
 	--h5: #2b4664;
 	--frame-shadow: rgba(34, 56, 79, 0.35);
 	/* pola bintang delapan untuk latar di luar kolom aplikasi (body dan onboarding) */
-	--pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23A9C3DC' stroke-width='.8'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+	--pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23A9C3DC' stroke-width='.8' stroke-linejoin='round'%3E%3Crect x='20' y='20' width='24' height='24' rx='4'/%3E%3Crect x='20' y='20' width='24' height='24' rx='4' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
 
 	--r-lg: 26px;
 	--r-md: 18px;
@@ -94,6 +105,15 @@
 		--gold: #e2b25a;
 		--gold-ink: #ecc274;
 		--gold-soft: #3a3020;
+		--coral: #ef8f9c;
+		--coral-ink: #f4a9b3;
+		--coral-soft: #3a2228;
+		--teal: #6cc5be;
+		--teal-ink: #8fd8d2;
+		--teal-soft: #173533;
+		--plum: #b9a0d8;
+		--plum-ink: #cdb9e8;
+		--plum-soft: #2b2338;
 		--peach-wash: #2c211d;
 		--peach-line: #54372c;
 		--paper-glass: rgba(15, 26, 38, 0.9);
@@ -139,6 +159,15 @@
 	--gold: #e2b25a;
 	--gold-ink: #ecc274;
 	--gold-soft: #3a3020;
+	--coral: #ef8f9c;
+	--coral-ink: #f4a9b3;
+	--coral-soft: #3a2228;
+	--teal: #6cc5be;
+	--teal-ink: #8fd8d2;
+	--teal-soft: #173533;
+	--plum: #b9a0d8;
+	--plum-ink: #cdb9e8;
+	--plum-soft: #2b2338;
 	--peach-wash: #2c211d;
 	--peach-line: #54372c;
 	--paper-glass: rgba(15, 26, 38, 0.9);
@@ -365,6 +394,30 @@ svg.i {
 	display: none;
 }
 
+/* Warna per nada (ikon koleksi, dsb.): --tint = latar lembut, --ink-t = ikon/teks, --solid = warna penuh. */
+.tn-navy { --tint: var(--navy-soft); --ink-t: var(--navy); --solid: var(--navy); }
+.tn-rose { --tint: var(--rose-soft); --ink-t: var(--rose); --solid: var(--rose); }
+.tn-gold { --tint: var(--gold-soft); --ink-t: var(--gold-ink); --solid: var(--gold); }
+.tn-plum { --tint: var(--plum-soft); --ink-t: var(--plum-ink); --solid: var(--plum); }
+.tn-peach { --tint: var(--peach-soft); --ink-t: var(--peach-ink); --solid: var(--peach); }
+.tn-teal { --tint: var(--teal-soft); --ink-t: var(--teal-ink); --solid: var(--teal); }
+.tn-coral { --tint: var(--coral-soft); --ink-t: var(--coral-ink); --solid: var(--coral); }
+/* Skeleton saat data belum siap: kilau tipis yang lewat dari kiri ke kanan, supaya layar tidak terasa membeku. */
+.shimmer {
+	display: inline-block;
+	vertical-align: middle;
+	border-radius: 999px;
+	background: linear-gradient(90deg, var(--sunk) 0%, var(--sunk) 35%, color-mix(in srgb, var(--card) 85%, transparent) 50%, var(--sunk) 65%, var(--sunk) 100%) 0 0 / 300% 100%;
+	animation: shimmer 1.6s ease-in-out infinite;
+}
+@keyframes shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: 0 0;
+	}
+}
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

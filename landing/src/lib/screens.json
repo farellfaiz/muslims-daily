@@ -6,35 +6,35 @@
 			"path": "/",
 			"at": "2026-11-08T04:20:00+07:00",
 			"theme": "light",
-			"alt": "Beranda Muslims Daily saat Subuh: langit fajar di pintu lengkung, hitung mundur ke Dzuhur, dan catatan salat hari ini."
+			"alt": "Beranda Muslims Daily saat Subuh di DKI Jakarta: langit fajar di pintu lengkung dan hitung mundur ke Dzuhur."
 		},
 		{
 			"id": "dzikir-pagi",
 			"path": "/dzikir?set=pagi-petang",
 			"at": "2026-11-08T06:35:00+07:00",
 			"theme": "light",
-			"alt": "Halaman dzikir pagi dengan penghitung ketuk dan progres bacaan."
+			"alt": "Dzikir pagi: kartu Journey dengan progres bacaan dan bacaan berikutnya."
 		},
 		{
 			"id": "tracker",
 			"path": "/tracker",
 			"at": "2026-11-08T12:35:00+07:00",
 			"theme": "light",
-			"alt": "Tracker salat: streak 23 hari, rekor terbaik, dan jejak enam bulan."
+			"alt": "Tracker ibadah: overview mingguan dengan cincin salat wajib, sunnah, dan Al-Qur'an, plus streak salat."
 		},
 		{
 			"id": "doa",
-			"path": "/doa/doa-keseharian/doa-saat-turun-hujan",
+			"path": "/doa",
 			"at": "2026-11-08T15:40:00+07:00",
 			"theme": "light",
-			"alt": "Halaman baca doa: teks Arab, transliterasi, terjemahan, dan keterangan sumber."
+			"alt": "Halaman awal Doa: pencarian di 260 doa, semua doa, favorit, dzikir setelah salat, dan koleksi pribadi."
 		},
 		{
 			"id": "quran",
 			"path": "/quran/67",
 			"at": "2026-11-08T18:25:00+07:00",
 			"theme": "light",
-			"alt": "Membaca surat Al-Mulk dengan transliterasi dan terjemahan."
+			"alt": "Membaca surat Al-Mulk saat sesi baca berjalan, dengan transliterasi dan terjemahan."
 		},
 		{
 			"id": "beranda-malam",
@@ -51,18 +51,39 @@
 			"alt": "Kompas kiblat: arah 295 derajat dari utara dan jarak ke Ka'bah."
 		},
 		{
-			"id": "koreksi",
-			"path": "/lainnya/koreksi",
-			"at": "2026-11-08T13:15:00+07:00",
-			"theme": "light",
-			"alt": "Layar koreksi jadwal: tiap salat bisa digeser per menit, Maghrib digeser 2 menit."
-		},
-		{
 			"id": "doa-kategori",
 			"path": "/doa",
 			"at": "2026-11-08T15:45:00+07:00",
 			"theme": "light",
-			"alt": "Kumpulan doa per kategori dengan pencarian."
+			"alt": "Kategori doa dengan ikon dan keterangan singkat di tiap kartu."
+		},
+		{
+			"id": "tracker-bulan",
+			"path": "/tracker",
+			"at": "2026-11-26T12:40:00+07:00",
+			"theme": "light",
+			"alt": "Overview bulanan di Tracker: kalender sebulan dengan progres salat wajib dan titik untuk ibadah lain."
+		},
+		{
+			"id": "tracker-puasa",
+			"path": "/tracker",
+			"at": "2026-11-26T13:10:00+07:00",
+			"theme": "light",
+			"alt": "Tab Puasa di Tracker: puasa berikutnya, jumlah hari puasa, dan kalender dengan tanggal Hijriah."
+		},
+		{
+			"id": "tracker-sedekah",
+			"path": "/tracker",
+			"at": "2026-11-27T16:05:00+07:00",
+			"theme": "light",
+			"alt": "Tab Sedekah di Tracker: grafik total sedekah per bulan selama enam bulan."
+		},
+		{
+			"id": "lainnya",
+			"path": "/lainnya",
+			"at": "2026-11-08T13:05:00+07:00",
+			"theme": "light",
+			"alt": "Halaman Lainnya: jadwal salat untuk DKI Jakarta lengkap dengan lambang DKI, pilihan huruf Arab, dan tema."
 		}
 	]
 }

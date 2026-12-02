@@ -39,10 +39,12 @@
 	});
 	const ink = $derived(SKY[phase].light ? '#fff' : '#33506F');
 	const tz = $derived(live.place.tz);
+	// Jam pengunjung baru diketahui setelah halaman hidup di browser; sebelum itu tampil skeleton.
+	const ready = $derived(!!(live.next && live.now));
 </script>
 
 <div class="door" bind:this={el}>
-	<div class="win" style:color={ink}>
+	<div class="win" class:loading={!ready} style:color={ink}>
 		{#each PHASES as p (p)}
 			<div class="sky" class:on={p === phase} style:background={skyGradient(p)}></div>
 		{/each}
@@ -53,7 +55,7 @@
 		</div>
 		<div class="inner" bind:this={inner}>
 			<svg class="path" viewBox="0 0 360 200" aria-hidden="true">
-				<path d="M{X0} {Y0} Q{CX} {CY} {X1} {Y0}" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="3 5" />
+				<path class="track" d="M{X0} {Y0} Q{CX} {CY} {X1} {Y0}" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="3 5" />
 				{#if highlight}
 					<polyline class="third" points={highlight} />
 				{/if}
@@ -83,15 +85,18 @@
 				<path d="M0 150V128C55 62 150 26 240 24C292 23 330 33 360 46V150Z" />
 			</svg>
 			<div class="txt" aria-live="off">
-				<div class="now">
-					{live.next
-						? tr(`Menuju ${prayerName(live.next.key)}`, `Until ${prayerName(live.next.key)}`)
-						: tr('Jadwal salat hari ini', "Today's prayer times")}
-				</div>
-				<div class="cd disp num">{live.next && live.now ? countdown(+live.next.at - +live.now) : '--:--:--'}</div>
-				<div class="sub">
-					{#if live.next}{tr('Pukul', 'At')} {tr(formatTime(live.next.at, tz), formatTime(live.next.at, tz).replace('.', ':'))} {live.place.zone} · {live.place.name}{:else}&nbsp;{/if}
-				</div>
+				{#if ready && live.next && live.now}
+					<div class="now">{tr(`Menuju ${prayerName(live.next.key)}`, `Until ${prayerName(live.next.key)}`)}</div>
+					<div class="cd disp num">{countdown(+live.next.at - +live.now)}</div>
+					<div class="sub">
+						{tr('Pukul', 'At')} {tr(formatTime(live.next.at, tz), formatTime(live.next.at, tz).replace('.', ':'))} {live.place.zone} · {live.place.name}
+					</div>
+				{:else}
+					<!-- memuat: titik memantul + skeleton berkilau seukuran hitung mundur, seperti di aplikasinya -->
+					<div class="now" role="status">{tr('Memuat jadwal', 'Loading times')}<span class="ld" aria-hidden="true"><i></i><i></i><i></i></span></div>
+					<div class="cd" aria-hidden="true"><span class="shimmer sk-cd"></span></div>
+					<div class="sub" aria-hidden="true"><span class="shimmer sk-sub"></span></div>
+				{/if}
 			</div>
 		</div>
 		<div class="sky dawn" bind:this={dawn} style:background={skyGradient('subuh')}></div>
@@ -261,5 +266,56 @@
 		color: var(--ink2);
 		font-weight: 600;
 		min-height: 1.2em;
+	}
+	/* ---------- memuat ---------- */
+	.sk-cd {
+		width: clamp(150px, 54cqw, 330px);
+		height: clamp(30px, 11cqw, 70px);
+		border-radius: 14px;
+		--sunk: color-mix(in srgb, var(--ink) 9%, transparent);
+	}
+	.sk-sub {
+		width: clamp(90px, 32cqw, 200px);
+		height: 0.8em;
+		--sunk: color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+	/* garis busur mengalir pelan, matahari bernapas dengan riak cahaya */
+	.loading .track {
+		animation: march 0.9s linear infinite;
+	}
+	@keyframes march {
+		to {
+			stroke-dashoffset: -16;
+		}
+	}
+	.loading .body {
+		animation: breathe 2s ease-in-out infinite;
+	}
+	.loading .body::before,
+	.loading .body::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		border: 2px solid rgba(237, 160, 125, 0.55);
+		animation: ripple 2s ease-out infinite;
+	}
+	.loading .body::after {
+		animation-delay: 1s;
+	}
+	@keyframes breathe {
+		50% {
+			transform: scale(0.9);
+		}
+	}
+	@keyframes ripple {
+		from {
+			transform: scale(1);
+			opacity: 0.9;
+		}
+		to {
+			transform: scale(2.6);
+			opacity: 0;
+		}
 	}
 </style>

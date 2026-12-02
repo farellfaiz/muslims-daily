@@ -4,12 +4,17 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import InstallCard from '#lib/components/InstallCard.svelte';
 	import TodayPrayers from '#lib/components/TodayPrayers.svelte';
+	import IbadahToday from '#lib/components/IbadahToday.svelte';
+	import LanjutBaca from '#lib/components/LanjutBaca.svelte';
+	import IbadahPicker from '#lib/components/IbadahPicker.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
 	import { onMount } from 'svelte';
 	import { doaOfTheDay, type DailyDoa } from '#lib/data/doa.ts';
 	import { loadDaily, loadDailyAyat } from '#lib/doaIndex.ts';
 	import { arabicNum, type DailyAyat } from '#lib/quran.ts';
 	import { formatHijri, formatLong } from '#lib/date.ts';
-	import { clock, schedule, settings, tracker } from '#lib/state/app.svelte.ts';
+	import { clock, ibadahPrefs, schedule, settings, tracker } from '#lib/state/app.svelte.ts';
+	import { addDays, dateKey } from '#lib/date.ts';
 	import { currentStreak } from '#lib/tracker.ts';
 	import { locale, tr, placeLabel } from '#lib/i18n.svelte.ts';
 
@@ -17,9 +22,11 @@
 	// beranda; pilihannya bergantung tanggal di perangkat, jadi baru bisa ditentukan di browser.
 	let daily = $state<DailyDoa[]>([]);
 	let ayatPool = $state<DailyAyat[]>([]);
+	// gagal dimuat (mis. offline sebelum pernah tersimpan): skeleton disembunyikan, bukan berkilau selamanya
+	let ayatFail = $state(false);
 	onMount(() => {
 		loadDaily().then((d) => (daily = d), () => {});
-		loadDailyAyat().then((d) => (ayatPool = d), () => {});
+		loadDailyAyat().then((d) => (ayatPool = d), () => (ayatFail = true));
 	});
 
 	const now = $derived(clock.now);
@@ -42,14 +49,27 @@
 		const max = track.scrollWidth - track.clientWidth;
 		const p = max > 0 ? track.scrollLeft / max : 0;
 		slide = p > 0.5 ? 1 : 0;
-		[...track.children].forEach((el, i) => {
+		const cards = [...track.children] as HTMLElement[];
+		cards.forEach((el, i) => {
 			const d = Math.min(1, Math.abs(p - i));
-			(el as HTMLElement).style.opacity = String(1 - d * d * (3 - 2 * d));
+			el.style.opacity = String(1 - d * d * (3 - 2 * d));
 		});
+		// tinggi deretan mengikuti kartu yang tampil (berbaur saat digeser), jadi kartu pendek tidak menyisakan ruang kosong
+		if (cards.length > 1) {
+			const h = cards[0].offsetHeight + (cards[1].offsetHeight - cards[0].offsetHeight) * p;
+			track.style.height = `${Math.round(h) + 12}px`;
+		}
 	};
 	const onSwipe = () => (raf ||= requestAnimationFrame(fade));
 	$effect(() => {
 		if (track && ayat && featured) fade();
+	});
+	// tinggi kartu bisa berubah (huruf dimuat, ukuran huruf Arab diganti): hitung ulang tinggi deretan
+	$effect(() => {
+		if (!track || !ayat || !featured) return;
+		const ro = new ResizeObserver(() => onSwipe());
+		for (const el of track.children) ro.observe(el);
+		return () => ro.disconnect();
 	});
 	const goSlide = (i: number) => track?.scrollTo({ left: i ? track.scrollWidth : 0, behavior: 'smooth' });
 
@@ -80,6 +100,33 @@
 		if (drag.moved) track.addEventListener('click', (c) => c.preventDefault(), { capture: true, once: true });
 		drag = null;
 	}
+	// Ibadah yang dicatat. Sebelum pengguna memilih (pengguna lama), Beranda tetap seperti dulu: salat wajib.
+	const ip = $derived(ibadahPrefs.value);
+	const wajibOn = $derived(!ip.setup || ip.tracked.includes('wajib'));
+	const others = $derived(ip.setup && ip.tracked.some((k) => k !== 'wajib'));
+	let logOffset = $state(0);
+	let pickOpen = $state(false);
+	// tour lengkap membuka lembar Target ibadah (tanpa modal, supaya sorotan tour tampil di atasnya)
+	let pickByTour = $state(false);
+	$effect(() => {
+		const open = (e: Event) => {
+			if ((e as CustomEvent).detail !== 'target') return;
+			pickByTour = true;
+			pickOpen = true;
+		};
+		const close = (e: Event) => {
+			if ((e as CustomEvent).detail !== 'target') return;
+			pickOpen = false;
+			pickByTour = false;
+		};
+		addEventListener('tour:open', open);
+		addEventListener('tour:close', close);
+		return () => {
+			removeEventListener('tour:open', open);
+			removeEventListener('tour:close', close);
+		};
+	});
+	const logDay = $derived(dayStr ? addDays(new Date(dayStr), logOffset) : null);
 	const featured = $derived(dayStr && daily.length ? doaOfTheDay(daily, new Date(dayStr)) : undefined);
 </script>
 
@@ -108,22 +155,44 @@
 <Hero {now} yesterday={times?.yesterday ?? null} today={times?.today ?? null} tomorrow={times?.tomorrow ?? null} />
 <InstallCard />
 
-<div class="sec-h">
-	<h2>{tr('Catatan salat', 'Prayer log')}</h2>
-	<a class="streak press" href="/tracker" data-tour="streak"
-		><Flame size={15} lit={streak > 0} /><span class="num">{streak}</span>
-		{tr('hari istiqamah', 'day streak')}</a
-	>
-</div>
-<TodayPrayers {now} today={times?.today ?? null} tomorrow={times?.tomorrow ?? null} />
-
 <div class="sec-h"><h2>Menu</h2></div>
 <nav class="quick" aria-label={tr('Menu cepat', 'Quick menu')} data-tour="menu">
-	<a href="/doa" class="press t-navy"><span class="ico"><Icon name="bookmark" size={22} /></span>{tr('Doa', 'Duas')}</a>
-	<a href="/dzikir" class="press t-peach"><span class="ico"><Icon name="beads" size={22} /></span>{tr('Dzikir', 'Dhikr')}</a>
-	<a href="/quran" class="press t-gold"><span class="ico"><Icon name="book" size={22} /></span>{tr("Al-Qur'an", 'Quran')}</a>
-	<a href="/kiblat" class="press t-rose"><span class="ico"><Icon name="compass" size={22} /></span>{tr('Kiblat', 'Qibla')}</a>
+	<a href="/doa" class="press"><span class="ico"><Icon name="dua" size={22} /></span>{tr('Doa', 'Duas')}</a>
+	<a href="/dzikir" class="press"><span class="ico"><Icon name="beads" size={22} /></span>{tr('Dzikir', 'Dhikr')}</a>
+	<a href="/quran" class="press"><span class="ico"><Icon name="book" size={22} /></span>{tr("Al-Qur'an", 'Quran')}</a>
+	<a href="/kiblat" class="press"><span class="ico"><Icon name="compass" size={22} /></span>{tr('Kiblat', 'Qibla')}</a>
 </nav>
+
+<!-- Catatan hari ini: salat wajib (kartu lama) lalu ibadah lain yang dipilih di Tracker, satu hari yang sama. -->
+<div class="sec-h">
+	<h2>{others ? tr('Catatan ibadah', 'Worship log') : tr('Catatan salat', 'Prayer log')}</h2>
+	<span class="hact">
+		{#if wajibOn}
+			<a class="streak press" href="/tracker" data-tour="streak"
+				><Flame size={15} lit={streak > 0} /><span class="num">{streak}</span>
+				{tr('hari istiqamah', 'day streak')}</a
+			>
+		{/if}
+		<button class="atur press" data-tour="target" aria-label={tr('Atur ibadah yang dicatat', 'Choose what to log')} onclick={() => (pickOpen = true)}
+			><Icon name="sliders" size={15} /></button
+		>
+	</span>
+</div>
+{#if wajibOn}
+	<TodayPrayers {now} today={times?.today ?? null} tomorrow={times?.tomorrow ?? null} bind:offset={logOffset} />
+{/if}
+{#if others && logDay}
+	<IbadahToday day={logDay} dayKey={dateKey(logDay)} isToday={logOffset === 0} />
+{/if}
+{#if now && ibadahPrefs.value.setup && ibadahPrefs.value.tracked.includes('quran')}
+	<LanjutBaca {now} />
+{/if}
+
+<Sheet bind:open={pickOpen} inline={pickByTour} title={tr('Target ibadah', 'Worship goals')} sub={tr('Berpengaruh ke tampilan Laporan kamu. Ibadah di luar target tetap bisa di-track.', 'This shapes what your Report shows. You can still track worship outside your goals.')}>
+	{#if pickOpen}
+		<div data-tour="pilih-target"><IbadahPicker prefs={ibadahPrefs.value} onsave={(p) => ((ibadahPrefs.value = p), (pickOpen = false))} /></div>
+	{/if}
+</Sheet>
 
 <!-- Ayat hari ini dan Doa pilihan berdampingan, digeser ke samping (scroll-snap, tanpa JS untuk geraknya). -->
 <div class="sec-h">
@@ -134,7 +203,7 @@
 		<a href="/doa" class="label more">{tr('Lihat semua', 'See all')}</a>
 	{/if}
 </div>
-<div class="swipe" role="group" aria-roledescription="carousel" aria-label={tr('Ayat dan doa hari ini', 'Verse and dua of the day')} bind:this={track} onscroll={onSwipe} onpointerdown={dragStart}>
+<div class="swipe" data-tour="harian" role="group" aria-roledescription="carousel" aria-label={tr('Ayat dan doa hari ini', 'Verse and dua of the day')} bind:this={track} onscroll={onSwipe} onpointerdown={dragStart}>
 	{#if ayat}
 		<a class="card feature ayat press" draggable="false" href="/quran/{ayat.s}#a{ayat.from}" aria-label={tr('Ayat hari ini', 'Verse of the day')}>
 			<div class="label">QS. {ayat.surat}: <span class="num">{ayat.from}{ayat.to > ayat.from ? `-${ayat.to}` : ''}</span></div>
@@ -143,6 +212,20 @@
 			</p>
 			<p class="tr">{ayat.ayat.map((v) => v.t).join(' ')}</p>
 		</a>
+	{:else if !ayatFail}
+		<!-- memuat: kerangka kartu ayat dengan kilau, bentuknya sama supaya tidak ada lompatan saat isi datang -->
+		<div class="card feature ayat sk" role="status" aria-label={tr('Memuat ayat hari ini', 'Loading verse of the day')}>
+			<span class="shimmer sk-l"></span>
+			<span class="sk-ar">
+				<span class="shimmer" style:width="92%"></span>
+				<span class="shimmer" style:width="64%" style:animation-delay="0.12s"></span>
+			</span>
+			<span class="sk-tr">
+				<span class="shimmer" style:animation-delay="0.24s"></span>
+				<span class="shimmer" style:animation-delay="0.32s"></span>
+				<span class="shimmer" style:width="55%" style:animation-delay="0.4s"></span>
+			</span>
+		</div>
 	{/if}
 	{#if featured}
 		<a class="card feature press" draggable="false" href={featured.href} aria-label={tr('Doa pilihan', 'Featured dua')}>
@@ -214,6 +297,20 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.hact {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.atur {
+		width: 30px;
+		height: 30px;
+		display: grid;
+		place-items: center;
+		border-radius: 999px;
+		background: var(--navy-soft);
+		color: var(--navy);
+	}
 	.streak {
 		display: inline-flex;
 		align-items: center;
@@ -240,20 +337,9 @@
 		font-weight: 700;
 		color: var(--ink);
 		text-decoration: none;
+		/* satu warna untuk semua menu: navy lembut, supaya Beranda tidak ramai */
 		--tint: var(--navy-soft);
 		--tint-ink: var(--navy);
-	}
-	.quick .t-peach {
-		--tint: var(--peach-soft);
-		--tint-ink: var(--peach-ink);
-	}
-	.quick .t-gold {
-		--tint: var(--gold-soft);
-		--tint-ink: var(--gold-ink);
-	}
-	.quick .t-rose {
-		--tint: var(--rose-soft);
-		--tint-ink: var(--rose);
 	}
 	/* Ubin berbentuk pintu lengkung seperti ikon aplikasi, dengan garis lengkung tipis di dalamnya. */
 	.ico {
@@ -290,6 +376,9 @@
 	/* deretan geser: satu kartu selebar kolom; celah lebar supaya kartu sebelah tidak mengintip */
 	.swipe {
 		display: flex;
+		/* kartu setinggi isinya sendiri, bukan disamakan dengan kartu tertinggi */
+		align-items: flex-start;
+		box-sizing: border-box;
 		gap: 32px;
 		margin: 0 -16px;
 		padding: 2px 16px 10px;
@@ -349,8 +438,16 @@
 		width: 120px;
 		height: 120px;
 		opacity: 0.6;
-		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23E59B78' stroke-width='.8'%3E%3Crect x='25' y='25' width='50' height='50'/%3E%3Crect x='25' y='25' width='50' height='50' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='16'/%3E%3C/g%3E%3C/svg%3E")
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23E59B78' stroke-width='.8' stroke-linejoin='round'%3E%3Crect x='25' y='25' width='50' height='50' rx='8'/%3E%3Crect x='25' y='25' width='50' height='50' rx='8' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='16'/%3E%3C/g%3E%3C/svg%3E")
 			center/contain no-repeat;
+		/* ornamen berputar sangat pelan (satu putaran tiap 90 detik), di lapisan sendiri supaya mulus */
+		will-change: rotate;
+		animation: orn-spin 90s linear infinite;
+	}
+	@keyframes orn-spin {
+		to {
+			rotate: 1turn;
+		}
 	}
 	.feature > * {
 		position: relative;
@@ -358,6 +455,34 @@
 	.feature .ar {
 		font-size: calc(26px * var(--ar-scale, 1));
 		margin: 8px 0 4px;
+	}
+	/* kerangka kartu ayat: baris Arab rata kanan, terjemahan rata kiri */
+	.sk {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		cursor: default;
+	}
+	.sk-l {
+		width: 92px;
+		height: 10px;
+	}
+	.sk-ar,
+	.sk-tr {
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+	}
+	.sk-ar {
+		align-items: flex-end;
+		margin: 6px 0 2px;
+	}
+	.sk-ar .shimmer {
+		height: 20px;
+	}
+	.sk-tr .shimmer {
+		width: 100%;
+		height: 10px;
 	}
 	.ayat::before {
 		left: -30px;

@@ -54,6 +54,14 @@
 
 	// Pilihan bawaan mengikuti jam; bisa diganti manual. Tautan ?set=salat atau ?set=pagi-petang juga dihormati.
 	let pickedSet = $state<DzikirSet | null>(null);
+	// tour lengkap: tampilkan pilihan Pagi & petang supaya kartu waktunya ikut tersorot
+	$effect(() => {
+		const open = (e: Event) => {
+			if ((e as CustomEvent).detail === 'dzikir-pagi') pickedSet = 'pagi-petang';
+		};
+		addEventListener('tour:open', open);
+		return () => removeEventListener('tour:open', open);
+	});
 	let pickedTime = $state<'pagi' | 'petang' | null>(null);
 	onMount(() => {
 		const q = new URLSearchParams(location.search).get('set');
@@ -260,32 +268,43 @@
 	</button>
 </header>
 
-<div class="seg wide" role="group" aria-label={tr('Jenis dzikir', 'Dhikr type')} data-tour="dzikir">
-	<button aria-pressed={set === 'salat'} onclick={() => (pickedSet = 'salat')}>{tr('Setelah salat', 'After prayer')}</button>
+<!-- pemilih jenis dan waktu dzikir dibungkus satu, supaya sorotan tour mencakup kartu Pagi/Petang juga -->
+<div data-tour="dzikir">
+<!-- jenis dzikir: alas putih yang bergeser ke pilihan aktif -->
+<div class="setsel" class:right={set === 'pagi-petang'} role="group" aria-label={tr('Jenis dzikir', 'Dhikr type')}>
+	<i class="ind" aria-hidden="true"></i>
+	<button aria-pressed={set === 'salat'} onclick={() => (pickedSet = 'salat')}><Icon name="mosque" size={15} />{tr('Setelah salat', 'After prayer')}</button>
 	<button aria-pressed={set === 'pagi-petang'} onclick={() => (pickedSet = 'pagi-petang')}
-		>{tr('Pagi & petang', 'Morning & evening')}</button
+		><Icon name="sunrise" size={15} />{tr('Pagi & petang', 'Morning & evening')}</button
 	>
 </div>
 
 {#if set === 'pagi-petang'}
-	<div class="chips" role="group" aria-label={tr('Waktu dzikir', 'Dhikr time')}>
-		<button class="chip" aria-pressed={time === 'pagi'} onclick={() => (pickedTime = 'pagi')}>{tr('Pagi', 'Morning')}</button>
-		<button class="chip" aria-pressed={time === 'petang'} onclick={() => (pickedTime = 'petang')}
-			>{tr('Petang', 'Evening')}</button
-		>
+	<!-- pagi/petang: kartu kecil; yang aktif berwarna langit waktunya, lengkap dengan jam bacanya -->
+	<div class="tpick" role="group" aria-label={tr('Waktu dzikir', 'Dhikr time')}>
+		<button class="sky pagi press" aria-pressed={time === 'pagi'} onclick={() => (pickedTime = 'pagi')}>
+			<i class="orb" aria-hidden="true"></i>
+			<b>{tr('Pagi', 'Morning')}</b>
+			<small>{tr('Subuh sampai sebelum Ashar', 'Fajr until before Asr')}</small>
+		</button>
+		<button class="sky petang press" aria-pressed={time === 'petang'} onclick={() => (pickedTime = 'petang')}>
+			<i class="orb" aria-hidden="true"></i>
+			<b>{tr('Petang', 'Evening')}</b>
+			<small>{tr('Ashar sampai malam', 'Asr into the night')}</small>
+		</button>
 	</div>
 {:else}
 	<div class="gap"></div>
 {/if}
+</div>
 
-<section class="card journey" aria-labelledby="journey-h">
-	<button class="jh" aria-haspopup="dialog" onclick={() => (journeyOpen = true)}>
-		<span class="grow">
-			<span class="label" id="journey-h">Journey</span>
-			<span class="jt">{flow}</span>
-		</span>
-		<span class="jtoggle">{tr('Lihat alur', 'See all')}<Icon name="chevron" size={14} stroke={2.2} /></span>
-	</button>
+<!-- Journey: satu kartu progres. Strip per bacaan berlabel kelompok, lalu baris "berikutnya" yang bisa diketuk. -->
+<section class="card journey" class:full={allDone} aria-labelledby="journey-h">
+	<div class="jh">
+		<span class="jpill" id="journey-h"><Icon name="flag" size={13} stroke={2.2} />Journey</span>
+		<span class="jcount num" aria-label={tr(`${done} dari ${items.length} bacaan`, `${done} of ${items.length} readings`)}>{done}/{items.length}</span>
+		<button class="jtoggle press" aria-haspopup="dialog" onclick={() => (journeyOpen = true)}>{tr('Lihat alur', 'See all')}<Icon name="chevron" size={14} stroke={2.2} /></button>
+	</div>
 
 	<div class="strip" aria-hidden="true">
 		{#each items as d (d.id)}
@@ -296,13 +315,40 @@
 			></span>
 		{/each}
 	</div>
+	<!-- label kelompok selebar bagiannya di strip; tanpa kelompok (pagi/petang) cukup satu label -->
+	<div class="glabels" aria-hidden="true">
+		{#if groups.length}
+			{#each groups as x (x.g)}<span class="gl-{x.g}" style:flex={x.total}>{gl[x.g][0]} · <span class="num">{x.total}</span></span>{/each}
+		{:else}
+			<span class="gl-dzikir" style:flex="1">{tr(`Dzikir ${timeWord}`, `${timeWord} dhikr`)} · <span class="num">{items.length}</span></span>
+		{/if}
+	</div>
 
-	{#if nextItem}
-		<button class="jnext" onclick={() => jump(nextItem.id)}>
-			<span class="label">{done === 0 ? tr('Mulai dari', 'Start with') : tr('Berikutnya', 'Up next')}</span>
-			<span class="sname">{nextItem.title}</span>
-			{#if nextItem.count > 1}<span class="scount num">{nextItem.count}×</span>{/if}
-		</button>
+	{#if allDone}
+		<div class="jrow">
+			<button class="jnext fin press" onclick={restart}>
+				<span class="jx">
+					<span class="label">{tr('Selesai', 'Done')}</span>
+					<span class="sname">{tr('Semua bacaan selesai', 'All readings done')}</span>
+				</span>
+				<span class="jgo" aria-hidden="true"><Icon name="restore" size={15} stroke={2.2} /></span>
+				<span class="sr-only">{tr('Mulai ulang', 'Start over')}</span>
+			</button>
+		</div>
+	{:else if nextItem}
+		<!-- satu baris, dua kotak: kiri ke bacaan berikutnya, kanan mulai ulang (setelah ada yang selesai) -->
+		<div class="jrow">
+			<button class="jnext press" onclick={() => jump(nextItem.id)}>
+				<span class="jx">
+					<span class="label">{done === 0 ? tr('Mulai dari', 'Start with') : tr('Berikutnya', 'Up next')}</span>
+					<span class="sname">{nextItem.title}{#if nextItem.count > 1}{' '}<span class="scount num">· {nextItem.count}×</span>{/if}</span>
+				</span>
+				<span class="jgo" aria-hidden="true"><Icon name="chevron" size={15} stroke={2.4} /></span>
+			</button>
+			{#if done > 0}
+				<button class="jreset press" onclick={restart}><Icon name="restore" size={17} stroke={2.1} /><span>{tr('Mulai ulang', 'Start over')}</span></button>
+			{/if}
+		</div>
 	{/if}
 </section>
 
@@ -399,25 +445,6 @@
 	</div>
 </Sheet>
 
-<section class="card prog" class:full={allDone}>
-	<span class="orb {set === 'salat' ? 'arch' : time}" aria-hidden="true"></span>
-	<div class="grow">
-		<div class="pt">
-			<span class="num">{done}</span>
-			{tr('dari', 'of')} <span class="num">{items.length}</span>
-			{tr('bacaan', 'readings')}
-		</div>
-		<div class="track"><span style:width="{pct}%"></span></div>
-		<div class="ps">
-			{#if set === 'salat'}{tr(`${order}, selepas salat ${prayerName}`, `${order}, after ${prayerName}`)}
-			{:else if time === 'pagi'}{tr('Dibaca setelah Subuh sampai sebelum Ashar', 'Read from Fajr until before Asr')}
-			{:else}{tr('Dibaca setelah Ashar sampai malam', 'Read from Asr into the night')}{/if}
-		</div>
-	</div>
-	{#if done > 0}
-		<button class="redo press" onclick={restart}>{tr('Mulai ulang', 'Start over')}</button>
-	{/if}
-</section>
 
 
 {#each items as d, i (d.id)}
@@ -447,9 +474,12 @@
 			{#if opt.tr}<p class="tr">{d.translation}</p>{/if}
 		{:else}
 			<p class="ar" style:font-size="{opt.size}px">{d.arabic}</p>
-			{#if opt.wbw && !perKata && !perKataFailed}<p class="wsrc">
-					{tr('Memuat arti per kata…', 'Loading word-by-word meanings…')}
-				</p>{/if}
+			{#if opt.wbw && !perKata && !perKataFailed}
+				<!-- memuat arti per kata: deretan kotak kata berkilau, rata kanan seperti teks Arab -->
+				<div class="wsk" role="status" aria-label={tr('Memuat arti per kata', 'Loading word-by-word meanings')}>
+					{#each [46, 30, 54, 38, 26, 44] as w, i (i)}<span class="shimmer" style:width="{w}px" style:animation-delay="{i * 0.1}s"></span>{/each}
+				</div>
+			{/if}
 			{#if opt.lat}<p class="lat">{d.latin}</p>{/if}
 			{#if opt.tr}<p class="tr">{d.translation}</p>{/if}
 		{/if}
@@ -694,52 +724,195 @@
 	.wide button {
 		flex: 1;
 	}
-	.chips {
+	/* segmen jenis dzikir dengan alas yang bergeser */
+	.setsel {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		padding: 4px;
+		border-radius: 16px;
+		background: var(--sunk);
+	}
+	.setsel .ind {
+		position: absolute;
+		top: 4px;
+		bottom: 4px;
+		left: 4px;
+		width: calc(50% - 4px);
+		border-radius: 12px;
+		background: var(--card);
+		box-shadow: var(--shadow);
+		transition: transform 0.4s var(--ease);
+	}
+	.setsel.right .ind {
+		transform: translateX(100%);
+	}
+	.setsel button {
+		position: relative;
 		display: flex;
+		align-items: center;
+		justify-content: center;
 		gap: 6px;
-		margin: 10px 0 12px;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.chip {
-		flex: 1;
-		height: 32px;
-		padding: 0 8px;
-		border-radius: 999px;
-		font-size: 12.5px;
+		height: 38px;
+		border-radius: 12px;
+		font-size: 13px;
 		font-weight: 700;
-		color: var(--ink2);
-		border: 1px solid var(--line-strong);
-		white-space: nowrap;
-		transition: all 0.25s var(--ease);
+		color: var(--ink3);
+		transition: color 0.25s var(--ease);
 	}
-	.chip[aria-pressed='true'] {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--paper);
+	.setsel button[aria-pressed='true'] {
+		color: var(--ink);
+	}
+	.setsel button :global(svg) {
+		transition: color 0.25s var(--ease);
+	}
+	.setsel button[aria-pressed='true'] :global(svg) {
+		color: var(--navy);
+	}
+	/* kartu waktu: putih saat tidak aktif, berwarna langit saat aktif (sama dengan hero Beranda) */
+	.tpick {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin: 10px 0 12px;
+	}
+	.sky {
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 6px;
+		min-height: 64px;
+		padding: 10px 12px;
+		border-radius: 16px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		text-align: left;
+		transition:
+			border-color 0.3s,
+			box-shadow 0.3s;
+	}
+	.sky::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 0.45s var(--ease);
+	}
+	.sky.pagi::before {
+		background: linear-gradient(160deg, #a7caea 0%, #cfe2f3 55%, #f7e4d6 100%);
+	}
+	.sky.petang::before {
+		background: linear-gradient(160deg, #26395e 0%, #4e5287 50%, #b87c93 100%);
+	}
+	.sky[aria-pressed='true'] {
+		border-color: transparent;
+		box-shadow: 0 10px 22px -16px rgb(34 56 79 / 0.6);
+	}
+	.sky[aria-pressed='true']::before {
+		opacity: 1;
+	}
+	.sky b,
+	.sky small {
+		position: relative;
+		transition: color 0.35s;
+	}
+	.sky b {
+		font-size: 14px;
+		font-weight: 800;
+		color: var(--ink);
+	}
+	.sky small {
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1.3;
+		color: var(--ink3);
+	}
+	.sky.pagi[aria-pressed='true'] b {
+		color: #26354f;
+	}
+	.sky.pagi[aria-pressed='true'] small {
+		color: #33506f;
+	}
+	.sky.petang[aria-pressed='true'] b {
+		color: #fff;
+	}
+	.sky.petang[aria-pressed='true'] small {
+		color: rgb(255 255 255 / 0.78);
+	}
+	/* matahari dan bulan sabit kecil di pojok; redup saat kartu tidak aktif */
+	.orb {
+		position: absolute;
+		top: 10px;
+		right: 12px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		opacity: 0.45;
+		transition:
+			opacity 0.35s,
+			transform 0.45s var(--ease);
+	}
+	.pagi .orb {
+		background: var(--peach-sun);
+		box-shadow: 0 0 0 5px rgb(237 160 125 / 0.2);
+	}
+	.petang .orb {
+		background: #f1eee6;
+		box-shadow: inset -5px -2px 0 #d9d4c6;
+	}
+	.sky[aria-pressed='true'] .orb {
+		opacity: 1;
+		transform: translateY(-2px) scale(1.1);
 	}
 	.journey {
-		padding: 14px 16px 12px;
+		padding: 14px 16px;
 		margin-bottom: 12px;
+		transition: box-shadow 0.4s var(--ease);
+	}
+	/* semua bacaan selesai: cincin peach di tepi kartu */
+	.journey.full {
+		box-shadow:
+			0 0 0 2px var(--peach),
+			var(--shadow);
 	}
 	.jh {
 		display: flex;
 		align-items: center;
-		gap: 10px;
-		width: 100%;
-		text-align: left;
+		gap: 8px;
 	}
-	.jh .label {
-		display: block;
+	.jpill {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		height: 26px;
+		padding: 0 10px 0 8px;
+		border-radius: 999px;
+		background: var(--navy);
+		color: var(--on-navy);
+		font-size: 11.5px;
+		font-weight: 800;
+		letter-spacing: 0.02em;
 	}
-	.jt {
-		display: block;
-		margin-top: 3px;
-		font-weight: 700;
-		font-size: 14px;
-		color: var(--ink);
+	.jcount {
+		height: 26px;
+		display: inline-flex;
+		align-items: center;
+		padding: 0 9px;
+		border-radius: 999px;
+		background: var(--navy-soft);
+		color: var(--navy);
+		font-size: 12px;
+		font-weight: 800;
+	}
+	.full .jcount {
+		background: var(--peach-soft);
+		color: var(--peach-ink);
 	}
 	.jtoggle {
+		margin-left: auto;
 		display: inline-flex;
 		align-items: center;
 		gap: 2px;
@@ -756,7 +929,7 @@
 	}
 	.strip span {
 		flex: 1;
-		height: 7px;
+		height: 8px;
 		border-radius: 999px;
 		background: var(--navy-soft);
 		transition: background 0.3s var(--ease);
@@ -779,16 +952,102 @@
 	.strip .now {
 		box-shadow: inset 0 0 0 1.5px var(--ink2);
 	}
+	.glabels {
+		display: flex;
+		gap: 3px;
+		margin-top: 6px;
+		font-size: 11px;
+		font-weight: 700;
+		color: var(--ink3);
+		white-space: nowrap;
+	}
+	.glabels > span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.gl-quran {
+		color: var(--gold-ink);
+	}
+	.gl-doa {
+		color: var(--peach-ink);
+	}
+	/* baris berikutnya: bisa diketuk untuk loncat ke bacaannya */
+	.jrow {
+		display: flex;
+		gap: 8px;
+		margin-top: 12px;
+	}
 	.jnext {
+		flex: 1;
+		min-width: 0;
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		width: 100%;
-		margin-top: 10px;
+		gap: 10px;
+		padding: 10px 10px 10px 12px;
+		border-radius: 14px;
+		background: var(--sunk);
 		text-align: left;
+		transition: background 0.2s var(--ease);
 	}
-	.jnext .label {
+	.jnext:hover {
+		background: var(--navy-soft);
+	}
+	.jx {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+	}
+	.jgo {
 		flex: none;
+		width: 30px;
+		height: 30px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--navy);
+		color: var(--on-navy);
+		transition: transform 0.25s var(--ease);
+	}
+	.jnext:hover .jgo {
+		transform: translateX(2px);
+	}
+	/* kotak mulai ulang di kanan: ikon di atas, label di bawah */
+	.jreset {
+		flex: none;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		padding: 8px 12px;
+		border-radius: 14px;
+		background: var(--sunk);
+		color: var(--navy);
+		font-size: 11px;
+		font-weight: 800;
+		white-space: nowrap;
+		transition: background 0.2s var(--ease);
+	}
+	.jreset:hover {
+		background: var(--navy-soft);
+	}
+	.jreset :global(svg) {
+		transition: transform 0.35s var(--ease);
+	}
+	.jreset:hover :global(svg) {
+		transform: rotate(-40deg);
+	}
+	.jnext.fin {
+		background: var(--peach-soft);
+	}
+	.jnext.fin .jgo {
+		background: var(--peach);
+	}
+	.jnext.fin:hover .jgo {
+		transform: rotate(-30deg);
 	}
 	.sname {
 		flex: 1;
@@ -801,7 +1060,6 @@
 		text-overflow: ellipsis;
 	}
 	.scount {
-		flex: none;
 		font-size: 11.5px;
 		font-weight: 700;
 		color: var(--peach-ink);
@@ -877,74 +1135,9 @@
 	.step.now .sname {
 		font-weight: 800;
 	}
-	.prog {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		padding: 14px 16px;
-		transition: box-shadow 0.4s var(--ease);
-	}
-	.prog.full {
-		box-shadow:
-			0 0 0 2px var(--peach),
-			var(--shadow);
-	}
-	.orb {
-		width: 34px;
-		height: 34px;
-		border-radius: 50%;
-		flex: none;
-		background: var(--peach-sun);
-		box-shadow: 0 0 0 7px var(--peach-soft);
-	}
-	.orb.petang {
-		background: var(--sunk);
-		box-shadow:
-			inset -9px -3px 0 var(--navy),
-			0 0 0 7px var(--navy-soft);
-	}
-	/* setelah salat: lengkung pintu kecil seperti ikon */
-	.orb.arch {
-		border-radius: 50% 50% 6px 6px / 60% 60% 6px 6px;
-		background: var(--arch);
-		box-shadow: 0 0 0 7px var(--navy-soft);
-	}
 	.grow {
 		flex: 1;
 		min-width: 0;
-	}
-	.pt {
-		font-weight: 700;
-		font-size: 14px;
-	}
-	.track {
-		height: 6px;
-		border-radius: 999px;
-		background: var(--sunk);
-		margin: 7px 0 6px;
-		overflow: hidden;
-	}
-	.track span {
-		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: var(--navy);
-		transition: width 0.5s var(--ease);
-	}
-	.full .track span {
-		background: var(--peach);
-	}
-	.ps {
-		font-size: 11.5px;
-		color: var(--ink3);
-	}
-	.redo {
-		font-size: 12px;
-		font-weight: 700;
-		color: var(--navy);
-		padding: 6px 10px;
-		border-radius: 10px;
-		background: var(--navy-soft);
 	}
 	.dot {
 		width: 7px;
@@ -952,6 +1145,17 @@
 		border-radius: 50%;
 		background: var(--peach);
 		flex: none;
+	}
+	.wsk {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 6px;
+		margin: 6px 0 2px;
+	}
+	.wsk .shimmer {
+		height: 26px;
+		border-radius: 8px;
 	}
 	.wsrc {
 		display: flex;

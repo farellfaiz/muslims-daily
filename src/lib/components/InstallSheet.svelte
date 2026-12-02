@@ -23,7 +23,7 @@
 	const isEnglish = $derived(isEn());
 	// langkah menurut perangkat dan browser yang terdeteksi
 	const guide = $derived(installGuide(p, install.env, isEnglish));
-	const ICON = { share: 'share', dots: 'dots', menu: 'list', plus: 'plus' } as const;
+	const ICON = { share: 'share', dots: 'dots', dotsV: 'dotsV', menu: 'list', plus: 'plus' } as const;
 	const deviceIcon = $derived(install.env.os === 'desktop' ? 'grid' : 'device');
 
 	// Toast tertutup lembar ini (dialog selalu di lapisan teratas), jadi status salin ada di tombolnya.
@@ -67,7 +67,7 @@
 		{#if p === 'inapp'}
 			<p class="lead">
 				{tr(
-					'Kamu sedang membuka Muslims Daily dari dalam aplikasi lain. Dari sini aplikasi belum bisa dipasang.',
+					'Kamu sedang membuka Muslims Daily dari dalam aplikasi lain. Dari sini aplikasi belum bisa di-install.',
 					"You're opening Muslims Daily inside another app. It can't be installed from here."
 				)}
 			</p>

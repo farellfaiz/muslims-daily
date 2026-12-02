@@ -334,7 +334,7 @@
 		padding: 14px 16px 10px;
 		border-radius: calc(var(--r-md) - 6px);
 		background:
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%2333506F' stroke-opacity='.07'%3E%3Crect x='12' y='12' width='16' height='16'/%3E%3Crect x='12' y='12' width='16' height='16' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E")
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%2333506F' stroke-opacity='.07' stroke-linejoin='round'%3E%3Crect x='12' y='12' width='16' height='16' rx='3'/%3E%3Crect x='12' y='12' width='16' height='16' rx='3' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E")
 				0 0 / 40px 40px,
 			var(--sunk);
 		direction: rtl;

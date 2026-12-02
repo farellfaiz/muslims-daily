@@ -4,7 +4,7 @@
  */
 import type { InstallEnv, InstallPlatform } from './install.ts';
 
-export type Seg = string | { b: string } | { i: 'share' | 'dots' | 'menu' | 'plus' };
+export type Seg = string | { b: string } | { i: 'share' | 'dots' | 'dotsV' | 'menu' | 'plus' };
 
 export interface InstallGuide {
 	/** peringatan di atas langkah, mis. harus lewat Safari */
@@ -51,7 +51,7 @@ export function installGuide(p: InstallPlatform, env: InstallEnv, en: boolean): 
 			copy: true,
 			steps: [
 				[t('Salin tautan dengan tombol di bawah, lalu buka ', 'Copy the link with the button below, then open '), { b: 'Safari' }, '.'],
-				[t('Tempel tautannya di bilah alamat Safari dan buka.', "Paste the link into Safari's address bar and open it.")],
+				[t('Tempel tautannya di search bar Safari dan buka.', "Paste the link into Safari's address bar and open it.")],
 				[
 					t('Ketuk ', 'Tap '),
 					{ b: t('Bagikan', 'Share') },
@@ -97,7 +97,23 @@ export function installGuide(p: InstallPlatform, env: InstallEnv, en: boolean): 
 	}
 
 	// komputer
-	if (env.browser === 'chrome' || env.browser === 'edge')
+	if (env.browser === 'chrome')
+		return {
+			hint: notFound,
+			steps: [
+				[t('Klik tombol ', 'Click the '), { b: 'Install' }, t(' di ujung kanan search bar.', ' button at the right end of the address bar.')],
+				[
+					t('Tidak ada? Buka menu ', 'Not there? Open the menu '),
+					{ i: 'dotsV' },
+					t(', pilih ', ', choose '),
+					{ b: 'Cast, save, and share' },
+					t(', lalu ', ', then '),
+					{ b: 'Install Muslims Daily…' }
+				],
+				[t('Muslims Daily terbuka di jendelanya sendiri dan ada di menu Start atau Launchpad.', 'Muslims Daily opens in its own window and appears in your Start menu or Launchpad.')]
+			]
+		};
+	if (env.browser === 'edge')
 		return {
 			hint: notFound,
 			steps: [
@@ -106,13 +122,13 @@ export function installGuide(p: InstallPlatform, env: InstallEnv, en: boolean): 
 					{ b: t('Instal', 'Install') },
 					' ',
 					{ i: 'plus' },
-					t(' di ujung kanan bilah alamat.', ' icon at the right end of the address bar.')
+					t(' di ujung kanan search bar.', ' icon at the right end of the address bar.')
 				],
 				[
 					t('Tidak ada? Buka menu ', "Not there? Open the menu "),
 					{ i: 'dots' },
 					t(', cari ', ', look for '),
-					{ b: env.browser === 'edge' ? t('Aplikasi', 'Apps') : t('Transmisikan, simpan, dan bagikan', 'Cast, save, and share') },
+					{ b: t('Aplikasi', 'Apps') },
 					t(', lalu ', ', then '),
 					{ b: t('Instal', 'Install') },
 					'.'
@@ -139,7 +155,7 @@ export function installGuide(p: InstallPlatform, env: InstallEnv, en: boolean): 
 			steps: [
 				[t('Salin tautan dengan tombol di bawah.', 'Copy the link with the button below.')],
 				[t('Buka di ', 'Open it in '), { b: 'Chrome' }, t(' atau ', ' or '), { b: 'Edge' }, '.'],
-				[t('Klik ikon ', 'Click the '), { b: t('Instal', 'Install') }, ' ', { i: 'plus' }, t(' di ujung kanan bilah alamat.', ' icon at the right end of the address bar.')]
+				[t('Klik ikon ', 'Click the '), { b: t('Instal', 'Install') }, ' ', { i: 'plus' }, t(' di ujung kanan search bar.', ' icon at the right end of the address bar.')]
 			]
 		};
 	return {

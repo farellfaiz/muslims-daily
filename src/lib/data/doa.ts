@@ -46,6 +46,8 @@ export interface DoaItem {
 	/** jumlah bacaan (tanpa subjudul) */
 	readings: number;
 	words: number;
+	/** subtitle singkat untuk kartu, dari #lib/data/doaNotes.ts */
+	note?: string;
 	/** teks pencarian yang sudah dinormalisasi */
 	search: string;
 }

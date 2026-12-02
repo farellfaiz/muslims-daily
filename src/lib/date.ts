@@ -31,6 +31,19 @@ export const formatLong = (d: Date, loc = 'id-ID') => fmt(loc, { weekday: 'long'
 export const formatFull = (d: Date, loc = 'id-ID') =>
 	fmt(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 export const formatMonthShort = (d: Date, loc = 'id-ID') => fmt(loc, { month: 'short' }).format(d);
+/** Selisih hari kalender dari a ke b (b - a), aman terhadap jam di dalam hari. */
+export const daysBetween = (a: Date, b: Date) =>
+	Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime() - new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime()) / 864e5);
+/** Bulan dan tahun: "Desember 2026". */
+export const formatMonthYear = (d: Date, loc = 'id-ID') => fmt(loc, { month: 'long', year: 'numeric' }).format(d);
+/** Rentang tanggal ringkas: "3–16 Des", "24 Nov–7 Des". Tahun ditulis bila bukan tahun ini. */
+export function formatRange(a: Date, b: Date, loc = 'id-ID', now = new Date()): string {
+	const y = b.getFullYear() !== now.getFullYear() ? ` ${b.getFullYear()}` : '';
+	const m = (d: Date) => fmt(loc, { month: 'short' }).format(d).replace('.', '');
+	if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return `${a.getDate()}–${b.getDate()} ${m(b)}${y}`;
+	const ya = a.getFullYear() !== b.getFullYear() ? ` ${a.getFullYear()}` : '';
+	return `${a.getDate()} ${m(a)}${ya}–${b.getDate()} ${m(b)}${ya && !y ? ` ${b.getFullYear()}` : y}`;
+}
 
 /** Jam gaya Indonesia: "04.02". */
 export function formatTime(d: Date): string {

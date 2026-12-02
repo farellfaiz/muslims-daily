@@ -3,6 +3,8 @@ import type { DayLog, TrackerData } from './tracker.ts';
 import { clean as cleanKoleksi, type Koleksi } from './koleksi.ts';
 import { BEFORE_OPTIONS, type AdzanPrefs } from './adzan.ts';
 import type { DzikirPrefs } from './salatVersi.ts';
+import { cleanIbadahLog, cleanIbadahPrefs, type IbadahLog, type IbadahPrefs } from './ibadah.ts';
+import { cleanTanda, type Tanda } from './baca.ts';
 
 /**
  * Cadangan data pengguna ke satu file JSON.
@@ -12,6 +14,7 @@ import type { DzikirPrefs } from './salatVersi.ts';
  *
  * Saat dipulihkan:
  * - catatan salat dan hari udzur DIGABUNG dengan yang sudah ada (tidak ada centang yang hilang),
+ * - catatan ibadah lain (sunnah, Al-Qur'an, puasa, sedekah) juga digabung,
  * - favorit doa dan koleksi doa digabung,
  * - pengaturan lokasi, metode, dan tampilan baca diganti dengan isi cadangan.
  */
@@ -56,6 +59,10 @@ export interface BackupPrefs {
 	adzan?: AdzanPrefs;
 	lang?: 'id' | 'en';
 	theme?: 'system' | 'light' | 'dark';
+	/** ayat terakhir sesi baca yang disimpan (untuk "Lanjut baca"); ditambahkan v1.6 */
+	bacaLast?: { s: number; a: number; at: number };
+	/** ayat tersimpan (bookmark); ditambahkan v1.6 */
+	tanda?: Tanda[];
 }
 
 export interface Backup {
@@ -67,10 +74,19 @@ export interface Backup {
 	doa: BackupDoa;
 	reading: BackupReading;
 	prefs?: BackupPrefs;
+	/** tracker ibadah selain salat wajib (ditambahkan v1.6; cadangan lama tidak punya) */
+	ibadah?: { log: IbadahLog; prefs: IbadahPrefs };
 }
 
 export function makeBackup(
-	data: { settings: BackupSettings; tracker: TrackerData; doa: BackupDoa; reading: BackupReading; prefs?: BackupPrefs },
+	data: {
+		settings: BackupSettings;
+		tracker: TrackerData;
+		doa: BackupDoa;
+		reading: BackupReading;
+		prefs?: BackupPrefs;
+		ibadah?: { log: IbadahLog; prefs: IbadahPrefs };
+	},
 	now: Date
 ): Backup {
 	return {
@@ -82,7 +98,8 @@ export function makeBackup(
 		// status "sudah dibaca hari ini" sengaja tidak ikut: hanya berlaku untuk hari itu
 		doa: { view: data.doa.view, sort: data.doa.sort, favs: data.doa.favs, koleksi: data.doa.koleksi },
 		reading: data.reading,
-		...(data.prefs ? { prefs: data.prefs } : {})
+		...(data.prefs ? { prefs: data.prefs } : {}),
+		...(data.ibadah ? { ibadah: data.ibadah } : {})
 	};
 }
 
@@ -190,6 +207,11 @@ function cleanPrefs(raw: unknown): BackupPrefs {
 	}
 	if (raw.lang === 'id' || raw.lang === 'en') out.lang = raw.lang;
 	if (raw.theme === 'system' || raw.theme === 'light' || raw.theme === 'dark') out.theme = raw.theme;
+	const b = raw.bacaLast;
+	if (isObj(b) && Number.isInteger(b.s) && Number.isInteger(b.a) && (b.s as number) >= 1 && (b.s as number) <= 114 && (b.a as number) >= 1 && isNum(b.at)) {
+		out.bacaLast = { s: b.s as number, a: b.a as number, at: b.at };
+	}
+	if (Array.isArray(raw.tanda)) out.tanda = cleanTanda(raw.tanda);
 	return out;
 }
 
@@ -202,6 +224,8 @@ export interface ParsedBackup {
 	reading: BackupReading | null;
 	/** pengaturan tambahan; kosong untuk cadangan lama */
 	prefs: BackupPrefs;
+	/** tracker ibadah lain; null untuk cadangan lama */
+	ibadah: { log: IbadahLog; prefs: IbadahPrefs | null } | null;
 }
 
 export function parseBackup(text: string): ParsedBackup {
@@ -225,7 +249,8 @@ export function parseBackup(text: string): ParsedBackup {
 		settings: cleanSettings(raw.settings),
 		doa: cleanDoa(raw.doa),
 		reading: cleanReading(raw.reading),
-		prefs: cleanPrefs(raw.prefs)
+		prefs: cleanPrefs(raw.prefs),
+		ibadah: isObj(raw.ibadah) ? { log: cleanIbadahLog(raw.ibadah.log), prefs: cleanIbadahPrefs(raw.ibadah.prefs) } : null
 	};
 }
 

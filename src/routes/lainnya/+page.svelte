@@ -188,7 +188,7 @@
 {/if}
 
 <!-- Kartu jadwal salat: lokasi menonjol di kepala kartu, lalu baris pengaturan dengan subjudul lengkap. -->
-<section class="card sched" aria-label={tr('Pengaturan jadwal salat', 'Prayer times settings')}>
+<section class="card sched" data-tour="jadwal" aria-label={tr('Pengaturan jadwal salat', 'Prayer times settings')}>
 	<a class="sh press" href="/lainnya/lokasi">
 		<!-- lambang daerah, bendera negara (GPS di luar Indonesia), atau pintu lengkung -->
 		<PlaceBadge place={s.place} lat={s.lat} lng={s.lng} />
@@ -217,7 +217,7 @@
 <section class="card group">
 	<div class="label">{tr('Tampilan', 'Appearance')}</div>
 	<!-- Huruf Arab paling atas: ubin pintu lengkung (seperti menu Beranda) berisi contoh huruf yang sedang dipakai. -->
-	<a class="font press" href="/lainnya/huruf">
+	<a class="font press" data-tour="huruf" href="/lainnya/huruf">
 		<span class="arch" lang="ar" style:font-family={arFont.family}>بِسْمِ</span>
 		<span class="grow">
 			<span class="ft">{tr('Huruf Arab', 'Arabic font')}</span>
@@ -267,7 +267,7 @@
 </section>
 
 <div class="card list">
-	<a class="row press" href="/lainnya/cadangan">
+	<a class="row press" data-tour="backup" href="/lainnya/cadangan">
 		<span class="ico" class:t-peach={neverBackedUp}><Icon name="download" size={19} /></span>
 		<span class="grow">
 			<span class="rt">{tr('Cadangan data', 'Data backup')}</span>

@@ -2,6 +2,7 @@ import { DEFAULT_CITY } from '#lib/cities.ts';
 import { addDays } from '#lib/date.ts';
 import { IMSAK_MINUTES, timesFor, type Adjust, type DayTimes, type MadhabKey, type MethodKey } from '#lib/prayer.ts';
 import { emptyTracker, type TrackerData } from '#lib/tracker.ts';
+import { defaultIbadahPrefs, type IbadahLog, type IbadahPrefs } from '#lib/ibadah.ts';
 import { emptyProgress, type DzikirProgress } from '#lib/dzikirProgress.ts';
 import { Persisted } from './persisted.svelte.ts';
 import { DEFAULT_DZIKIR_PREFS, type DzikirPrefs } from '#lib/salatVersi.ts';
@@ -54,6 +55,11 @@ export const settings = new Persisted<Settings>('settings', {
 });
 
 export const tracker = new Persisted<TrackerData>('tracker', emptyTracker());
+
+/** Ibadah yang dipilih untuk dicatat dan pengaturannya (lihat src/lib/ibadah.ts). */
+export const ibadahPrefs = new Persisted<IbadahPrefs>('ibadah-prefs', defaultIbadahPrefs());
+/** Catatan harian salat sunnah, Al-Qur'an, puasa, dan sedekah. Salat wajib tetap di `tracker`. */
+export const ibadah = new Persisted<IbadahLog>('ibadah', {});
 
 export const doaPrefs = new Persisted<DoaPrefs>('doa', {
 	view: 'card',

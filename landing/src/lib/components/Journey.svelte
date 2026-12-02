@@ -29,12 +29,12 @@
 			name: 'Subuh',
 			dot: 'Subuh',
 			title: 'Jadwal salat',
-			text: 'Hitung mundur ke salat berikutnya langsung di beranda. Warna langit dan posisi matahari ikut jam.',
+			text: 'Hitung mundur ke salat berikutnya langsung di beranda. Warna langit dan posisi matahari ikut jam, untuk kabupaten atau kota mana pun di Indonesia.',
 			en: {
 				name: 'Fajr',
 				dot: 'Fajr',
 				title: 'Prayer times',
-				text: 'A countdown to the next prayer right on the home screen. The sky color and the sun follow the clock.'
+				text: 'A countdown to the next prayer right on the home screen. The sky color and the sun follow the clock, for any regency or city in Indonesia.'
 			}
 		},
 		{
@@ -56,13 +56,13 @@
 			phase: 'dzuhur',
 			name: 'Dzuhur',
 			dot: 'Dzuhur',
-			title: 'Tracker salat',
-			text: 'Centang dari beranda, streak dan riwayat 6 bulan langsung ter-update. Ada mode udzur untuk haid.',
+			title: 'Tracker ibadah',
+			text: "Salat wajib dan sunnah, Al-Qur'an, puasa, sampai sedekah. Pilih yang mau kamu jaga, lalu lihat rangkumannya tiap minggu. Ada mode udzur untuk haid.",
 			en: {
 				name: 'Dhuhr',
 				dot: 'Dhuhr',
-				title: 'Prayer tracker',
-				text: "Check off prayers from the home screen, and your streak and 6-month history update right away. There's an excused mode for periods."
+				title: 'Worship tracker',
+				text: "Obligatory and sunnah prayers, the Qur'an, fasting, and charity. Pick what you want to keep up, then see a weekly summary. There's an excused mode for periods."
 			}
 		},
 		{
@@ -71,12 +71,12 @@
 			name: 'Ashar',
 			dot: 'Ashar',
 			title: 'Kumpulan doa',
-			text: 'Teks Arab, latin, dan terjemahan, lengkap dengan sumbernya. Search toleran ejaan: dhuha atau duha tetap ketemu.',
+			text: '260 doa dengan teks Arab, latin, terjemahan, dan sumbernya. Search toleran ejaan: dhuha atau duha tetap ketemu.',
 			en: {
 				name: 'Asr',
 				dot: 'Asr',
 				title: 'Dua collection',
-				text: 'Arabic, transliteration, and Indonesian translation, all with sources. Search forgives spelling: dhuha or duha both work.'
+				text: '260 duas with Arabic, transliteration, Indonesian translation, and sources. Search forgives spelling: dhuha or duha both work.'
 			}
 		},
 		{
@@ -85,12 +85,12 @@
 			name: 'Maghrib',
 			dot: 'Maghrib',
 			title: "Al-Qur'an",
-			text: '114 surat dengan latin, terjemahan Kemenag, dan arti per kata. Lanjut dari ayat terakhir yang dibaca.',
+			text: '114 surat dengan latin, terjemahan Kemenag, dan arti per kata. Tekan Mulai baca, ayat yang kamu lewati langsung tercatat di tracker.',
 			en: {
 				name: 'Maghrib',
 				dot: 'Maghrib',
 				title: "Al-Qur'an",
-				text: 'All 114 surahs with transliteration, the Indonesian Kemenag translation, and word-by-word meanings. Pick up from the last verse you read.'
+				text: 'All 114 surahs with transliteration, the Indonesian Kemenag translation, and word-by-word meanings. Tap Start reading, and the verses you pass are logged in the tracker.'
 			}
 		},
 		{
@@ -99,12 +99,12 @@
 			name: 'Malam',
 			dot: 'Isya',
 			title: 'Sepertiga malam terakhir',
-			text: 'Lewat Isya, beranda menandai sepertiga malam terakhir dan jam imsak. Ada dark mode juga.',
+			text: 'Mau tahajud atau puasa? Sepertiga malam terakhir dan jam imsak ada di beranda. Ada dark mode juga.',
 			en: {
 				name: 'Night',
 				dot: 'Isha',
 				title: 'Last third of the night',
-				text: 'After Isha, the home screen marks the last third of the night and imsak time. Dark mode too.'
+				text: 'Planning tahajjud or a fast? The last third of the night and imsak time are right on the home screen. Dark mode too.'
 			}
 		}
 	];
@@ -331,9 +331,9 @@
 				<h1 class="disp">{tr('Teman ibadahmu sehari-hari', 'Your daily Muslim companion')}</h1>
 				<p class="lead">
 					{#if isEn()}
-						Prayer times, a prayer log, duas, dhikr, the <span class="nw">Qur'an,</span> and qibla. Everything you need each day, in one light app that works offline.
+						Prayer times, a worship log, duas, dhikr, the <span class="nw">Qur'an,</span> and qibla. Everything you need each day, in one light app that works offline.
 					{:else}
-						Jadwal salat, catatan salat, doa, dzikir, <span class="nw">Al-Qur'an,</span> dan kiblat. Semua yang kamu butuhkan tiap hari, ringan, dan bisa
+						Jadwal salat, catatan ibadah, doa, dzikir, <span class="nw">Al-Qur'an,</span> dan kiblat. Semua yang kamu butuhkan tiap hari, ringan, dan bisa
 						offline.
 					{/if}
 				</p>
@@ -350,7 +350,7 @@
 					<Door bind:el={doorEl} bind:inner={doorInner} bind:dawn={doorDawn} />
 				</div>
 			</div>
-			<div class="cue" bind:this={cue} aria-hidden="true"><span></span>{tr('Gulir untuk masuk', 'Scroll to enter')}</div>
+			<div class="cue" bind:this={cue} aria-hidden="true"><span></span>{tr('Scroll untuk jelajahi fitur', 'Scroll to explore the features')}</div>
 		</header>
 
 		<!-- Lapisan adegan (hanya mode animasi) -->

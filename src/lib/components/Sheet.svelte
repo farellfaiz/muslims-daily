@@ -10,13 +10,16 @@
 	let {
 		open = $bindable(false),
 		title,
+		sub,
+		inline = false,
 		children
-	}: { open?: boolean; title: string; children: Snippet } = $props();
+	}: { open?: boolean; title: string; sub?: string; inline?: boolean; children: Snippet } = $props();
 
 	let dlg: HTMLDialogElement | undefined = $state();
 	$effect(() => {
 		if (!dlg) return;
-		if (open && !dlg.open) dlg.showModal();
+		// inline: bukan modal (tidak di top layer), dipakai tour supaya sorotannya bisa tampil di atas lembar
+		if (open && !dlg.open) inline ? dlg.show() : dlg.showModal();
 		else if (!open && dlg.open) dlg.close();
 	});
 </script>
@@ -24,13 +27,17 @@
 <dialog
 	bind:this={dlg}
 	class="sheet"
+	class:inline
 	aria-label={title}
 	onclose={() => (open = false)}
 	onclick={(e) => e.target === dlg && (open = false)}
 >
 	<!-- Judul di luar area gulir: isi yang digulir tidak pernah tergambar di atasnya. -->
 	<div class="sheet-h">
-		<h2>{title}</h2>
+		<div class="sheet-t">
+			<h2>{title}</h2>
+			{#if sub}<p class="sheet-sub">{sub}</p>{/if}
+		</div>
 		<button class="x press" aria-label={tr('Tutup', 'Close')} onclick={() => (open = false)}><Icon name="x" size={18} /></button>
 	</div>
 	<div class="sheet-in">
@@ -52,6 +59,11 @@
 		color: var(--ink);
 		box-shadow: 0 -10px 40px -20px var(--frame-shadow);
 		overflow: hidden;
+	}
+	.sheet.inline[open] {
+		position: fixed;
+		z-index: 45;
+		inset: auto 0 0 0;
 	}
 	.sheet[open] {
 		display: flex;
@@ -83,6 +95,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 12px;
 		padding: 18px 18px 10px;
 		border-bottom: 1px solid var(--line);
 	}
@@ -94,6 +107,16 @@
 		/* gulir berhenti di lembar, tidak ikut menggulir halaman di belakangnya */
 		overscroll-behavior: contain;
 		padding: 12px 18px calc(22px + var(--safe-b));
+	}
+	/* subjudul opsional di bawah judul lembar */
+	.sheet-t {
+		min-width: 0;
+	}
+	.sheet-sub {
+		margin: 4px 0 0;
+		font-size: 12.5px;
+		line-height: 1.45;
+		color: var(--ink2);
 	}
 	.sheet-h h2 {
 		margin: 0;

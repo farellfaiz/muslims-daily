@@ -53,6 +53,9 @@ export const BISMILLAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ
 /** Surat yang tidak diawali basmalah terpisah: Al-Fatihah (basmalah adalah ayat 1) dan At-Taubah. */
 export const hasBismillah = (n: number) => n !== 1 && n !== 9;
 
+/** Ta'awudz: pembuka sebelum ayat 1 untuk Al-Fatihah (basmalahnya sudah ayat 1) dan At-Taubah (tanpa basmalah). */
+export const TAAWUDZ = 'أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَـٰنِ ٱلرَّجِيمِ';
+
 /**
  * Teks Utsmani quran.com ditulis untuk font quran.com (KFGQPC). Agar tampil benar dengan Amiri Quran:
  * - spasi sebelum tanda waqaf (U+06D6 sampai U+06DC) dibuang, mis. "وَثَمُودَ ۛ", supaya tanda duduk di atas
