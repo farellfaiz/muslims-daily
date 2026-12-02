@@ -23,6 +23,7 @@
 	import { adzan } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { bacaSesi, bacaUI } from '#lib/state/baca.svelte.ts';
+	import { offline } from '#lib/state/offline.svelte.ts';
 	import { lang } from '#lib/i18n.svelte.ts';
 	import { quiet } from '#lib/transition.ts';
 
@@ -46,6 +47,10 @@
 	});
 	$effect(() => {
 		if (bacaSesi.value.active || bacaUI.sheet) needBaca = true;
+	});
+	let needOffline = $state(false);
+	$effect(() => {
+		if (offline.pill !== 'off' || offline.offerPending) needOffline = true;
 	});
 
 	// Kode tab utama dimuat diam-diam saat app santai, supaya pindah tab tidak menunggu unduhan dulu.
@@ -80,8 +85,10 @@
 		else done();
 		// Service worker (offline + pembaruan): didaftarkan dan diatur di update.svelte.ts.
 		const stopUpdate = update.start();
+		const stopOffline = offline.start();
 		return () => {
 			stopUpdate();
+			stopOffline();
 			stop();
 			stopInstall();
 			stopAdzan();
@@ -168,6 +175,9 @@
 {/if}
 <Toast />
 <UpdatePill />
+{#if needOffline}
+	{#await import('#lib/components/OfflinePill.svelte') then { default: OfflinePill }}<OfflinePill />{/await}
+{/if}
 {#if needTour}
 	{#await import('#lib/components/Tour.svelte') then { default: Tour }}<Tour />{/await}
 {/if}

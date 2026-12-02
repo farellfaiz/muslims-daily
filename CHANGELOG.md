@@ -20,6 +20,13 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.1.0 (2026-12-02)
+
+### Baru
+- Saat pertama dibuka, pil **Menyiapkan offline** menunjukkan kapan app sudah aman dipakai tanpa internet.
+- Tawaran **simpan semua surat Al-Qur'an** sekali saja, lengkap dengan ukurannya, setelah onboarding selesai.
+- Halaman **Penyimpanan offline** di Lainnya: lihat yang tersimpan, simpan semua surat, atau hapus.
+
 ## 2.0.1 (2026-12-02)
 
 ### Diubah

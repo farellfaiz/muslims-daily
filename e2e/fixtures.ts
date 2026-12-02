@@ -35,6 +35,8 @@ export const test = base.extend<Fixtures>({
 	returning: async ({ page }, use) => {
 		await page.addInitScript(() => {
 			if (!localStorage.getItem('md:tour')) localStorage.setItem('md:tour', JSON.stringify({ offered: true, done: false }));
+			// tawaran simpan Al-Qur'an diuji sendiri di offline-storage.spec.ts
+			if (!localStorage.getItem('md:offline')) localStorage.setItem('md:offline', JSON.stringify({ offered: true }));
 		});
 		await use(page);
 	}

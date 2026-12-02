@@ -9,7 +9,7 @@
  * offline, cache lama dibersihkan, dan isi surat Al-Qur'an disimpan saat dibuka. Ditulis sendiri
  * supaya bisa menangani ketukan notifikasi adzan.
  */
-import { clientsClaim } from '@vite-pwa/workbox-swkit/core';
+import { cacheNames, clientsClaim } from '@vite-pwa/workbox-swkit/core';
 import { ExpirationPlugin } from '@vite-pwa/workbox-swkit/expiration';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from '@vite-pwa/workbox-swkit/precaching';
 import { NavigationRoute, registerRoute } from '@vite-pwa/workbox-swkit/routing';
@@ -25,7 +25,31 @@ clientsClaim();
 // Query diabaikan saat mencocokkan: /dzikir?set=salat, /doa/semua?cari, /doa/koleksi?id=... tetap
 // mendapat halamannya sendiri dari cache. Tanpa ini, URL ber-query jatuh ke kerangka beranda ('/')
 // dan halaman yang dibuka langsung atau saat offline malah menampilkan beranda.
-precacheAndRoute(self.__WB_MANIFEST, { cleanURLs: true, ignoreURLParametersMatching: [/.*/] });
+const manifest = self.__WB_MANIFEST;
+precacheAndRoute(manifest, { cleanURLs: true, ignoreURLParametersMatching: [/.*/] });
+
+// Progres precache untuk pil "Menyiapkan offline" (src/lib/state/offline.svelte.ts): selama pemasangan,
+// jumlah file yang sudah tersimpan disiarkan ke halaman. Selesai saat service worker aktif.
+self.addEventListener('install', () => {
+	const channel = new BroadcastChannel('md-offline');
+	const total = manifest.length;
+	let active = false;
+	self.addEventListener('activate', () => {
+		active = true;
+		channel.postMessage({ type: 'precache', done: total, total });
+	});
+	const tick = async () => {
+		if (active) return;
+		try {
+			const done = (await (await caches.open(cacheNames.precache)).keys()).length;
+			channel.postMessage({ type: 'precache', done: Math.min(done, total), total });
+		} catch {
+			/* cache belum ada: coba lagi */
+		}
+		setTimeout(tick, 400);
+	};
+	tick();
+});
 cleanupOutdatedCaches();
 
 // Halaman yang tidak di-precache (tiap doa, tiap surat) dibuka lewat kerangka tanpa isi (src/routes/shell):

@@ -12,6 +12,8 @@
 	import { install } from '#lib/state/install.svelte.ts';
 	import { adzan, adzanSummary } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
+	import { offline } from '#lib/state/offline.svelte.ts';
+	import { SURAT_COUNT } from '#lib/offline.ts';
 
 	const INSTALL_SUB = $derived({
 		prompt: tr('Sekali ketuk, tanpa toko aplikasi', 'One tap, no app store'),
@@ -84,6 +86,13 @@
 		}
 	]);
 
+	const offlineSub = $derived(
+		!offline.ready
+			? tr('Masih menyiapkan', 'Still getting ready')
+			: offline.quran >= SURAT_COUNT
+				? tr("Siap offline · Al-Qur'an lengkap", 'Ready offline · full Quran')
+				: tr(`Siap offline · ${offline.quran} surat Al-Qur'an`, `Ready offline · ${offline.quran} Quran surahs`)
+	);
 	const backupSub = $derived(
 		lastBackup
 			? tr(`Terakhir ${formatLong(lastBackup, locale())}`, `Last backup ${formatLong(lastBackup, locale())}`)
@@ -267,6 +276,14 @@
 </section>
 
 <div class="card list">
+	<a class="row press" href="/lainnya/penyimpanan">
+		<span class="ico"><Icon name="device" size={19} /></span>
+		<span class="grow">
+			<span class="rt">{tr('Penyimpanan offline', 'Offline storage')}</span>
+			<span class="rs">{offlineSub}</span>
+		</span>
+		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+	</a>
 	<a class="row press" data-tour="backup" href="/lainnya/cadangan">
 		<span class="ico" class:t-peach={neverBackedUp}><Icon name="download" size={19} /></span>
 		<span class="grow">

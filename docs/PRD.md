@@ -198,6 +198,7 @@ Keputusan yang pernah dibahas, termasuk yang ditolak, supaya tidak diulang.
   - Font Latin utama dipreload lewat `src/hooks.server.ts`.
   - Data besar tidak ditaruh di JavaScript atau di HTML halaman: teks dzikir (`/data/dzikir.json`), Wirdul Lathif (`/data/wirdul.json`, hanya bila dipilih), ringkasan semua doa (`/data/doa-items.json`, dipakai bersama Semua doa, Favorit, Koleksi), pool doa pilihan beranda (`/data/daily.json`), arti per kata, dan isi Al-Qur'an disajikan sebagai file data.
 - Skor Lighthouse 95 ke atas, dan jalan penuh offline setelah kunjungan pertama.
+- Penyimpanan offline (v2.1.0): pemasangan pertama menampilkan pil progres (service worker menyiarkan jumlah file precache lewat BroadcastChannel `md-offline`) lalu "Siap dipakai tanpa internet". Setelah onboarding, tawaran sekali untuk menyimpan semua surat (ukuran gzip dihitung saat build, `__QURAN_BYTES__`), tanpa memblokir layar. Lainnya > Penyimpanan offline menampilkan ruang terpakai, status inti, jumlah surat tersimpan (cache `quran-surat`, sama dengan service worker), dan font Arab. Logika di `src/lib/offline.ts` dan `src/lib/state/offline.svelte.ts`.
 
 ## 9. Risiko dan batasan
 
