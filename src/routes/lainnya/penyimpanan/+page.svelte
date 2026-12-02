@@ -3,6 +3,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import SubPage from '#lib/components/SubPage.svelte';
+	import UpdateCheck from '#lib/components/UpdateCheck.svelte';
 	import { DEFAULT_ARABIC_FONT, fontByKey } from '#lib/arabicFont.ts';
 	import { FONT_CACHE, formatSize, remainingBytes, SURAT_COUNT } from '#lib/offline.ts';
 	import { isEn, tr } from '#lib/i18n.svelte.ts';
@@ -141,6 +142,9 @@
 				)
 			: tr("Al-Qur'an bisa disimpan setelah inti aplikasi selesai.", 'You can save the Quran once the app essentials are ready.')}
 	</p>
+
+	<div class="label upd-h">{tr('Pembaruan', 'Updates')}</div>
+	<UpdateCheck />
 </SubPage>
 
 <Sheet bind:open={confirmDel} title={tr('Hapus surat tersimpan?', 'Remove saved surahs?')}>
@@ -280,6 +284,9 @@
 	}
 	.del.wide {
 		flex: 1;
+	}
+	.upd-h {
+		margin: 22px 4px 8px;
 	}
 	.note {
 		font-size: 12.5px;

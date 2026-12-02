@@ -2,20 +2,26 @@ import { missingSurat, QURAN_CACHE, SURAT_COUNT, suratFromUrl } from '#lib/offli
 import { suratUrl } from '#lib/quran.ts';
 import { Persisted } from './persisted.svelte.ts';
 
-/** Tawaran simpan Al-Qur'an sudah pernah ditampilkan (sekali saja; setelah itu lewat Lainnya). */
-const prefs = new Persisted<{ offered: boolean }>('offline', { offered: false });
+/**
+ * offered: tawaran simpan Al-Qur'an sudah pernah ditampilkan (sekali saja; setelah itu lewat Lainnya).
+ * notice: pemasangan pertama sudah dimulai dan kabar "Siap dipakai tanpa internet" belum dilihat di Lainnya.
+ * Disimpan supaya titik di tombol Lainnya dan kartunya tetap muncul sekali walau app sempat ditutup.
+ */
+const prefs = new Persisted<{ offered: boolean; notice: boolean }>('offline', { offered: false, notice: false });
 
 export type PillState = 'off' | 'core' | 'core-done' | 'quran' | 'quran-done';
 
 /**
  * Penyimpanan offline.
- * - Pemasangan pertama (belum ada service worker): pil "Menyiapkan offline" dengan progres precache
- *   yang disiarkan src/service-worker/sw.ts, lalu "Siap dipakai tanpa internet".
- * - Setelah itu tawaran sekali untuk menyimpan semua surat (OfflinePill.svelte), dan halaman
+ * - Pemasangan pertama (belum ada service worker): cincin progres di tombol Lainnya (BottomNav.svelte)
+ *   dengan progres precache yang disiarkan src/service-worker/sw.ts, dan kartu penjelasan di atas Lainnya
+ *   (OfflineCard.svelte). Selesai: titik di tombol Lainnya sampai kartu "Siap dipakai tanpa internet" dilihat.
+ * - Setelah itu tawaran sekali untuk menyimpan semua surat (QuranOffer.svelte), dan halaman
  *   Lainnya > Penyimpanan offline untuk menyimpan atau menghapusnya kapan saja.
  * Isi surat disimpan ke cache yang sama dengan service worker, jadi langsung terbaca saat offline.
  */
 class Offline {
+	/** keadaan cincin di tombol Lainnya: progres inti, progres surat, atau selesai (sebentar) */
 	pill = $state<PillState>('off');
 	/** progres precache (jumlah file) selama pemasangan pertama */
 	done = $state(0);
@@ -35,6 +41,18 @@ class Offline {
 
 	get progress() {
 		return this.total ? Math.min(1, this.done / this.total) : 0;
+	}
+	/** sedang mengunduh inti aplikasi di pemasangan pertama */
+	get installing() {
+		return this.pill === 'core' && !this.ready;
+	}
+	/** kabar "Siap dipakai tanpa internet" menunggu dilihat di Lainnya */
+	get notice() {
+		return this.ready && prefs.value.notice;
+	}
+	/** kabar sudah dilihat ("Oke, mengerti" atau Lainnya ditinggalkan) */
+	ackNotice() {
+		if (prefs.value.notice) prefs.value = { ...prefs.value, notice: false };
 	}
 
 	start(): () => void {
@@ -57,17 +75,20 @@ class Offline {
 		if (!this.ready) {
 			// Belum dikendalikan service worker. Pemasangan pertama hanya bila belum ada yang aktif;
 			// muat ulang paksa (Ctrl+Shift+R) juga tanpa pengendali, padahal semuanya sudah tersimpan.
+			// Pil hanya muncul kalau memang ada yang sedang dipasang: tanpa service worker (mis. dev server,
+			// pendaftaran gagal) pil tidak pernah selesai.
 			navigator.serviceWorker
 				.getRegistration()
 				.then((r) => {
 					if (r?.active) this.ready = true;
-					else if (!this.ready) this.pill = 'core';
+					else if (r?.installing || r?.waiting) this.#begin();
 				})
 				.catch(() => {});
 			if ('BroadcastChannel' in window) {
 				channel = new BroadcastChannel('md-offline');
 				channel.onmessage = (e: MessageEvent<{ type: string; done: number; total: number }>) => {
 					if (e.data?.type !== 'precache') return;
+					if (e.data.done < e.data.total) this.#begin();
 					this.total = e.data.total;
 					this.done = Math.max(this.done, e.data.done);
 				};
@@ -82,6 +103,13 @@ class Offline {
 		};
 	}
 
+	/** pemasangan pertama sedang berjalan: tampilkan pil "Menyiapkan offline" */
+	#begin() {
+		if (this.ready || this.pill !== 'off') return;
+		this.pill = 'core';
+		if (!prefs.value.notice) prefs.value = { ...prefs.value, notice: true };
+	}
+
 	#coreDone() {
 		if (this.pill !== 'core') return void (this.ready = true);
 		this.ready = true;
@@ -91,7 +119,7 @@ class Offline {
 		});
 	}
 
-	/** tampilkan status selesai sebentar, lalu sembunyikan pil */
+	/** tampilkan status selesai sebentar (cincin teal), lalu sembunyikan */
 	#show(state: PillState, after?: () => void) {
 		clearTimeout(this.#hide);
 		this.pill = state;
@@ -104,7 +132,7 @@ class Offline {
 	/** tawaran sudah ditampilkan: jangan tawarkan lagi */
 	markOffered() {
 		this.offerPending = false;
-		prefs.value = { offered: true };
+		prefs.value = { ...prefs.value, offered: true };
 	}
 
 	/** hitung surat yang tersimpan di cache */

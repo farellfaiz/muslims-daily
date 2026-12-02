@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF6F1">
+<link rel="icon" href="assets/icon.webp">
+<title>Muslims Daily · Prototipe indikator offline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  Prototipe pengganti pil "Menyiapkan offline" yang melayang di atas konten. Tiga varian, sama-sama
+  menempel pada elemen yang sudah ada: A garis di tepi atas navigasi, B chip di header, C cincin di ikon
+  Lainnya. Unduhan hanya simulasi; panel kiri mengatur varian, jaringan, dan kecepatan.
+*/
+:root{
+  --paper:#FAF6F1; --card:#fff; --sunk:#EDF3F9; --ink:#22384F; --ink2:#5D6E80; --ink3:#93A1AF;
+  --line:rgba(34,56,79,.09); --navy:#33506F; --navy-d:#2B4560; --peach:#E59B78; --cream:#FDF3EA;
+  --teal:#1F6E69; --teal-soft:#DDF0EE; --ease:cubic-bezier(.2,.8,.2,1);
+  --f-disp:'Fraunces',Georgia,serif; --f-body:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:var(--f-body);color:var(--ink);background:#E8EEF4;min-height:100vh;display:flex;gap:36px;align-items:center;justify-content:center;padding:28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.disp{font-family:var(--f-disp);font-weight:500}
+.label{font-size:10px;letter-spacing:.09em;font-weight:700;color:var(--ink2);text-transform:uppercase}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* panel skenario (bukan bagian app) */
+.panel{width:270px;background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px -18px rgba(34,56,79,.4);font-size:13px}
+.panel h1{font-family:var(--f-disp);font-weight:500;font-size:18px;margin-bottom:4px}
+.panel p{color:var(--ink2);font-size:12px;line-height:1.5}
+.grp{margin-top:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seg button{padding:6px 10px;border-radius:10px;background:var(--sunk);font-size:12px;font-weight:600;color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+.vdesc{margin-top:10px;font-size:12px;color:var(--ink2);line-height:1.5;min-height:54px}
+.reset{margin-top:16px;width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);font-weight:600}
+.log{margin-top:12px;font-size:11px;color:var(--ink2);line-height:1.6;max-height:110px;overflow:auto;border-top:1px solid var(--line);padding-top:10px}
+
+/* bingkai HP */
+.phone{width:390px;height:800px;border-radius:46px;background:var(--paper);border:10px solid #1C2E42;position:relative;overflow:hidden;flex:none;box-shadow:0 30px 70px -30px rgba(28,46,66,.6)}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:22px 18px 120px}
+.card{background:var(--card);border-radius:20px;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(34,56,79,.35)}
+
+/* header beranda + chip varian B */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.chips{display:flex;gap:6px;align-items:center}
+.loc{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-size:13px;font-weight:600}
+.hchip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 10px 6px 7px;font-size:12.5px;font-weight:700;color:var(--navy);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.hchip.done{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+.hchip.hide{opacity:0;transform:translateY(-6px);pointer-events:none}
+.hero{margin-top:16px;height:300px;border-radius:150px 150px 26px 26px;background:var(--navy);padding:12px}
+.hero-in{height:100%;border-radius:140px 140px 18px 18px;background:linear-gradient(180deg,#93BFE8,#E2EEF8);position:relative;overflow:hidden}
+.hill{position:absolute;left:0;right:0;bottom:0;height:112px;background:var(--cream);border-radius:60% 60% 0 0/45% 45% 0 0;padding:26px 22px 0;text-align:right}
+.sun{position:absolute;left:190px;top:80px;width:46px;height:46px;border-radius:50%;background:#EDA07D;box-shadow:0 0 0 14px rgba(237,160,125,.2)}
+.prow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.prow:last-child{border:0}
+
+/* laporan: pengaturan awal */
+.opt{display:flex;align-items:center;gap:12px;padding:14px;margin-top:10px}
+.opt .ic{width:42px;height:42px;border-radius:13px;background:var(--sunk);display:grid;place-items:center;color:var(--navy)}
+.opt b{display:block;font-size:15px}
+.opt small{font-size:12.5px;color:var(--ink2)}
+.opt .ck{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink3)}
+.opt.sel{border:2px solid var(--navy)}
+.opt.sel .ck{background:var(--navy);border-color:var(--navy)}
+.cta{display:block;width:100%;margin-top:16px;padding:15px 0;border-radius:16px;background:var(--navy);color:#fff;font-weight:700;font-size:15px}
+
+/* lainnya */
+.li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.li:last-child{border:0}
+.li .ico{width:34px;height:34px;border-radius:11px;background:var(--sunk);color:var(--navy);display:grid;place-items:center;flex:none}
+.li b{display:block;font-size:14px;font-weight:600}
+.li small{font-size:12px;color:var(--ink2)}
+
+/* navigasi bawah + varian A dan C */
+.nav{position:absolute;left:14px;right:14px;bottom:18px;z-index:6;height:60px;border-radius:30px;background:var(--navy-d);display:flex;align-items:center;justify-content:space-around;padding:0 8px;color:#C9D6E3;overflow:visible}
+.nav button{height:44px;min-width:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;color:#C9D6E3;position:relative}
+.nav button.on{background:var(--paper);color:var(--ink);padding:0 16px}
+.nav button:not(.on) span{display:none}
+.nav button[disabled]{opacity:.45;cursor:default}
+/* A: garis di tepi atas navigasi */
+.edge{position:absolute;left:22px;right:22px;top:0;height:3px;border-radius:2px;overflow:hidden;opacity:0;transition:opacity .4s var(--ease)}
+.edge.show{opacity:1}
+.edge i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--peach);border-radius:2px;transition:width .3s linear}
+.edge.done i{background:#8FD8D2}
+.edge.wait i{background:var(--ink3)}
+.tag{position:absolute;left:50%;bottom:70px;z-index:7;translate:-50% 0;white-space:nowrap;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(34,56,79,.12);border-radius:12px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--navy);box-shadow:0 10px 22px -14px rgba(34,56,79,.5);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.tag.hide{opacity:0;transform:translateY(6px);pointer-events:none}
+.tag.done{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+/* C: cincin di ikon Lainnya */
+.cring{position:absolute;inset:-3px;width:50px;height:50px;pointer-events:none;opacity:0;transition:opacity .3s}
+.cring.show{opacity:1}
+.cring circle{fill:none;stroke-width:3}
+.cring .t{stroke:rgba(255,255,255,.14)}
+.cring .a{stroke:var(--peach);stroke-linecap:round;transition:stroke-dasharray .3s linear}
+/* tab Lainnya sedang aktif: progresnya sudah tampil di baris Penyimpanan offline */
+.nav button.on .cring{display:none}
+.cring.done .a{stroke:#8FD8D2}
+.cdot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--peach);border:2px solid var(--navy-d);opacity:0;transform:scale(.4);transition:opacity .3s,transform .3s var(--ease)}
+.cdot.show{opacity:1;transform:none}
+.cdot.done{background:#8FD8D2}
+/* Kartu di Lainnya (gaya 1, Langit): langit lembut + bukit krem, cincin berisi persen. Saat mengunduh selalu
+   tampil; selesai: langit teal, cincin centang, tombol "Oke, mengerti" (ditutup dengan animasi) dan tautan ke
+   Penyimpanan. Gaya 2 (pintu lengkung) tidak dipakai; gayanya masih ada di bawah untuk perbandingan. */
+.oc{margin-top:16px;padding:18px;border-radius:24px;position:relative;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 32px -24px rgba(34,56,79,.45)}
+.oc .row{display:flex;gap:16px;align-items:center;position:relative;z-index:1}
+.oc .tx{flex:1;min-width:0}
+.oc b{display:block;font-family:var(--f-disp);font-weight:500;font-size:19px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+.oc p{font-size:13px;line-height:1.5;margin-top:4px;color:var(--ink2)}
+.oc .acts{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;z-index:1}
+.oc .btn-ok{padding:10px 18px;border-radius:14px;background:var(--navy);color:#fff;font-size:13.5px;font-weight:700}
+.oc .btn-soft{padding:10px 16px;border-radius:14px;background:rgba(51,80,111,.08);color:var(--navy);font-size:13px;font-weight:700}
+.oc .btn-link{display:inline-flex;align-items:center;gap:3px;padding:10px 6px;font-size:13px;font-weight:700;color:var(--navy)}
+.oc.done .btn-ok{background:var(--teal)}
+.oc.done .btn-link{color:#185A55}
+.oc .btn-ok:active,.oc .btn-soft:active{transform:scale(.97)}
+
+/* tutup: memudar sambil naik sedikit, lalu tingginya menyusut (isi di bawahnya ikut naik pelan) */
+.oc{transition:opacity .22s var(--ease),transform .22s var(--ease),max-height .32s var(--ease) .14s,margin .32s var(--ease) .14s,padding .32s var(--ease) .14s,border-width .32s .14s}
+.oc.leaving{opacity:0;transform:translateY(-6px) scale(.97);max-height:0!important;margin-top:0;padding-top:0;padding-bottom:0;border-width:0}
+
+/* gaya 1: langit */
+.oc.s1{background:linear-gradient(160deg,#FFFFFF 0%,#EEF4FA 58%,#E1ECF7 100%)}
+.oc.s1::before,.oc.s1::after{content:'';position:absolute;pointer-events:none;border-radius:50%}
+.oc.s1::before{right:-46px;bottom:-62px;width:190px;height:110px;background:#FDF3EA}
+.oc.s1::after{right:52px;bottom:-78px;width:150px;height:96px;background:#FBEADC;opacity:.9}
+.oc.s1.done{background:linear-gradient(160deg,#F2FAF8 0%,#DDF0EE 70%,#CDE8E4 100%);border-color:transparent}
+.oc.s1.done::before{background:#F4FBF9}
+.oc.s1.done::after{background:#E3F3F0}
+.oc.s1.done b{color:#185A55}
+.oc.s1.done p{color:#2F6F69}
+.oc .ring{width:62px;height:62px;flex:none;position:relative;display:grid;place-items:center;color:var(--navy);border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 6px 16px -10px rgba(34,56,79,.45)}
+.oc .ring svg{position:absolute;inset:0}
+.oc .ring circle{fill:none;stroke-width:4.5}
+.oc .ring .t{stroke:#E4ECF4}
+.oc .ring .a{stroke:var(--peach);stroke-linecap:round;transition:stroke-dasharray .3s linear}
+.oc.wait .ring .a{stroke:var(--ink3)}
+.oc.done .ring{color:var(--teal);background:#fff}
+.oc.done .ring .t{stroke:rgba(31,110,105,.12)}
+.oc.done .ring .a{stroke:var(--teal)}
+.oc .num{font-family:var(--f-disp);font-size:19px;font-weight:500;color:var(--ink)}
+.oc .num small{font-size:11px;margin-left:1px;color:var(--ink2)}
+
+/* gaya 2: pintu lengkung */
+.oc.s2{background:#fff}
+.oc .door{width:56px;height:72px;flex:none;border-radius:28px 28px 10px 10px;background:var(--navy);padding:5px;position:relative}
+.oc .door .sky{display:block;height:100%;border-radius:23px 23px 6px 6px;position:relative;overflow:hidden;background:linear-gradient(180deg,#A7CAEA 0%,#E9D6C4 100%);transition:background .6s}
+.oc .door .sun{position:absolute;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#EDA07D;box-shadow:0 0 0 5px rgba(237,160,125,.22);transition:top .3s linear}
+.oc .door .hill{position:absolute;left:-8px;right:-8px;bottom:-12px;height:30px;border-radius:50%;background:#FDF3EA}
+.oc.wait .door .sun{background:#C9D2DB;box-shadow:none}
+.oc.done .door .sky{background:linear-gradient(180deg,#93BFE8 0%,#E2EEF8 100%)}
+.oc .door .badge{position:absolute;right:-7px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;border:3px solid #fff;display:grid;place-items:center}
+.oc .bar{height:5px;border-radius:3px;background:#EDF3F9;margin-top:10px;overflow:hidden}
+.oc .bar i{display:block;height:100%;width:0;background:var(--peach);border-radius:3px;transition:width .3s linear}
+.oc.wait .bar i{background:var(--ink3)}
+.oc .pctl{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--navy);margin-left:6px}
+
+/* tiruan layar Lainnya produksi */
+.inst{margin-top:14px;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--navy);color:#fff}
+.inst .door{width:44px;height:52px;border-radius:22px 22px 6px 6px;background:linear-gradient(180deg,#CFE2F3 55%,#FDF3EA 55%);position:relative;flex:none}
+.inst .door::after{content:'';position:absolute;left:15px;top:16px;width:12px;height:12px;border-radius:50%;background:#EDA07D}
+.inst b{display:block;font-size:15px}
+.inst small{font-size:12.5px;opacity:.8}
+.inst .go{margin-left:auto;background:#EDA07D;color:#3a1d10;font-weight:800;font-size:13px;padding:8px 14px;border-radius:14px}
+.grp2{margin-top:14px;overflow:hidden}
+.place{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(90deg,#E1ECF7,#EEF4FA)}
+.place img{width:38px;height:42px;object-fit:contain}
+.place .ub{margin-left:auto;background:#fff;border-radius:12px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.row2{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+.row2 .g{color:var(--navy);width:22px;display:grid;place-items:center}
+.row2 b{display:block;font-size:14.5px;font-weight:600}
+.row2 small{font-size:12.5px;color:var(--ink2)}
+.chev{margin-left:auto;color:var(--ink3);width:16px!important;height:16px!important}
+.pill-r{margin-left:auto;font-size:12px;font-weight:700;color:#B4545A;background:#F6E3DF;border-radius:10px;padding:4px 9px}
+.sec{padding:14px 16px}
+.font{display:flex;align-items:center;gap:14px;margin-top:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(90deg,#fff,#EEF4FA)}
+.font .ar{width:50px;height:56px;border-radius:25px 25px 8px 8px;background:#EDF3F9;display:grid;place-items:center;font-size:20px;color:var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.themes span{height:76px;border-radius:14px;border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:12px;font-weight:600;color:var(--ink2);background:#fff}
+.themes span.on{border:2px solid var(--navy);color:var(--ink)}
+.lst .li{padding:12px 16px}
+@keyframes pop{40%{transform:scale(1.25)}}
+.pop{animation:pop .5s var(--ease)}
+
+@media (max-width:760px){body{flex-direction:column;padding:0;gap:0;background:var(--paper)}.panel{order:2;width:100%;border-radius:0;box-shadow:none}.phone{width:100%;height:100vh;border:0;border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body>
+
+<aside class="panel" aria-label="Panel skenario prototipe">
+  <h1>Skenario</h1>
+  <p>Bukan bagian app. Pilih varian, lalu pindah antarhalaman selama unduhan berjalan.</p>
+  <div class="grp"><div class="label">Varian</div>
+    <div class="seg" id="variant"><button data-v="A">A · Garis navigasi</button><button data-v="B">B · Chip header</button><button data-v="C" class="on">C · Cincin Lainnya</button></div>
+    <div class="vdesc" id="vdesc"></div>
+  </div>
+  <div class="grp"><div class="label">Jaringan</div>
+    <div class="seg" id="net"><button data-v="online" class="on">Online</button><button data-v="offline">Offline</button></div>
+  </div>
+  <div class="grp"><div class="label">Kecepatan</div>
+    <div class="seg" id="speed"><button data-v="fast">Cepat</button><button data-v="slow" class="on">Lambat</button></div>
+  </div>
+  <button class="reset" id="reset">Ulangi dari pembukaan pertama</button>
+  <div class="log" id="log"></div>
+</aside>
+
+<div class="phone">
+
+  <section class="screen" id="s-home">
+    <div class="top">
+      <div><div class="label">22 Jumadilakhir 1448 H</div><div class="disp" style="font-size:26px;margin-top:3px">Rabu, 2 Desember</div></div>
+      <div class="chips">
+        <button class="hchip hide" id="hchip" aria-live="polite">
+          <svg width="18" height="18" viewBox="0 0 36 36" aria-hidden="true" id="hring"><circle cx="18" cy="18" r="14" fill="none" stroke="#EDF3F9" stroke-width="5"/><circle id="hring-a" cx="18" cy="18" r="14" fill="none" stroke="#33506F" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg>
+          <span id="hchip-t">0%</span>
+        </button>
+        <span class="loc" id="loc"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Jakarta</span>
+      </div>
+    </div>
+    <div class="hero"><div class="hero-in"><div class="sun"></div>
+      <div class="hill"><div class="label" style="color:#C46A43">Menuju Ashar</div><div class="disp" style="font-size:42px;line-height:1.05">00:47:29</div><div style="font-size:14px;color:var(--ink2)">Pukul 15.10 WIB</div></div>
+    </div></div>
+    <div class="card" style="margin-top:14px;padding:12px 16px">
+      <div class="label" style="margin-bottom:2px">Catatan salat · hari ini</div>
+      <div class="prow"><span>Subuh</span><span style="color:var(--ink2)">04.06</span></div>
+      <div class="prow"><span>Dzuhur</span><span style="color:var(--ink2)">11.44</span></div>
+      <div class="prow"><span>Ashar</span><span style="color:var(--ink2)">15.10</span></div>
+      <div class="prow"><span>Maghrib</span><span style="color:var(--ink2)">17.58</span></div>
+      <div class="prow"><span>Isya</span><span style="color:var(--ink2)">19.12</span></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-report" hidden>
+    <div class="label">Catatan ibadahmu</div>
+    <div class="disp" style="font-size:28px;margin-top:3px">Mau mulai dari mana?</div>
+    <p style="font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:6px">Pilih ibadah yang ingin kamu jaga. Catatan ini hanya tersimpan di perangkatmu.</p>
+    <div class="card opt sel"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11l7-6 7 6v9M10 20v-5h4v5"/></svg></span><span><b>Salat wajib</b><small>Lima waktu</small></span><span class="ck"></span></div>
+    <div class="card opt"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="14" r="4"/><path d="M12 4v3M5 9l2 1.5M19 9l-2 1.5M3 18h18"/></svg></span><span><b>Salat sunnah</b><small>Dhuha, tahajjud, witir, rawatib</small></span><span class="ck"></span></div>
+    <div class="card opt"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/></svg></span><span><b>Baca Al-Qur'an</b><small>Halaman atau ayat per hari</small></span><span class="ck"></span></div>
+    <div class="card opt"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/></svg></span><span><b>Puasa</b><small>Ramadan, Senin-Kamis, dan lainnya</small></span><span class="ck"></span></div>
+    <button class="cta" id="mulai">Mulai</button>
+  </section>
+
+  <section class="screen" id="s-more" hidden>
+    <div class="label">Pengaturan</div>
+    <div class="disp" style="font-size:30px;margin-top:3px">Lainnya</div>
+
+    <div class="oc s1" id="oc" role="status" aria-live="polite">
+      <div class="row">
+        <div class="ring" id="oc-ring">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="28"/><circle class="a" id="oc-a" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 32 32)"/></svg>
+          <span class="num" id="oc-num">0<small>%</small></span>
+          <svg class="i" id="oc-ok" viewBox="0 0 24 24" style="position:static;width:26px;height:26px;stroke-width:2.4" hidden><path d="m6 12.5 4 4 8-9"/></svg>
+        </div>
+        <div class="door" id="oc-door" hidden>
+          <span class="sky"><span class="sun" id="oc-sun"></span><span class="hill"></span></span>
+          <span class="badge" id="oc-badge" hidden><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;stroke-width:3"><path d="m6 12.5 4 4 8-9"/></svg></span>
+        </div>
+        <div class="tx">
+          <b><span id="oc-t">Menyiapkan offline</span><span class="pctl" id="oc-pctl"></span></b>
+          <p id="oc-p">Jadwal salat, doa, dan dzikir sedang disimpan ke HP.</p>
+          <div class="bar" id="oc-bar" hidden><i id="oc-bar-i"></i></div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn-ok" id="oc-okbtn" hidden>Oke, mengerti</button>
+        <button class="btn-link" id="oc-more" hidden>Lihat penyimpanan<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:2.4"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <div class="inst"><span class="door"></span><span><b>Install Muslims Daily</b><small>Lewat menu browser</small></span><span class="go">Install</span></div>
+
+    <div class="card grp2">
+      <div class="place"><img src="assets/lambang/jakarta.webp" alt=""><span><small style="font-size:12.5px;color:var(--ink2)">Jadwal salat untuk</small><div class="disp" style="font-size:20px">Jakarta</div></span><span class="ub">Ubah</span></div>
+      <div class="row2"><span class="g"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span><b>Metode perhitungan</b><small>Kemenag RI &middot; Ashar Syafi&rsquo;i</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+      <div class="row2"><span class="g"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg></span><span><b>Koreksi jadwal</b><small>Tanpa koreksi &middot; imsak 10 menit</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+      <div class="row2"><span class="g" style="color:#B4545A"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg></span><span><b>Notifikasi adzan</b><small>Izin ditolak browser</small></span><span class="pill-r">Ditolak</span></div>
+    </div>
+
+    <div class="card grp2 sec">
+      <div class="label">Tampilan</div>
+      <div class="font"><span class="ar">بِسْمِ</span><span><b style="display:block;font-size:15px">Huruf Arab</b><small style="font-size:12.5px;color:var(--ink2)">Scheherazade New</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+      <div class="label" style="margin-top:16px">Tema</div>
+      <div class="themes"><span>Device</span><span class="on">Terang</span><span>Gelap</span></div>
+    </div>
+
+    <div class="card grp2 lst">
+      <div class="li"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></span><span style="flex:1"><b>Penyimpanan offline</b><small id="more-sub">Menyiapkan &middot; 0%</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+      <div class="li"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></span><span style="flex:1"><b>Cadangan data</b><small>Belum pernah dicadangkan</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+      <div class="li"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></span><span style="flex:1"><b>Tour aplikasi</b><small>Kenalan lagi sama fitur-fitur utama</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+    </div>
+  </section>
+
+  <div class="tag hide" id="tag" role="status" aria-live="polite"><span id="tag-t">Menyiapkan offline · 0%</span></div>
+
+  <nav class="nav" aria-label="Navigasi utama">
+    <div class="edge" id="edge"><i id="edge-bar"></i></div>
+    <button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Beranda</span></button>
+    <button data-go="report"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Laporan</span></button>
+    <button disabled aria-label="Al-Qur'an"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/></svg></button>
+    <button disabled aria-label="Doa"><svg class="i" viewBox="0 0 24 24"><path d="M12 20c-4-2-7-5.5-7-10 3 0 5.5 1.5 7 4 1.5-2.5 4-4 7-4 0 4.5-3 8-7 10z"/></svg></button>
+    <button data-go="more" id="more-btn"><svg class="cring" id="cring" viewBox="0 0 50 50" aria-hidden="true"><circle class="t" cx="25" cy="25" r="21"/><circle class="a" id="cring-a" cx="25" cy="25" r="21" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 25 25)"/></svg><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Lainnya</span><i class="cdot" id="cdot"></i></button>
+  </nav>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DESC = {
+  A: 'Garis peach di tepi atas navigasi mengisi sesuai progres, di semua halaman. Label kecil muncul 3 detik di awal dan saat selesai.',
+  B: 'Chip cincin + persen di header Beranda, di samping lokasi. Halaman lain tidak menampilkan apa pun; progres juga ada di Lainnya.',
+  C: 'Ikon Lainnya dilingkari progres. Selesai: titik teal menempel sampai Lainnya dibuka. Di Lainnya, kartu menjelaskan arti cincin dan bahwa app sudah bisa offline.'
+};
+const st = { card: '1', seen: false, v: 'C', net: 'online', speed: 'slow', p: 0, done: false, screen: 'home' };
+let timer = null, t1 = null, t2 = null;
+const log = (m) => { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('id-ID') + ' · ' + m; $('log').prepend(d); };
+const pct = () => Math.round(st.p * 100);
+
+function render() {
+  const wait = st.net === 'offline' && !st.done;
+  const label = st.done ? 'Siap dipakai tanpa internet' : wait ? 'Menunggu internet · ' + pct() + '%' : 'Menyiapkan offline · ' + pct() + '%';
+  // A
+  const A = st.v === 'A';
+  $('edge').classList.toggle('show', A && (!st.done || st.flash));
+  $('edge').classList.toggle('done', st.done); $('edge').classList.toggle('wait', wait);
+  $('edge-bar').style.width = (st.p * 100) + '%';
+  $('tag').classList.toggle('hide', !(A && st.tag));
+  $('tag').classList.toggle('done', st.done);
+  $('tag-t').textContent = label;
+  // B
+  const B = st.v === 'B';
+  $('hchip').classList.toggle('hide', !(B && (!st.done || st.flash)));
+  $('hchip').classList.toggle('done', st.done);
+  $('hchip-t').textContent = st.done ? 'Siap offline' : wait ? 'Menunggu' : pct() + '%';
+  $('hring').style.display = st.done ? 'none' : '';
+  $('hring-a').setAttribute('stroke-dasharray', (st.p * 100).toFixed(1) + ' 100');
+  // C
+  const C = st.v === 'C';
+  $('cring').classList.toggle('show', C && (!st.done || st.flash));
+  $('cring').classList.toggle('done', st.done);
+  $('cring-a').setAttribute('stroke-dasharray', (st.p * 100).toFixed(1) + ' 100');
+  $('cdot').classList.toggle('show', C && st.done && !st.seen);
+  // Kartu di Lainnya. Saat mengunduh: selalu tampil (tidak bisa disembunyikan). Selesai: tampil sekali, hilang
+  // setelah "Oke, mengerti" (dengan animasi) atau setelah Lainnya ditinggalkan.
+  const oc = $('oc'), s2 = false;
+  if (!oc.classList.contains('leaving')) oc.hidden = st.done && st.seenCard;
+  oc.classList.toggle('s1', !s2); oc.classList.toggle('s2', s2);
+  oc.classList.toggle('done', st.done); oc.classList.toggle('wait', wait);
+  $('oc-ring').hidden = s2; $('oc-door').hidden = !s2;
+  $('oc-a').setAttribute('stroke-dasharray', (st.done ? 100 : st.p * 100).toFixed(1) + ' 100');
+  $('oc-num').hidden = st.done; $('oc-ok').toggleAttribute('hidden', !st.done);
+  $('oc-num').firstChild.textContent = pct();
+  // matahari naik dari balik bukit (bawah) sampai atas pintu
+  $('oc-sun').style.top = (40 - (st.done ? 1 : st.p) * 32) + 'px';
+  $('oc-badge').hidden = !st.done;
+  $('oc-bar').hidden = !s2 || st.done; $('oc-bar-i').style.width = st.p * 100 + '%';
+  $('oc-pctl').textContent = s2 && !st.done ? pct() + '%' : '';
+  $('oc-t').textContent = st.done ? 'Siap dipakai tanpa internet' : wait ? 'Menunggu internet' : 'Menyiapkan offline';
+  $('oc-p').textContent = st.done
+    ? 'Jadwal salat, doa, dan dzikir sudah tersimpan. Kalau sinyal hilang, semuanya tetap bisa dibuka.'
+    : wait
+      ? 'Lanjut sendiri begitu tersambung. App tetap bisa dipakai.'
+      : 'Jadwal salat, doa, dan dzikir sedang disimpan ke HP.';
+  $('oc-okbtn').hidden = !st.done; $('oc-more').hidden = !st.done;
+  oc.querySelector('.acts').hidden = !st.done;
+  $('cdot').classList.toggle('done', st.done);
+  $('more-sub').textContent = st.done ? 'Siap dipakai tanpa internet · 1,4 MB' : (wait ? 'Menunggu internet · ' : 'Menyiapkan · ') + pct() + '%';
+}
+
+function tick() {
+  if (st.done || st.net === 'offline') return render();
+  st.p = Math.min(1, st.p + (st.speed === 'fast' ? 0.05 : 0.008));
+  if (st.p >= 1) finish();
+  render();
+}
+function finish() {
+  st.done = true; st.flash = true; st.tag = true; log('Inti selesai: siap offline');
+  // selesai saat Lainnya sedang terbuka: kabarnya sudah terlihat, tidak perlu titik
+  if (st.screen === 'more') st.seen = true;
+  if (st.v === 'C') { $('more-btn').classList.remove('pop'); void $('more-btn').offsetWidth; $('more-btn').classList.add('pop'); }
+  clearTimeout(t2); t2 = setTimeout(() => { st.flash = false; st.tag = false; render(); }, 2800);
+}
+function go(name) {
+  // kartu "selesai" sudah dilihat begitu Lainnya ditinggalkan setelah unduhan selesai
+  if (st.screen === 'more' && name !== 'more' && st.done) st.seenCard = true;
+  if (name === 'more' && st.done && !st.seen) { st.seen = true; log('Lainnya dibuka: titik teal hilang'); }
+  st.screen = name;
+  for (const s of ['home', 'report', 'more']) $('s-' + s).hidden = s !== name;
+  document.querySelectorAll('.nav button[data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === name));
+  render();
+}
+function reset() {
+  clearInterval(timer); clearTimeout(t1); clearTimeout(t2);
+  Object.assign(st, { p: 0, done: false, flash: false, tag: true, seen: false, seenCard: false, closedRun: false });
+  $('oc').classList.remove('leaving'); $('oc').style.maxHeight = '';
+  st.screen = 'home'; go('home'); $('log').textContent = ''; log('Pembukaan pertama, varian ' + st.v);
+  // label varian A hanya 3 detik pertama
+  t1 = setTimeout(() => { if (!st.done) { st.tag = false; render(); } }, 3000);
+  timer = setInterval(tick, 200); render();
+}
+document.querySelectorAll('.seg').forEach((g) => g.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  g.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  st[g.id === 'variant' ? 'v' : g.id] = b.dataset.v;
+  if (g.id === 'variant') { $('vdesc').textContent = DESC[st.v]; reset(); }
+  else { log((g.id === 'net' ? 'Jaringan: ' : 'Kecepatan: ') + b.textContent); render(); }
+}));
+document.querySelectorAll('.nav button[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+$('hchip').onclick = () => go('more');
+document.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => o.classList.toggle('sel')));
+$('mulai').onclick = () => { log('Tombol Mulai diketuk (tidak tertutup apa pun)'); $('mulai').textContent = 'Tersimpan ✓'; setTimeout(() => ($('mulai').textContent = 'Mulai'), 1200); };
+$('reset').onclick = reset;
+$('oc-okbtn').onclick = () => {
+  const oc = $('oc');
+  oc.style.maxHeight = oc.offsetHeight + 'px';
+  void oc.offsetHeight;
+  oc.classList.add('leaving');
+  log('Oke, mengerti: kartu ditutup');
+  setTimeout(() => {
+    st.seenCard = true;
+    oc.classList.remove('leaving');
+    oc.style.maxHeight = '';
+    render();
+  }, 480);
+};
+$('oc-more').onclick = () => log('Buka Lainnya > Penyimpanan offline');
+$('vdesc').textContent = DESC.C;
+reset();
+</script>
+</body>
+</html>

@@ -159,7 +159,7 @@
 <section class="hero" aria-label={tr('Waktu salat berikutnya', 'Next prayer')} data-tour="hero">
 	<div class="arch">
 		<div class="win" class:loading={!ready} style:--sky={sky.g} style:--stars={sky.stars} style:--sky-ink={sky.ink}>
-			<div class="stars" aria-hidden="true">
+			<div class="stars" class:on={sky.stars > 0} aria-hidden="true">
 				{#each STARS as s, i (i)}
 					<i
 						class:glow={s.glow}
@@ -357,6 +357,12 @@
 	}
 	.stars i.glow {
 		box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.65);
+	}
+	/* Siang: bintang tidak terlihat, jadi animasinya dijeda. Tanpa ini 40 bintang tetap dihitung ulang
+	   main thread di setiap frame selama Beranda terbuka (boros baterai). */
+	.stars:not(.on) i,
+	.stars:not(.on) b {
+		animation-play-state: paused;
 	}
 	/* bintang silang empat sudut */
 	.stars b {

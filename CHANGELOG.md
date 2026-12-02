@@ -20,6 +20,22 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.2.0 (2026-12-02)
+
+### Baru
+- Tombol **Cek pembaruan** di Penyimpanan offline dan Changelog, lalu pasang versi baru dengan sekali ketuk.
+- Setelah app berganti versi, muncul **Diperbarui ke versi baru** sekali, dengan tautan ke yang baru.
+- Saat **pembaruan diunduh** di latar, tombol Lainnya menampilkan cincin yang berputar.
+
+### Diubah
+- **Beranda** tampil lebih cepat saat dibuka: jadwal dan hitung mundur muncul dulu, bagian lain menyusul.
+- **Bintang** di langit Beranda berhenti beranimasi saat siang (memang tidak terlihat), jadi lebih hemat baterai.
+- Progres **Menyiapkan offline** kini berupa cincin di tombol Lainnya, jadi tidak lagi menutupi isi halaman.
+- Kartu di **Lainnya** menjelaskan prosesnya dan memberi tahu saat app sudah bisa dipakai tanpa internet.
+
+### Diperbaiki
+- Tanda **Menyiapkan offline** tidak lagi muncul terus kalau tidak ada yang sedang disimpan.
+
 ## 2.1.0 (2026-12-02)
 
 ### Baru

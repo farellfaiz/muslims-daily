@@ -4,6 +4,9 @@
 	import { tr } from '#lib/i18n.svelte.ts';
 	import { ibadahPrefs } from '#lib/state/app.svelte.ts';
 	import { bacaSesi, bacaUI, mulaiBaca } from '#lib/state/baca.svelte.ts';
+	import { offline } from '#lib/state/offline.svelte.ts';
+	import { update } from '#lib/state/update.svelte.ts';
+	import { SURAT_COUNT } from '#lib/offline.ts';
 
 	// $derived supaya label ikut berganti saat bahasa diubah
 	const items: { href: string; label: string; icon: IconName }[] = $derived([
@@ -22,6 +25,26 @@
 	// Empat tab lain tetap ada; ketuk memulai sesi dari ayat di garis baca, bukan berpindah halaman.
 	const goMode = $derived(
 		/^\/quran\/\d+/.test(path) && !!bacaUI.at && !bacaSesi.value.active && ibadahPrefs.value.setup && ibadahPrefs.value.tracked.includes('quran')
+	);
+	// Cincin progres offline di ikon Lainnya (halaman Penyimpanan ada di sana): saat mengunduh inti aplikasi atau
+	// menyimpan semua surat, lalu teal sebentar saat selesai. Titik: kabar "Siap dipakai tanpa internet" belum
+	// dilihat di Lainnya. Tidak ditampilkan di tab Lainnya sendiri, karena kartunya sudah ada di halaman itu.
+	const ringP = $derived(offline.pill === 'quran' ? offline.quran / SURAT_COUNT : offline.pill === 'core' ? offline.progress : 1);
+	// Pembaruan yang diunduh di latar (tanpa angka progres): busur yang berputar pelan.
+	const updating = $derived(update.downloading && offline.pill === 'off');
+	const ringOn = $derived(offline.pill !== 'off' || updating);
+	const ringDone = $derived(offline.pill === 'core-done' || offline.pill === 'quran-done');
+	const dotOn = $derived(offline.notice && !ringOn);
+	const moreLabel = $derived(
+		updating
+			? tr('Lainnya, mengunduh pembaruan', 'More, downloading an update')
+			: offline.pill === 'core' || offline.pill === 'quran'
+			? offline.waiting
+				? tr('Lainnya, menunggu internet', 'More, waiting for internet')
+				: tr(`Lainnya, menyiapkan offline ${Math.round(ringP * 100)}%`, `More, getting ready for offline ${Math.round(ringP * 100)}%`)
+			: ringDone || dotOn
+				? tr('Lainnya, siap dipakai tanpa internet', 'More, ready to use offline')
+				: undefined
 	);
 	const startHere = (e: MouseEvent) => {
 		if (!goMode || !bacaUI.at) return;
@@ -49,12 +72,33 @@
 			style:--on={i === activeIdx ? 1 : 0}
 			style:--after={activeIdx >= 0 && i > activeIdx ? 1 : 0}
 			onclick={it.href === '/quran' ? startHere : undefined}
-			aria-label={it.href === '/quran' && goMode ? tr('Mulai baca, track progress', 'Start reading, track progress') : undefined}
+			aria-label={it.href === '/quran' && goMode ? tr('Mulai baca, track progress', 'Start reading, track progress') : it.href === '/lainnya' ? moreLabel : undefined}
 		>
 			{#if it.href === '/quran' && goMode}
 				<span class="c"><span class="go" data-tour="mulai-baca"><span class="pl"><Icon name="play" size={12} /></span><span class="gt"><b>{tr('Mulai baca', 'Start reading')}</b><small>Track progress</small></span></span></span>
 			{:else}
-				<span class="c"><span class="g"><Icon name={it.icon} /><span class="txt">{it.label}</span></span></span>
+				<span class="c"
+					><span class="g"
+						><span class="ic"
+							><Icon name={it.icon} />{#if it.href === '/lainnya' && i !== activeIdx}{#if ringOn}<svg
+										class="ring"
+										class:done={ringDone}
+										class:wait={offline.waiting && !ringDone}
+										class:spin={updating}
+										viewBox="0 0 40 40"
+										aria-hidden="true"
+										><circle class="t" cx="20" cy="20" r="17" /><circle
+											class="a"
+											cx="20"
+											cy="20"
+											r="17"
+											pathLength="100"
+											stroke-dasharray="{updating ? 28 : Math.max(3, ringP * 100)} 100"
+										/></svg
+									>{:else if dotOn}<span class="dot" aria-hidden="true"></span>{/if}{/if}</span
+						><span class="txt">{it.label}</span></span
+					></span
+				>
 			{/if}
 		</a>
 	{/each}
@@ -190,6 +234,64 @@
 		transform: translateX(calc((var(--w) - var(--w-on)) / 2));
 		transition: transform 0.45s var(--ease);
 		pointer-events: none;
+	}
+	/* cincin progres offline dan titik kabar di ikon Lainnya */
+	.ic {
+		position: relative;
+		display: inline-grid;
+		place-items: center;
+	}
+	.ring {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 36px;
+		height: 36px;
+		margin: -18px 0 0 -18px;
+		rotate: -90deg;
+		pointer-events: none;
+		animation: fade-in 0.3s var(--ease) both;
+	}
+	.ring circle {
+		fill: none;
+		stroke-width: 3;
+	}
+	.ring .t {
+		stroke: color-mix(in srgb, var(--nav-ink) 35%, transparent);
+	}
+	.ring .a {
+		stroke: var(--peach-sun);
+		stroke-linecap: round;
+		transition:
+			stroke-dasharray 0.3s linear,
+			stroke 0.3s;
+	}
+	.ring.spin {
+		animation:
+			fade-in 0.3s var(--ease) both,
+			ring-spin 1.4s linear infinite;
+	}
+	@keyframes ring-spin {
+		to {
+			rotate: 270deg;
+		}
+	}
+	.ring.wait .a {
+		stroke: var(--nav-ink);
+	}
+	.ring.done .a {
+		stroke: var(--teal);
+	}
+	.dot {
+		position: absolute;
+		top: -3px;
+		right: -4px;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--teal);
+		box-shadow: 0 0 0 2px var(--nav-bg);
+		animation: fade-in 0.3s var(--ease) both;
 	}
 	/* Tab nonaktif: ikon (20px) yang berada di tengah, label tersembunyi di kanannya. */
 	.g {

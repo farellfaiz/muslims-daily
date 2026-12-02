@@ -4,10 +4,37 @@
 	import { tr } from '#lib/i18n.svelte.ts';
 	import { update } from '#lib/state/update.svelte.ts';
 
-	/** Pil kecil saat versi baru siap dan aplikasi sedang dipakai. Satu ketuk untuk memakainya sekarang. */
+	import { page } from '$app/state';
+
+	/**
+	 * Pil kecil saat versi baru siap dan aplikasi sedang dipakai: satu ketuk untuk memakainya sekarang.
+	 * Setelah app berganti versi (termasuk diam-diam di latar): "Diperbarui ke vX" sekali, setelah splash
+	 * hilang, dengan tautan ke Changelog. Hilang sendiri setelah 10 detik atau saat Changelog dibuka.
+	 */
+	let splashGone = $state(typeof window !== 'undefined' && !!window.__splashGone);
+	$effect(() => {
+		if (splashGone) return;
+		const on = () => (splashGone = true);
+		addEventListener('splash:gone', on, { once: true });
+		return () => removeEventListener('splash:gone', on);
+	});
+	const showUpdated = $derived(!!update.updatedTo && splashGone && !update.ready && !page.url.pathname.startsWith('/lainnya/changelog'));
+	$effect(() => {
+		if (!update.updatedTo) return;
+		if (page.url.pathname.startsWith('/lainnya/changelog')) return update.dismissUpdated();
+		if (!showUpdated) return;
+		const id = setTimeout(() => update.dismissUpdated(), 10_000);
+		return () => clearTimeout(id);
+	});
 </script>
 
-{#if update.ready}
+{#if showUpdated}
+	<a class="pill press" href="/lainnya/changelog" transition:fly={{ y: 16, duration: 280 }}>
+		<span class="ic" aria-hidden="true"><Icon name="stars" size={14} /></span>
+		<span class="tx">{tr(`Diperbarui ke v${update.updatedTo}`, `Updated to v${update.updatedTo}`)}</span>
+		<span class="go">{tr('Lihat yang baru', "See what's new")}</span>
+	</a>
+{:else if update.ready}
 	<button class="pill press" onclick={() => update.apply()} transition:fly={{ y: 16, duration: 280 }}>
 		<span class="ic" aria-hidden="true"><Icon name="restore" size={14} /></span>
 		<span class="tx">{tr('Versi baru siap', 'A new version is ready')}</span>
@@ -17,6 +44,7 @@
 
 <style>
 	.pill {
+		text-decoration: none;
 		position: fixed;
 		left: 50%;
 		bottom: calc(100px + var(--safe-b));

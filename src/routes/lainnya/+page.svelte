@@ -13,6 +13,7 @@
 	import { adzan, adzanSummary } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
+	import OfflineCard from '#lib/components/OfflineCard.svelte';
 	import { SURAT_COUNT } from '#lib/offline.ts';
 
 	const INSTALL_SUB = $derived({
@@ -178,6 +179,9 @@
 	<div class="label">{tr('Pengaturan', 'Settings')}</div>
 	<h1>{tr('Lainnya', 'More')}</h1>
 </header>
+
+<!-- Penjelasan cincin di tombol Lainnya: selama mengunduh, lalu sekali saat sudah bisa dipakai offline. -->
+<OfflineCard />
 
 {#if install.ready && !install.standalone}
 	<!-- Banner install: pintu lengkung seperti ikon aplikasi, seluruh kartu bisa diketuk. -->

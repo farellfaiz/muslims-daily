@@ -50,7 +50,7 @@
 	});
 	let needOffline = $state(false);
 	$effect(() => {
-		if (offline.pill !== 'off' || offline.offerPending) needOffline = true;
+		if (offline.offerPending) needOffline = true;
 	});
 
 	// Kode tab utama dimuat diam-diam saat app santai, supaya pindah tab tidak menunggu unduhan dulu.
@@ -176,7 +176,7 @@
 <Toast />
 <UpdatePill />
 {#if needOffline}
-	{#await import('#lib/components/OfflinePill.svelte') then { default: OfflinePill }}<OfflinePill />{/await}
+	{#await import('#lib/components/QuranOffer.svelte') then { default: QuranOffer }}<QuranOffer />{/await}
 {/if}
 {#if needTour}
 	{#await import('#lib/components/Tour.svelte') then { default: Tour }}<Tour />{/await}

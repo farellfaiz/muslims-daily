@@ -1,3 +1,8 @@
+<script lang="ts" module>
+	// Beranda sudah pernah dipasang di sesi ini (lihat `rest` di bawah).
+	let booted = false;
+</script>
+
 <script lang="ts">
 	import Flame from '#lib/components/Flame.svelte';
 	import Hero from '#lib/components/Hero.svelte';
@@ -24,6 +29,21 @@
 	let ayatPool = $state<DailyAyat[]>([]);
 	// gagal dimuat (mis. offline sebelum pernah tersimpan): skeleton disembunyikan, bukan berkilau selamanya
 	let ayatFail = $state(false);
+	// Pemasangan bertahap: saat app pertama dibuka, header dan hero (berisi hitung mundur, elemen terbesar
+	// di layar) dipasang dulu supaya cepat tergambar; bagian di bawahnya menyusul tepat setelah frame
+	// pertama. Konten baru muncul di bawah hero, jadi tidak menggeser yang sudah tampil. Kembali ke
+	// Beranda dari tab lain: semuanya langsung dipasang.
+	let rest = $state(booted);
+	onMount(() => {
+		if (rest) return;
+		let t: ReturnType<typeof setTimeout> | undefined;
+		const raf = requestAnimationFrame(() => (t = setTimeout(() => (rest = booted = true))));
+		return () => {
+			cancelAnimationFrame(raf);
+			clearTimeout(t);
+		};
+	});
+
 	onMount(() => {
 		loadDaily().then((d) => (daily = d), () => {});
 		loadDailyAyat().then((d) => (ayatPool = d), () => (ayatFail = true));
@@ -158,6 +178,8 @@
 <Hero {now} yesterday={times?.yesterday ?? null} today={times?.today ?? null} tomorrow={times?.tomorrow ?? null} />
 <InstallCard />
 
+{#if rest}
+
 <div class="sec-h"><h2>Menu</h2></div>
 <nav class="quick" aria-label={tr('Menu cepat', 'Quick menu')} data-tour="menu">
 	<a href="/doa" class="press"><span class="ico"><Icon name="dua" size={22} /></span>{tr('Doa', 'Duas')}</a>
@@ -245,6 +267,7 @@
 			<button role="tab" aria-selected={slide === i} aria-label={name} onclick={() => goSlide(i)}></button>
 		{/each}
 	</div>
+{/if}
 {/if}
 
 <style>
