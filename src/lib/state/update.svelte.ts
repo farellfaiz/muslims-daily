@@ -75,7 +75,14 @@ class Update {
 
 		// Didaftarkan sendiri (bukan lewat virtual:pwa-register): pendaftar bawaan memasang muat ulang
 		// otomatis begitu service worker baru sempat "menunggu", padahal kapan memuat ulang diatur di sini.
-		navigator.serviceWorker
+		// Didaftarkan setelah halaman selesai dimuat dan browser santai: pemasangan pertama mengunduh ratusan
+		// file precache, jangan sampai berebut jaringan dan CPU dengan pemasangan halaman pertama.
+		const afterLoad = (f: () => void) => {
+			const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500));
+			if (document.readyState === 'complete') idle();
+			else addEventListener('load', idle, { once: true });
+		};
+		afterLoad(() => navigator.serviceWorker
 			.register('/sw.js', { scope: '/' })
 			.then((r) => {
 				reg = this.#reg = r;
@@ -94,7 +101,7 @@ class Update {
 				r.addEventListener('updatefound', watch);
 				watch();
 			})
-			.catch(() => {});
+			.catch(() => {}));
 		navigator.serviceWorker.addEventListener('controllerchange', onControl);
 		document.addEventListener('visibilitychange', onVisible);
 		const timer = setInterval(check, CHECK_EVERY);

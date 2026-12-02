@@ -20,6 +20,11 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.2.1 (2026-12-02)
+
+### Diubah
+- App lebih **ringan saat dibuka**: penyimpanan offline dan halaman lain disiapkan setelah tampilan utama siap.
+
 ## 2.2.0 (2026-12-02)
 
 ### Baru

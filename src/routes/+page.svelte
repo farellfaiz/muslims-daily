@@ -67,17 +67,20 @@
 	const fade = () => {
 		raf = 0;
 		if (!track) return;
+		// Semua ukuran dibaca dulu, baru gaya ditulis: membaca setelah menulis memaksa browser menghitung ulang
+		// gaya dan layout di tengah jalan (forced reflow).
 		const max = track.scrollWidth - track.clientWidth;
 		const p = max > 0 ? track.scrollLeft / max : 0;
-		slide = p > 0.5 ? 1 : 0;
 		const cards = [...track.children] as HTMLElement[];
+		const heights = cards.slice(0, 2).map((el) => el.offsetHeight);
+		slide = p > 0.5 ? 1 : 0;
 		cards.forEach((el, i) => {
 			const d = Math.min(1, Math.abs(p - i));
 			el.style.opacity = String(1 - d * d * (3 - 2 * d));
 		});
 		// tinggi deretan mengikuti kartu yang tampil (berbaur saat digeser), jadi kartu pendek tidak menyisakan ruang kosong
-		if (cards.length > 1) {
-			const h = cards[0].offsetHeight + (cards[1].offsetHeight - cards[0].offsetHeight) * p;
+		if (heights.length > 1) {
+			const h = heights[0] + (heights[1] - heights[0]) * p;
 			track.style.height = `${Math.round(h) + 12}px`;
 		}
 	};

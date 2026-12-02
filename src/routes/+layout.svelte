@@ -54,12 +54,24 @@
 	});
 
 	// Kode tab utama dimuat diam-diam saat app santai, supaya pindah tab tidak menunggu unduhan dulu.
+	// Mulai setelah halaman selesai dimuat, lalu satu rute per jeda santai: memuat delapan sekaligus
+	// menjadi satu tugas panjang di thread utama tepat saat halaman pertama baru tampil.
 	onMount(() => {
-		const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
-		const id = idle(() => {
-			for (const r of ['/', '/tracker', '/quran', '/doa', '/lainnya', '/quran/[n]', '/dzikir', '/kiblat'] as const) preloadCode(r).catch(() => {});
-		});
-		return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+		const ROUTES = ['/', '/tracker', '/quran', '/doa', '/lainnya', '/quran/[n]', '/dzikir', '/kiblat'] as const;
+		const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 300));
+		let stopped = false;
+		let i = 0;
+		const next = () => {
+			if (stopped || i >= ROUTES.length) return;
+			preloadCode(ROUTES[i++]).catch(() => {}).finally(() => idle(next));
+		};
+		const begin = () => setTimeout(() => idle(next), 1500);
+		if (document.readyState === 'complete') begin();
+		else addEventListener('load', begin, { once: true });
+		return () => {
+			stopped = true;
+			removeEventListener('load', begin);
+		};
 	});
 
 	// Pindah halaman yang belum selesai dalam 120 ms: garis loading di atas dan halaman lama sedikit meredup,

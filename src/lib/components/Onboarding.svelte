@@ -63,7 +63,8 @@
 		void step;
 		if (!body) return;
 		body.scrollTop = 0;
-		requestAnimationFrame(edges);
+		// setelah frame tergambar: layout sudah dihitung, jadi membaca ukurannya tidak memaksa hitung ulang
+		requestAnimationFrame(() => setTimeout(edges));
 	});
 
 	const features: { icon: IconName; title: string; body: string }[] = $derived([
