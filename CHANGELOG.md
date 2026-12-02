@@ -14,6 +14,7 @@ Setiap commit yang mengubah aplikasi:
 
 1. Tambah catatan di bagian versi teratas (kelompok **Baru**, **Diubah**, **Diperbaiki**).
    Catatan ini tampil apa adanya di halaman Changelog di aplikasi, jadi tulis singkat dengan bahasa sehari-hari: satu kalimat per poin, tanpa nama file atau istilah teknis. Detail teknis cukup di pesan commit.
+   Tebalkan satu kata kunci per poin dengan `**...**` (nama fitur atau hal yang berubah), supaya mudah dipindai.
 2. Naikkan `version` di `package.json` sesuai aturan di atas. Beberapa commit boleh masuk ke versi yang sama selama belum dirilis.
 3. Setelah dirilis atau di-deploy, beri tag git: `git tag -a v1.1.0 -m v1.1.0`.
 
@@ -22,40 +23,40 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 ## 2.0.0 (2026-12-02)
 
 ### Baru
-- Tracker bisa mencatat salat sunnah, baca Al-Qur'an, puasa, dan sedekah. Pilih sendiri yang mau dijaga.
-- Kartu catatan ibadah di Beranda, tepat di bawah kartu salat.
-- Overview di Tracker dengan chart mingguan dan kalender bulanan.
-- Tiap ibadah punya tab sendiri di Tracker, termasuk tampilan per salat dengan streak masing-masing.
-- Bacaan Al-Qur'an dicatat lewat sesi baca: tekan Mulai baca, lalu Selesai. Bacaan mushaf bisa diisi sendiri.
-- Ayat bisa disimpan ke bookmark dan disalin lewat nomor ayat.
-- Kartu Lanjut baca di Beranda membuka ayat berikutnya dan langsung memulai sesi.
-- Saran puasa harian sesuai jenis puasa yang kamu pilih, misalnya Senin-Kamis atau Ayyamul bidh.
-- Backup ikut menyimpan catatan ibadah. Backup lama tetap bisa dipulihkan.
-- Tab Sedekah punya grafik total per bulan selama 6 bulan terakhir. Ketuk batangnya untuk membuka bulan itu.
-- Onboarding punya langkah untuk memilih ibadah yang mau dijaga, jadi Beranda dan Laporan langsung siap.
-- Onboarding ditutup dengan langit perayaan, ringkasan pilihanmu, dan pilihan tour singkat atau lengkap.
+- Tracker bisa mencatat **salat sunnah, baca Al-Qur'an, puasa, dan sedekah**. Pilih sendiri yang mau dijaga.
+- **Kartu catatan ibadah** di Beranda, tepat di bawah kartu salat.
+- **Overview** di Tracker dengan chart mingguan dan kalender bulanan.
+- Tiap ibadah punya **tab sendiri** di Tracker, termasuk tampilan per salat dengan streak masing-masing.
+- Bacaan Al-Qur'an dicatat lewat **sesi baca**: tekan Mulai baca, lalu Selesai. Bacaan mushaf bisa diisi sendiri.
+- Ayat bisa disimpan ke **bookmark** dan disalin lewat nomor ayat.
+- Kartu **Lanjut baca** di Beranda membuka ayat berikutnya dan langsung memulai sesi.
+- **Saran puasa harian** sesuai jenis puasa yang kamu pilih, misalnya Senin-Kamis atau Ayyamul bidh.
+- Backup ikut menyimpan **catatan ibadah**. Backup lama tetap bisa dipulihkan.
+- Tab Sedekah punya **grafik total per bulan** selama 6 bulan terakhir. Ketuk batangnya untuk membuka bulan itu.
+- Onboarding punya langkah untuk **memilih ibadah** yang mau dijaga, jadi Beranda dan Laporan langsung siap.
+- Onboarding ditutup dengan **langit perayaan**, ringkasan pilihanmu, dan pilihan tour singkat atau lengkap.
 
 ### Diubah
-- Bagian "Konsistensi per salat" diganti tampilan per salat dengan streak.
-- Kalau belum memilih ibadah, Beranda dan Tracker tetap seperti sebelumnya.
-- Changelog kembali menampilkan catatan lengkap per kelompok.
-- Kartu kategori dan kartu doa berhias ikon besar yang samar di sudut, jadi tidak terlalu kosong.
-- Judul doa yang panjang terpotong di tempat yang lebih enak dibaca.
-- Tiap kategori doa punya keterangan singkat di bawah judulnya.
-- Ikon kategori Ilmu, Waktu Tertentu, Hamil & Persalinan, dan Shalat diganti supaya lebih pas.
-- Kartu dan daftar doa menampilkan ringkasan singkat isi doanya, menggantikan jumlah bacaan.
-- Doa bisa disimpan ke koleksi langsung dari daftar doa, tanpa membukanya dulu.
-- Nominal sedekah ditulis lengkap, misalnya Rp88.500, dan kotak angkanya ditata ulang supaya muat di HP kecil.
-- Motif bintang di latar, kartu, dan nomor ayat dibuat lebih lembut dengan sudut membulat.
-- Penanda sepertiga malam terakhir di Beranda kini biru malam, dengan ikon bulan sabit dan bilah progresnya.
-- Jakarta kini tampil sebagai DKI Jakarta, satu pilihan untuk seluruh provinsi.
-- Layar sambutan onboarding lebih hidup, dengan salam berbahasa Arab dan pilihan bahasa yang lebih besar.
-- Kartu lokasi menampilkan lambang daerah yang dipilih.
-- Splash baru: pintu tergambar, fajar terbit di dalamnya, dan lentera emas turun dari atas.
+- Bagian "Konsistensi per salat" diganti **tampilan per salat** dengan streak.
+- Kalau belum memilih ibadah, Beranda dan Tracker **tetap seperti sebelumnya**.
+- Changelog kembali menampilkan **catatan lengkap** per kelompok.
+- Kartu kategori dan kartu doa berhias **ikon besar** yang samar di sudut, jadi tidak terlalu kosong.
+- **Judul doa** yang panjang terpotong di tempat yang lebih enak dibaca.
+- Tiap kategori doa punya **keterangan singkat** di bawah judulnya.
+- **Ikon kategori** Ilmu, Waktu Tertentu, Hamil & Persalinan, dan Shalat diganti supaya lebih pas.
+- Kartu dan daftar doa menampilkan **ringkasan singkat** isi doanya, menggantikan jumlah bacaan.
+- Doa bisa **disimpan ke koleksi** langsung dari daftar doa, tanpa membukanya dulu.
+- **Nominal sedekah** ditulis lengkap, misalnya Rp88.500, dan kotak angkanya ditata ulang supaya muat di HP kecil.
+- **Motif bintang** di latar, kartu, dan nomor ayat dibuat lebih lembut dengan sudut membulat.
+- Penanda **sepertiga malam terakhir** di Beranda kini biru malam, dengan ikon bulan sabit dan bilah progresnya.
+- Jakarta kini tampil sebagai **DKI Jakarta**, satu pilihan untuk seluruh provinsi.
+- **Layar sambutan** onboarding lebih hidup, dengan salam berbahasa Arab dan pilihan bahasa yang lebih besar.
+- Kartu lokasi menampilkan **lambang daerah** yang dipilih.
+- **Splash baru**: pintu tergambar, fajar terbit di dalamnya, dan lentera emas turun dari atas.
 
 ### Diperbaiki
-- Animasi tumpukan lembar di halaman Doa tidak lagi tersendat saat pindah halaman.
-- Jam salat di kartu Beranda tidak lagi menempel ke garis pemisah di bawahnya.
+- **Animasi tumpukan lembar** di halaman Doa tidak lagi tersendat saat pindah halaman.
+- **Jam salat** di kartu Beranda tidak lagi menempel ke garis pemisah di bawahnya.
 
 ## 1.5.0 (2026-11-30)
 

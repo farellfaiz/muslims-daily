@@ -43,7 +43,7 @@
 						{#if g.title}
 							<div class="gt t-{group(g.title).tone}">{group(g.title).label}</div>
 						{/if}
-						<ul>
+						<ul class="t-{group(g.title).tone}">
 							{#each g.items as item, k (k)}
 								<li lang="id">
 									{#each item as part, pi (pi)}{#if part.k === 'code'}<code>{part.v}</code>{:else if part.k === 'bold'}<strong
@@ -151,17 +151,36 @@
 		color: var(--gold-ink);
 	}
 	ul {
+		--bul: var(--navy);
 		margin: 6px 0 0;
-		padding-left: 18px;
+		padding: 0;
+		list-style: none;
+	}
+	ul.t-peach {
+		--bul: var(--peach);
+	}
+	ul.t-gold {
+		--bul: var(--gold);
 	}
 	ul li {
+		position: relative;
+		padding-left: 17px;
 		font-size: 13.5px;
 		line-height: 1.55;
 		color: var(--ink2);
-		margin: 4px 0;
+		margin: 5px 0;
 	}
-	ul li::marker {
-		color: var(--ink3);
+	/* titik padat sewarna label kelompoknya (Baru/Diubah/Diperbaiki), sejajar baris pertama */
+	ul li::before {
+		content: '';
+		position: absolute;
+		left: 3px;
+		top: calc(0.775em - 3px);
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--bul);
+		box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--bul) 18%, transparent);
 	}
 	code {
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
