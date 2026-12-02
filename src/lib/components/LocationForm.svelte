@@ -42,11 +42,11 @@
 	// id lama ("bogor") tetap menunjuk ke pilihan yang benar
 	const current = $derived(s.place === 'gps' ? '' : (wilayahById(s.place)?.id ?? s.place));
 	// subjudul kartu: provinsi untuk kabupaten/kota, koordinat untuk GPS.
-	// DKI Jakarta satu entri dengan nama sama seperti provinsinya, jadi subjudulnya "Seluruh wilayah".
+	// Jakarta satu entri untuk seluruh provinsi DKI Jakarta, jadi subjudulnya "Seluruh wilayah".
 	const prov = $derived.by(() => {
 		if (s.place === 'gps') return '';
 		const p = wilayahById(s.place)?.prov ?? '';
-		return p && p === placeLabel(s) ? tr('Seluruh wilayah', 'Whole region') : p;
+		return s.place === 'jakarta' ? tr('Seluruh wilayah', 'Whole region') : p;
 	});
 </script>
 

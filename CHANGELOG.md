@@ -20,6 +20,21 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.0.1 (2026-12-02)
+
+### Diubah
+- **Pemasangan pertama** jauh lebih ringan: unduhan untuk offline turun dari sekitar 6,6 MB ke 1,4 MB.
+- **Beranda dan Laporan** lebih cepat terbuka karena kode tour, panduan install, dan sesi baca dimuat saat perlu.
+- **Huruf** judul dan isi mulai diunduh lebih awal, jadi tampilan langsung rapi setelah splash.
+- **Hitungan streak** di Beranda tidak lagi diulang tiap detik, jadi lebih hemat baterai.
+- **Beranda** lebih ringan saat dibuka: tampilan tidak lagi dihitung ulang berkali-kali di tengah jalan.
+- Nama lokasi **Jakarta** ditulis ringkas, tanpa awalan DKI.
+
+### Diperbaiki
+- Halaman doa yang dibuka lewat tautan langsung kini **tetap terbuka saat offline**.
+- **Onboarding** langsung tampil saat app pertama dibuka, tidak lagi muncul belakangan setelah sempat pindah tab.
+- **Pembaruan aplikasi** terpakai sendiri, tanpa perlu menutup aplikasi atau menghapus cache.
+
 ## 2.0.0 (2026-12-02)
 
 ### Baru

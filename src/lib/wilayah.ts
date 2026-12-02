@@ -39,8 +39,7 @@ const LEGACY: Record<string, string> = { pangkalpinang: 'kota-pangkal-pinang' };
 export function wilayahName(w: Wilayah): string {
 	if (w.kind === 'kota') return `Kota ${w.name}`;
 	if (w.kind === 'kab') return `Kabupaten ${w.name}`;
-	// Jadwal Jakarta seragam untuk seluruh provinsi, jadi satu pilihan saja: DKI Jakarta.
-	if (w.kind === 'dki') return `DKI ${w.name}`;
+	// Jadwal Jakarta seragam untuk seluruh provinsi, jadi satu pilihan saja, ditulis ringkas "Jakarta".
 	return w.name;
 }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateFormat } from '#lib/date.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import StarNum from '#lib/components/StarNum.svelte';
 	import { TEMPAT_EN, parseJump, searchSurat, type Surat } from '#lib/quran.ts';
@@ -15,7 +16,7 @@
 	let tab = $state<'surat' | 'juz' | 'tanda'>('surat');
 	// ayat tersimpan (bookmark dari menu nomor ayat di halaman surat)
 	const tanda = $derived(tandaAyat.value.items);
-	const saved = (at: number) => new Intl.DateTimeFormat(tr('id-ID', 'en-GB'), { day: 'numeric', month: 'short' }).format(at);
+	const saved = (at: number) => dateFormat(tr('id-ID', 'en-GB'), { day: 'numeric', month: 'short' }).format(at);
 	function unmark(s: number, a: number) {
 		tandaAyat.value = { items: toggleTanda(tandaAyat.value.items, s, a, Date.now()) };
 		toast.say(tr('Dihapus dari bookmark', 'Removed from bookmarks'));

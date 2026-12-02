@@ -258,6 +258,8 @@
 				try {
 					seen = !!sessionStorage.getItem('md:splash');
 					sessionStorage.setItem('md:splash', '1');
+					// Pengguna baru tetap melihat splash (menutupi Beranda sampai onboarding siap, lihat +layout.svelte).
+					if (!JSON.parse(localStorage.getItem('md:tour') || '{}').offered) seen = false;
 				} catch (e) {}
 				if (seen) {
 					s.remove();

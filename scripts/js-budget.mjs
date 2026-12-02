@@ -4,12 +4,17 @@
 // Untuk tiap halaman dihitung JS gzip yang benar-benar diunduh saat halaman itu dibuka:
 // entri aplikasi + layout + kode halaman + semua impor statisnya. Gagal (exit 1) bila
 // halaman terberat melewati anggaran. Total semua halaman ikut dicetak sebagai pantauan.
+//
+// Dicek juga unduhan precache service worker saat aplikasi pertama dibuka (perkiraan gzip; gambar
+// dan font dihitung apa adanya). Gagal bila melewati PRECACHE_MB, mis. karena pola globIgnores
+// di vite.config.ts tidak lagi kena dan lambang daerah atau HTML ratusan halaman ikut tersimpan.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
 const BUDGET_KB = 100;
+const PRECACHE_MB = 2;
 const root = path.join(import.meta.dirname, '..');
 const client = path.join(root, '.svelte-kit/output/client');
 const nodesDir = path.join(root, '.svelte-kit/generated/build/client-optimized/nodes');
@@ -66,9 +71,34 @@ console.log('Halaman terberat:');
 for (const p of pages.slice(0, 5)) console.log(`  ${kb(p.bytes).padStart(6)} KB  ${p.route}`);
 console.log(`Total semua halaman (pantauan): ${kb(total)} KB`);
 
+// Precache service worker: daftar file ada di build/sw.js.
+const build = path.join(root, 'build');
+let precache = 0;
+let entries = 0;
+if (fs.existsSync(path.join(build, 'sw.js'))) {
+	const urls = new Set([...fs.readFileSync(path.join(build, 'sw.js'), 'utf8').matchAll(/url:[`"]([^`"]+)[`"]/g)].map((x) => x[1]));
+	for (const u of urls) {
+		const f = [u, `${u}.html`, `${u}/index.html`].map((x) => path.join(build, x)).find((x) => fs.existsSync(x) && fs.statSync(x).isFile());
+		if (!f) continue;
+		const buf = fs.readFileSync(f);
+		precache += /\.(png|webp|woff2)$/.test(f) ? buf.length : zlib.gzipSync(buf).length;
+		entries++;
+	}
+	console.log(`Precache offline (unduhan pertama): ${(precache / 1048576).toFixed(2)} MB, ${entries} file`);
+}
+
+let failed = false;
 const worst = pages[0];
 if (worst.bytes / 1024 > BUDGET_KB) {
-	console.error(`\nMelewati anggaran: ${worst.route} ${kb(worst.bytes)} KB > ${BUDGET_KB} KB`);
-	process.exit(1);
+	console.error(`
+Melewati anggaran: ${worst.route} ${kb(worst.bytes)} KB > ${BUDGET_KB} KB`);
+	failed = true;
 }
-console.log(`\nAman: halaman terberat ${kb(worst.bytes)} KB dari anggaran ${BUDGET_KB} KB.`);
+if (precache / 1048576 > PRECACHE_MB) {
+	console.error(`
+Precache melewati anggaran: ${(precache / 1048576).toFixed(2)} MB > ${PRECACHE_MB} MB`);
+	failed = true;
+}
+if (failed) process.exit(1);
+console.log(`
+Aman: halaman terberat ${kb(worst.bytes)} KB dari anggaran ${BUDGET_KB} KB, precache dalam batas ${PRECACHE_MB} MB.`);

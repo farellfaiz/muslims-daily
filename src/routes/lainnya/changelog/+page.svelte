@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateFormat } from '#lib/date.ts';
 	import SubPage from '#lib/components/SubPage.svelte';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 
@@ -14,7 +15,7 @@
 
 	const dateOf = (iso: string) =>
 		iso
-			? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`))
+			? dateFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`))
 			: '';
 </script>
 

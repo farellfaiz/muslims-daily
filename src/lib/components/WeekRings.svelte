@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { DayPoint, IbadahKey } from '#lib/ibadah.ts';
 	import Icon from './Icon.svelte';
-	import { addDays, dateKey } from '#lib/date.ts';
+	import { addDays, dateKey, dateFormat } from '#lib/date.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 	import { swipe } from '#lib/swipe.ts';
 	import { ibadahInfo } from '#lib/ibadahMeta.ts';
@@ -28,13 +28,13 @@
 	const title = $derived.by(() => {
 		const thu = points[3]?.date ?? today;
 		const n = Math.ceil(thu.getDate() / 7);
-		return `Week ${n} • ${new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(thu)}`;
+		return `Week ${n} • ${dateFormat(locale(), { month: 'long', year: 'numeric' }).format(thu)}`;
 	});
 	// versi ringkas untuk baris bersama judul: "Week 1 · Des", tahun ditulis bila bukan tahun ini
 	const shortTitle = $derived.by(() => {
 		const thu = points[3]?.date ?? today;
 		const n = Math.ceil(thu.getDate() / 7);
-		const m = new Intl.DateTimeFormat(locale(), { month: 'short' }).format(thu).replace('.', '');
+		const m = dateFormat(locale(), { month: 'short' }).format(thu).replace('.', '');
 		return `Week ${n} · ${m}${thu.getFullYear() !== today.getFullYear() ? ` ${thu.getFullYear()}` : ''}`;
 	});
 	const go = (d: number) => {
@@ -76,7 +76,7 @@
 	const name = (k: IbadahKey) => (k === 'quran' ? "Al-Qur'an" : ibadahInfo(k, (id, en) => tr(id, en)).name);
 
 	const todayKey = $derived(dateKey(today));
-	const fmt = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'short' }));
+	const fmt = $derived(dateFormat(locale(), { weekday: 'short' }));
 
 	// cincin tumbuh saat pertama tampil
 	let grown = $state(false);

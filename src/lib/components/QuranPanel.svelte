@@ -2,7 +2,7 @@
 	import Flame from './Flame.svelte';
 	import PeriodNav from './PeriodNav.svelte';
 	import { swipe } from '#lib/swipe.ts';
-	import { addDays, dateKey, daysBetween, formatRange } from '#lib/date.ts';
+	import { addDays, dateKey, daysBetween, formatRange, dateFormat } from '#lib/date.ts';
 	import { habitStreak, pageOf, quranAmount, type IbadahLog, type IbadahPrefs, type PageStarts } from '#lib/ibadah.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 
@@ -38,7 +38,7 @@
 	const max = $derived(Math.max(goal, ...shown.map((x) => x.v), 1));
 	const avg = $derived(total14 / 14);
 	const best = $derived(Math.max(0, ...days.map((x) => x.v)));
-	const wd = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }));
+	const wd = $derived(dateFormat(locale(), { weekday: 'narrow' }));
 	const fmt1 = (n: number) => n.toLocaleString(locale(), { maximumFractionDigits: 1 });
 
 	// posisi baca: ayat terakhir yang dibaca di aplikasi (hari terbaru yang punya bacaan)

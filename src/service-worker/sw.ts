@@ -17,7 +17,7 @@ import { CacheFirst } from '@vite-pwa/workbox-swkit/strategies';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<string | { url: string; revision: string | null }> };
 
-// Pembaruan langsung aktif (registerType autoUpdate): halaman dimuat ulang diam-diam oleh pwa-register.
+// Pembaruan langsung aktif; kapan halaman dimuat ulang untuk memakainya diatur src/lib/state/update.svelte.ts.
 self.skipWaiting();
 clientsClaim();
 
@@ -28,8 +28,9 @@ clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST, { cleanURLs: true, ignoreURLParametersMatching: [/.*/] });
 cleanupOutdatedCaches();
 
-// Semua halaman jalan offline lewat kerangka aplikasi.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/')));
+// Halaman yang tidak di-precache (tiap doa, tiap surat) dibuka lewat kerangka tanpa isi (src/routes/shell):
+// router SvelteKit merender halaman sesuai URL dari __data.json yang sudah tersimpan, online maupun offline.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/shell')));
 
 // Isi surat Al-Qur'an (1,3 MB) tidak di-precache; disimpan saat surat dibuka.
 registerRoute(

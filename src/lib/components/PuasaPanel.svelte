@@ -2,7 +2,7 @@
 	import Icon from './Icon.svelte';
 	import PeriodNav from './PeriodNav.svelte';
 	import { swipe } from '#lib/swipe.ts';
-	import { addDays, dateKey } from '#lib/date.ts';
+	import { addDays, dateKey, dateFormat } from '#lib/date.ts';
 	import { hijriParts, puasaOn, suggestPuasa, type IbadahLog, type IbadahPrefs } from '#lib/ibadah.ts';
 	import { puasaName } from '#lib/ibadahMeta.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
@@ -28,7 +28,7 @@
 		}
 		return null;
 	});
-	const nextDate = $derived(next ? new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(next.d) : '');
+	const nextDate = $derived(next ? dateFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(next.d) : '');
 	const nextWhen = $derived(
 		!next ? '' : next.i === 0 ? tr('hari ini', 'today') : next.i === 1 ? tr('besok', 'tomorrow') : tr(`${next.i} hari lagi`, `in ${next.i} days`)
 	);
@@ -44,13 +44,13 @@
 		const n = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
 		return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => new Date(base.getFullYear(), base.getMonth(), i + 1))] as (Date | null)[];
 	});
-	const WD = $derived(Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
-	const title = $derived(new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(base));
+	const WD = $derived(Array.from({ length: 7 }, (_, i) => dateFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
+	const title = $derived(dateFormat(locale(), { month: 'long', year: 'numeric' }).format(base));
 	// rentang bulan Hijriah di bulan ini, mis. "Jumadilakhir – Rajab 1448 H"
 	const hijriTitle = $derived.by(() => {
 		try {
-			const f = new Intl.DateTimeFormat(`${locale()}-u-ca-islamic-umalqura`, { month: 'long' });
-			const y = new Intl.DateTimeFormat(`${locale()}-u-ca-islamic-umalqura`, { year: 'numeric' });
+			const f = dateFormat(`${locale()}-u-ca-islamic-umalqura`, { month: 'long' });
+			const y = dateFormat(`${locale()}-u-ca-islamic-umalqura`, { year: 'numeric' });
 			const a = base;
 			const b = new Date(base.getFullYear(), base.getMonth() + 1, 0);
 			const ma = f.format(a);

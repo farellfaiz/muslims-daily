@@ -1,7 +1,7 @@
 <script lang="ts">
 	import PeriodNav from './PeriodNav.svelte';
 	import { swipe } from '#lib/swipe.ts';
-	import { dateKey } from '#lib/date.ts';
+	import { dateKey, dateFormat } from '#lib/date.ts';
 	import type { IbadahLog } from '#lib/ibadah.ts';
 	import { rupiah } from '#lib/ibadahMeta.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
@@ -33,7 +33,7 @@
 	const max = $derived(Math.max(0, ...amounts));
 	const avg = $derived(amounts.length ? total / amounts.length : 0);
 	const noAmount = $derived(given.filter((x) => !x.v).length);
-	const monthName = $derived(new Intl.DateTimeFormat(locale(), offset === 0 || base.getFullYear() === today.getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' }).format(base));
+	const monthName = $derived(dateFormat(locale(), offset === 0 || base.getFullYear() === today.getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' }).format(base));
 
 	// nominal ditulis lengkap (Rp88.500); huruf mengecil untuk angka panjang supaya muat di kotak sempit
 	const full = (n: number) => rupiah(Math.round(n));
@@ -53,7 +53,7 @@
 
 	// kalender titik, Senin di kiri; tingkat 1-3 dibanding nominal terbesar bulan ini
 	const lead = $derived((base.getDay() + 6) % 7);
-	const WD = $derived(Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
+	const WD = $derived(Array.from({ length: 7 }, (_, i) => dateFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
 	// grafik 6 bulan berakhir di bulan ini; kalau yang dilihat lebih lama, jendela ikut mundur
 	let hover = $state<number | null>(null);
 	const months = $derived.by(() => {
@@ -74,8 +74,8 @@
 				off,
 				total,
 				days,
-				short: new Intl.DateTimeFormat(locale(), { month: 'short' }).format(first),
-				long: new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(first)
+				short: dateFormat(locale(), { month: 'short' }).format(first),
+				long: dateFormat(locale(), { month: 'long', year: 'numeric' }).format(first)
 			};
 		});
 	});
@@ -86,7 +86,7 @@
 	const cur = $derived(months.find((m) => m.off === offset));
 	const prev = $derived(months.find((m) => m.off === offset - 1));
 	const trend = $derived(cur?.total && prev?.total ? Math.round(((cur.total - prev.total) / prev.total) * 100) : null);
-	const prevName = $derived(prev ? new Intl.DateTimeFormat(locale(), { month: 'long' }).format(new Date(today.getFullYear(), today.getMonth() + prev.off, 1)) : '');
+	const prevName = $derived(prev ? dateFormat(locale(), { month: 'long' }).format(new Date(today.getFullYear(), today.getMonth() + prev.off, 1)) : '');
 
 	const level = (v: number | undefined) => (v === undefined ? '' : !v ? 'l0' : v <= max / 3 ? 'l1' : v <= (max * 2) / 3 ? 'l2' : 'l3');
 </script>

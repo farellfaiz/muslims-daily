@@ -6,7 +6,7 @@
  * mau dicatat (boleh satu dulu), tiap ibadah hanya sudah/belum atau jumlah sederhana, dan tidak ada skor.
  * Semua data hanya di perangkat.
  */
-import { addDays, dateKey } from './date.ts';
+import { addDays, dateKey, dateFormat } from './date.ts';
 import { PRAYERS, type PrayerKey } from './prayer.ts';
 import { isUdzur, type TrackerData } from './tracker.ts';
 
@@ -166,7 +166,7 @@ export function quranAmount(day: DayIbadah | undefined, unit: QuranUnit, starts:
 /** Bulan dan tanggal Hijriah (Umm al-Qura), atau null bila browser tidak mendukung. */
 export function hijriParts(d: Date): { day: number; month: number } | null {
 	try {
-		const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' }).formatToParts(d);
+		const parts = dateFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' }).formatToParts(d);
 		const day = Number(parts.find((p) => p.type === 'day')?.value);
 		const month = Number(parts.find((p) => p.type === 'month')?.value);
 		return day && month ? { day, month } : null;

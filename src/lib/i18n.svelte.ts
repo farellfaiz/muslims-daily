@@ -43,8 +43,8 @@ export const prayerName = (key: PrayerKey) => (lang.value.code === 'en' ? PRAYER
 
 /** Nama tempat untuk ditampilkan: lokasi GPS ("Lokasi saya") ikut bahasa aktif, kota tetap namanya. */
 export const placeLabel = (s: { place: string; label: string }) =>
-	// Pengaturan lama menyimpan label "Jakarta"; tampilkan sebagai DKI Jakarta seperti di daftar lokasi.
-	s.place === 'gps' ? tr('Lokasi saya', 'My location') : s.place === 'jakarta' ? 'DKI Jakarta' : s.label;
+	// Jakarta selalu ditulis ringkas, termasuk pengaturan yang sempat menyimpan label "DKI Jakarta".
+	s.place === 'gps' ? tr('Lokasi saya', 'My location') : s.place === 'jakarta' ? 'Jakarta' : s.label;
 
 export const LANGS: { code: Lang; label: string }[] = [
 	{ code: 'id', label: 'Indonesia' },

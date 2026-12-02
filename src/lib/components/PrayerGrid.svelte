@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Flame from './Flame.svelte';
-	import { addDays, dateKey } from '#lib/date.ts';
+	import { addDays, dateKey, dateFormat } from '#lib/date.ts';
 	import { prayerStreak } from '#lib/ibadah.ts';
 	import { PRAYERS } from '#lib/prayer.ts';
 	import { isUdzur, type TrackerData } from '#lib/tracker.ts';
@@ -15,7 +15,7 @@
 
 	const todayKey = $derived(dateKey(today));
 	const cols = $derived(Array.from({ length: days }, (_, i) => addDays(end, i - days + 1)));
-	const initial = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }));
+	const initial = $derived(dateFormat(locale(), { weekday: 'narrow' }));
 	const streaks = $derived(Object.fromEntries(PRAYERS.map((p) => [p.key, prayerStreak(data, today, p.key)])));
 	const longest = $derived(Math.max(...Object.values(streaks)));
 </script>

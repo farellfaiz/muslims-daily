@@ -7,13 +7,10 @@
 	import MonthCalendar from '#lib/components/MonthCalendar.svelte';
 	import WeekRings from '#lib/components/WeekRings.svelte';
 	import PrayerGrid from '#lib/components/PrayerGrid.svelte';
-	import QuranPanel from '#lib/components/QuranPanel.svelte';
-	import PuasaPanel from '#lib/components/PuasaPanel.svelte';
-	import SedekahPanel from '#lib/components/SedekahPanel.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import PeriodNav from '#lib/components/PeriodNav.svelte';
 	import { PRAYERS } from '#lib/prayer.ts';
-	import { addDays, dateKey, daysBetween, formatRange } from '#lib/date.ts';
+	import { addDays, dateKey, daysBetween, formatRange, dateFormat } from '#lib/date.ts';
 	import { clock, ibadah, ibadahPrefs, tracker } from '#lib/state/app.svelte.ts';
 	import { bestStreak, currentStreak, heatmap, isUdzur, prayedCount } from '#lib/tracker.ts';
 	import { RAWATIB, habitStreak, series, summarize, type DayPoint, type PageStarts, type SunnahKey } from '#lib/ibadah.ts';
@@ -24,6 +21,18 @@
 
 	const WEEKS = 26;
 	const t = (id: string, en: string) => tr(id, en);
+
+	// Panel tab Al-Qur'an, Puasa, dan Sedekah diunduh terpisah dari halaman ini, lalu dimuat diam-diam
+	// saat app santai supaya pindah tab tidak menunggu.
+	onMount(() => {
+		const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
+		const id = idle(() => {
+			import('#lib/components/QuranPanel.svelte');
+			import('#lib/components/PuasaPanel.svelte');
+			import('#lib/components/SedekahPanel.svelte');
+		});
+		return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+	});
 
 	// Statistik dihitung per hari, bukan per detik.
 	const day = $derived(clock.now?.toDateString());
@@ -169,7 +178,7 @@
 	const gridRange = $derived<[Date, Date] | undefined>(gridEnd ? [addDays(gridEnd, -13), gridEnd] : undefined);
 	const rolling = (step: number) => (d: Date) => (today ? -Math.floor(daysBetween(d, today) / step) : 0);
 	const weekLabel = $derived(week.length ? (sunnahOffset === 0 ? tr('7 hari terakhir', 'Last 7 days') : formatRange(week[0], week[6], locale())) : '');
-	const dayInitial = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }));
+	const dayInitial = $derived(dateFormat(locale(), { weekday: 'narrow' }));
 	const sunnahDoneOn = (k: SunnahKey, key: string) => {
 		const s = log[key]?.s ?? [];
 		return k === 'rawatib' ? RAWATIB.some((r) => s.includes(r.key)) : s.includes(k);
@@ -434,19 +443,19 @@
 	<!-- ===== Al-Qur'an ===== -->
 	{#if tab === 'quran' && on('quran')}
 		<div class="sec-h"><h2>{ibadahInfo('quran', t).name}</h2></div>
-		{#if today}<QuranPanel {log} {prefs} {starts} {today} />{/if}
+		{#if today}{#await import('#lib/components/QuranPanel.svelte') then { default: QuranPanel }}<QuranPanel {log} {prefs} {starts} {today} />{/await}{/if}
 	{/if}
 
 	<!-- ===== Puasa: kalender bulan ini ===== -->
 	{#if tab === 'puasa' && on('puasa')}
 		<div class="sec-h"><h2>{ibadahInfo('puasa', t).name}</h2></div>
-		{#if today}<PuasaPanel {log} {prefs} {today} />{/if}
+		{#if today}{#await import('#lib/components/PuasaPanel.svelte') then { default: PuasaPanel }}<PuasaPanel {log} {prefs} {today} />{/await}{/if}
 	{/if}
 
 	<!-- ===== Sedekah ===== -->
 	{#if tab === 'sedekah' && on('sedekah')}
 		<div class="sec-h"><h2>{ibadahInfo('sedekah', t).name}</h2></div>
-		{#if today}<SedekahPanel {log} {today} />{/if}
+		{#if today}{#await import('#lib/components/SedekahPanel.svelte') then { default: SedekahPanel }}<SedekahPanel {log} {today} />{/await}{/if}
 	{/if}
 	</div>
 	{/key}

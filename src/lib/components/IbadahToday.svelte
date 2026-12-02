@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateFormat } from '#lib/date.ts';
 	import { onMount } from 'svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
@@ -146,7 +147,7 @@
 		const n = tiles[idx + d];
 		if (n) tab = n.k;
 	};
-	const dayLabel = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'short' }).format(day));
+	const dayLabel = $derived(dateFormat(locale(), { weekday: 'long', day: 'numeric', month: 'short' }).format(day));
 	const title = $derived(isToday ? tr('Ibadah hari ini', "Today's worship") : dayLabel);
 </script>
 

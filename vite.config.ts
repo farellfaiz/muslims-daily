@@ -14,7 +14,10 @@ export default defineConfig({
 			{
 				// Semua halaman di-prerender jadi file statis: cepat dibuka, bisa di-host di mana saja
 				// (Vercel, Cloudflare Pages, GitHub Pages) tanpa server.
-				adapter: adapter({ fallback: '404.html' })
+				adapter: adapter({ fallback: '404.html' }),
+				// Path aset absolut (/_app/...), supaya kerangka /shell yang disajikan service worker di URL
+				// bertingkat (mis. /doa/kategori/slug) tetap menemukan JS dan CSS-nya.
+				paths: { relative: false }
 			},
 			{
 				// Service worker ditulis sendiri (src/service-worker/sw.ts) supaya bisa menangani
@@ -22,7 +25,9 @@ export default defineConfig({
 				strategies: 'buildSW',
 				base: '/',
 				scope: '/',
-				registerType: 'autoUpdate',
+				// Service worker didaftarkan sendiri di src/lib/state/update.svelte.ts, yang juga mengatur kapan
+				// versi baru dipakai (saat splash, di latar belakang, atau pindah halaman), jadi tanpa pendaftar bawaan.
+				registerType: 'prompt',
 				injectRegister: false,
 				manifest: {
 					name: 'Muslims Daily',
@@ -48,14 +53,26 @@ export default defineConfig({
 				},
 				buildSW: {
 					swSrc: 'src/service-worker/sw.ts',
-					// Seluruh aplikasi (termasuk font dan semua doa) di-precache: setelah sekali dibuka,
-					// semuanya jalan tanpa internet.
-					globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json}'],
-					// Subset Vietnam hanya diunduh browser bila memang dibutuhkan, tidak perlu disimpan offline.
-					// Isi surat Al-Qur'an (1,3 MB) tidak di-precache; disimpan saat surat dibuka (lihat sw.ts).
-					// Font Arab selain bawaan (Scheherazade New), lambang daerah, dan bendera juga tidak di-precache;
-					// disimpan saat dipakai (lihat sw.ts).
-					globIgnores: ['**/*vietnamese*', '**/data/quran/**', '**/*amiri*', '**/*noto-naskh*', '**/*harmattan*', 'lambang/**', 'flags/**']
+					// Plugin memindai .svelte-kit/output, jadi pola diawali client/ (aset) atau prerendered/
+					// (halaman dan data halaman). Setelah sekali dibuka, semuanya jalan tanpa internet.
+					globPatterns: ['client/**/*.{js,css,svg,png,webp,woff2,json,webmanifest}', 'prerendered/**/*.{html,json}'],
+					globIgnores: [
+						'server/**',
+						// salinan file static/data yang ikut terambil saat prerender (sudah ada dari client/)
+						'prerendered/dependencies/data/**',
+						// Subset Vietnam hanya diunduh browser bila memang dibutuhkan.
+						'client/**/*vietnamese*',
+						// Isi surat Al-Qur'an (1,3 MB), font Arab selain bawaan, lambang daerah, dan bendera
+						// disimpan saat dipakai (lihat sw.ts).
+						'client/data/quran/**',
+						'client/**/*{amiri,noto-naskh,harmattan}*',
+						'client/lambang/**',
+						'client/flags/**',
+						// HTML tiap doa dan tiap surat (ratusan halaman, ~3 MB) tidak perlu: data halamannya
+						// (__data.json) tetap di-precache dan dirender lewat kerangka /shell (lihat sw.ts).
+						'prerendered/pages/doa/**/*.html',
+						'prerendered/pages/quran/*.html'
+					]
 				}
 			}
 		)

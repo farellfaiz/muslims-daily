@@ -10,22 +10,43 @@
 	import '../app.css';
 
 	import { onMount } from 'svelte';
-	import { onNavigate, preloadCode } from '$app/navigation';
+	import { browser } from '$app/env';
+	import { beforeNavigate, onNavigate, preloadCode } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { pwaInfo } from 'virtual:pwa-info';
 	import BottomNav from '#lib/components/BottomNav.svelte';
-	import BacaSesi from '#lib/components/BacaSesi.svelte';
-	import InstallSheet from '#lib/components/InstallSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
-	import Tour from '#lib/components/Tour.svelte';
+	import UpdatePill from '#lib/components/UpdatePill.svelte';
+	import { update } from '#lib/state/update.svelte.ts';
 	import { AR_SIZE, arabicFont, clock, reading, theme } from '#lib/state/app.svelte.ts';
 	import { install } from '#lib/state/install.svelte.ts';
 	import { adzan } from '#lib/state/adzan.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
+	import { bacaSesi, bacaUI } from '#lib/state/baca.svelte.ts';
 	import { lang } from '#lib/i18n.svelte.ts';
 	import { quiet } from '#lib/transition.ts';
 
 	let { children } = $props();
+
+	// Onboarding hanya untuk pengguna baru yang membuka Beranda, jadi kodenya diunduh terpisah. Unduhannya
+	// dimulai di sini, sejak awal pemasangan (bukan setelah app selesai dipasang), dan splash ditahan sampai
+	// kodenya siap: begitu splash hilang onboarding sudah tampil, Beranda tidak sempat disentuh lebih dulu.
+	const onboarding = browser && tour.fresh && location.pathname === '/' ? import('#lib/components/Onboarding.svelte') : null;
+
+	// Lapisan yang jarang tampil (tour, panduan pasang, sesi baca) diunduh saat pertama kali dibutuhkan,
+	// lalu tetap terpasang supaya animasi tutup dan lembar lanjutannya tetap jalan.
+	let needTour = $state(false);
+	let needInstall = $state(false);
+	let needBaca = $state(false);
+	$effect(() => {
+		if (tour.active) needTour = true;
+	});
+	$effect(() => {
+		if (install.sheet) needInstall = true;
+	});
+	$effect(() => {
+		if (bacaSesi.value.active || bacaUI.sheet) needBaca = true;
+	});
 
 	// Kode tab utama dimuat diam-diam saat app santai, supaya pindah tab tidak menunggu unduhan dulu.
 	onMount(() => {
@@ -53,10 +74,14 @@
 		const stopInstall = install.start();
 		const stopAdzan = adzan.start();
 		tour.ready = true;
-		window.__splashDone?.();
-		// Service worker: aplikasi tersimpan untuk offline dan memperbarui diri diam-diam.
-		import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+		// gagal unduh (mis. offline di kunjungan pertama) tetap menutup splash; pengamannya juga ada di app.html
+		const done = () => window.__splashDone?.();
+		if (onboarding) onboarding.then(done, done);
+		else done();
+		// Service worker (offline + pembaruan): didaftarkan dan diatur di update.svelte.ts.
+		const stopUpdate = update.start();
 		return () => {
+			stopUpdate();
 			stop();
 			stopInstall();
 			stopAdzan();
@@ -86,9 +111,11 @@
 		if (mode === 'system') delete root.dataset.theme;
 		else root.dataset.theme = mode;
 		const media = matchMedia('(prefers-color-scheme: dark)');
+		// Nilai --paper terang dan gelap dari app.css. Tidak dibaca lewat getComputedStyle: itu memaksa
+		// browser menghitung ulang gaya seluruh halaman di tengah pemasangan app (lambat di HP).
 		const paint = () => {
-			const meta = document.querySelector('meta[name="theme-color"]');
-			meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim() || '#FAF6F1');
+			const dark = mode === 'dark' || (mode === 'system' && media.matches);
+			document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f1a26' : '#faf6f1');
 		};
 		paint();
 		media.addEventListener('change', paint);
@@ -96,6 +123,13 @@
 	});
 
 	// Transisi halus antarhalaman (didukung Chrome/Edge/Safari terbaru; browser lain langsung pindah).
+	// Versi baru sudah siap: perpindahan halaman berikutnya jadi muat penuh, jadi pembaruan terpakai tanpa ditanya.
+	beforeNavigate((nav) => {
+		if (!update.ready || !nav.to || nav.willUnload || nav.type === 'leave') return;
+		nav.cancel();
+		update.apply(nav.to.url.href);
+	});
+
 	onNavigate((nav) => {
 		if (!document.startViewTransition || nav.from?.url.pathname === nav.to?.url.pathname) return;
 		// Selama tour, kartu dan sorotannya bergerak sendiri. Crossfade justru memotret kartu lama dan
@@ -126,13 +160,20 @@
 </div>
 <div class="nav-load" class:on={waiting} aria-hidden="true"><span></span></div>
 <BottomNav />
-<BacaSesi />
-<InstallSheet />
+{#if needBaca}
+	{#await import('#lib/components/BacaSesi.svelte') then { default: BacaSesi }}<BacaSesi />{/await}
+{/if}
+{#if needInstall}
+	{#await import('#lib/components/InstallSheet.svelte') then { default: InstallSheet }}<InstallSheet />{/await}
+{/if}
 <Toast />
-<Tour />
-<!-- Hanya pengguna baru yang perlu, jadi kodenya diunduh terpisah. Sudah terpasang di balik splash. -->
+<UpdatePill />
+{#if needTour}
+	{#await import('#lib/components/Tour.svelte') then { default: Tour }}<Tour />{/await}
+{/if}
+<!-- Hanya pengguna baru yang perlu, jadi kodenya diunduh terpisah (dimulai di awal skrip ini, splash menunggunya). -->
 {#if tour.offer && page.url.pathname === '/'}
-	{#await import('#lib/components/Onboarding.svelte') then { default: Onboarding }}
+	{#await onboarding ?? import('#lib/components/Onboarding.svelte') then { default: Onboarding }}
 		<Onboarding />
 	{/await}
 {/if}

@@ -31,9 +31,10 @@
 
 	const now = $derived(clock.now);
 	const times = $derived(now ? schedule(now) : null);
-	const streak = $derived(now ? currentStreak(tracker.value, now) : 0);
 	// Tanggal hanya dihitung ulang saat hari berganti, bukan tiap detik.
 	const dayStr = $derived(now?.toDateString());
+	// Streak menyusuri seluruh riwayat, jadi dihitung per hari (atau saat catatan berubah), bukan per detik.
+	const streak = $derived(dayStr ? currentStreak(tracker.value, new Date(dayStr)) : 0);
 	const greg = $derived(dayStr ? formatLong(new Date(dayStr), locale()) : ' ');
 	const hijri = $derived(dayStr ? (formatHijri(new Date(dayStr), locale()) ?? '') : ' ');
 	const ayat = $derived(dayStr && ayatPool.length ? doaOfTheDay(ayatPool, new Date(dayStr)) : undefined);
@@ -61,8 +62,10 @@
 		}
 	};
 	const onSwipe = () => (raf ||= requestAnimationFrame(fade));
+	// Ukuran awal dibaca di frame berikutnya, tepat sebelum digambar: membacanya langsung saat pemasangan
+	// memaksa browser menghitung layout seluruh halaman di tengah jalan (lambat di HP).
 	$effect(() => {
-		if (track && ayat && featured) fade();
+		if (track && ayat && featured) onSwipe();
 	});
 	// tinggi kartu bisa berubah (huruf dimuat, ukuran huruf Arab diganti): hitung ulang tinggi deretan
 	$effect(() => {

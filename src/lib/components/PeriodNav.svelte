@@ -2,7 +2,7 @@
 	import { fly } from 'svelte/transition';
 	import Icon from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
-	import { addDays, dateKey, formatMonthYear } from '#lib/date.ts';
+	import { addDays, dateKey, formatMonthYear, dateFormat } from '#lib/date.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 
 	/**
@@ -64,11 +64,11 @@
 	// mode month
 	const viewYear = $derived(view.getFullYear());
 	const shownMonth = $derived(new Date(today.getFullYear(), today.getMonth() + offset, 1));
-	const monthShort = $derived(Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(locale(), { month: 'short' }).format(new Date(2024, i, 1)).replace('.', '')));
+	const monthShort = $derived(Array.from({ length: 12 }, (_, i) => dateFormat(locale(), { month: 'short' }).format(new Date(2024, i, 1)).replace('.', '')));
 	const monthOffset = (y: number, m: number) => (y - today.getFullYear()) * 12 + (m - today.getMonth());
 
 	// mode day
-	const WD = $derived(Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
+	const WD = $derived(Array.from({ length: 7 }, (_, i) => dateFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
 	const cells = $derived.by(() => {
 		const lead = (view.getDay() + 6) % 7;
 		const n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();

@@ -13,7 +13,7 @@
 	import { nextPrayer } from '#lib/prayer.ts';
 	import { clock, ibadahPrefs, schedule, settings } from '#lib/state/app.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
-	import { TOUR_FULL, TOUR_SHORT, type TourMode } from '#lib/tour.ts';
+	import { TOUR_FULL, TOUR_SHORT, tourSteps, type TourMode } from '#lib/tour.ts';
 
 	/**
 	 * Perkenalan layar penuh saat aplikasi pertama dibuka: bahasa, isi aplikasi, ibadah yang mau dijaga,
@@ -119,7 +119,7 @@
 	function startTour() {
 		tour.start();
 		// pilihan singkat/lengkap sudah dibuat di sini, jadi layar pilihan di tour dilewati
-		tour.choose(mode);
+		tour.choose(mode, tourSteps(mode));
 	}
 
 	// Halaman di belakang tidak bisa difokus atau digulir selama onboarding terbuka.

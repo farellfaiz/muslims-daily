@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
-	import { dateKey } from '#lib/date.ts';
+	import { dateKey, dateFormat } from '#lib/date.ts';
 	import { PRAYERS } from '#lib/prayer.ts';
 	import { isUdzur, type TrackerData } from '#lib/tracker.ts';
 	import { quranAmount, sunnahDone, type IbadahKey, type IbadahLog, type IbadahPrefs, type PageStarts } from '#lib/ibadah.ts';
@@ -36,12 +36,12 @@
 		const n = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
 		return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => new Date(base.getFullYear(), base.getMonth(), i + 1))] as (Date | null)[];
 	});
-	const title = $derived(new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(base));
+	const title = $derived(dateFormat(locale(), { month: 'long', year: 'numeric' }).format(base));
 	// versi ringkas untuk baris bersama judul: "Desember", tahun ditulis bila bukan tahun ini
 	const shortTitle = $derived(
-		new Intl.DateTimeFormat(locale(), base.getFullYear() === today.getFullYear() ? { month: 'long' } : { month: 'short', year: 'numeric' }).format(base)
+		dateFormat(locale(), base.getFullYear() === today.getFullYear() ? { month: 'long' } : { month: 'short', year: 'numeric' }).format(base)
 	);
-	const WD = $derived(Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
+	const WD = $derived(Array.from({ length: 7 }, (_, i) => dateFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
 
 	const prayed = (k: string) => PRAYERS.filter((p) => tracker.logs[k]?.[p.key]).length;
 	const dots = (k: string) => {
@@ -74,7 +74,7 @@
 		if (on('sedekah') && d?.sedekah !== undefined) items.push({ tone: 'teal', text: d.sedekah ? tr(`Sedekah ${rupiah(d.sedekah)}`, `Charity ${rupiah(d.sedekah)}`) : tr('Sedekah', 'Charity') });
 		return items;
 	});
-	const pickedLabel = $derived(pickedDate ? new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(pickedDate) : '');
+	const pickedLabel = $derived(pickedDate ? dateFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(pickedDate) : '');
 </script>
 
 <div class="mh" class:compact={!!head}>

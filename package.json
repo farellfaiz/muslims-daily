@@ -1,6 +1,6 @@
 {
   "name": "muslims-daily",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "PWA pendamping ibadah harian: jadwal salat, tracker salat, dan kumpulan doa. Ringan, cepat, bisa offline.",
   "author": "Farell Faiz Firmansyah",
@@ -11,9 +11,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "vite build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",

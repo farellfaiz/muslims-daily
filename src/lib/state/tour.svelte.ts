@@ -1,4 +1,4 @@
-import { tourSteps, type TourMode } from '#lib/tour.ts';
+import type { TourMode, TourStep } from '#lib/tour.ts';
 import { Persisted } from './persisted.svelte.ts';
 
 /** Sudah pernah ditawari tour (dimulai atau ditolak), supaya tawaran tidak muncul lagi. */
@@ -16,13 +16,17 @@ class Tour {
 	choosing = $state(false);
 	mode = $state<TourMode>('short');
 	step = $state(0);
+	/** Langkah tour terpilih. Diisi pemanggil choose() (Tour.svelte, Onboarding) supaya teks semua langkah
+	 * di #lib/tour.ts tidak ikut terunduh di setiap halaman. */
+	steps = $state.raw<TourStep[]>([]);
 
+	/** Belum pernah ditawari onboarding. Sudah bisa dibaca sejak awal (tidak menunggu ready). */
+	get fresh() {
+		return !seen.value.offered;
+	}
 	/** Pengguna baru: belum pernah melewati onboarding (dipakai +layout.svelte untuk menampilkannya). */
 	get offer() {
 		return this.ready && !this.active && !seen.value.offered;
-	}
-	get steps() {
-		return tourSteps(this.mode);
 	}
 	get total() {
 		return this.steps.length;
@@ -38,8 +42,9 @@ class Tour {
 		this.choosing = true;
 		this.active = true;
 	}
-	choose(mode: TourMode) {
+	choose(mode: TourMode, steps: TourStep[]) {
 		this.mode = mode;
+		this.steps = steps;
 		this.step = 0;
 		this.choosing = false;
 	}

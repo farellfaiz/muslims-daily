@@ -190,7 +190,12 @@ Keputusan yang pernah dibahas, termasuk yang ditolak, supaya tidak diulang.
 - SvelteKit 3 + Svelte 5, `adapter-static`, `@vite-pwa/sveltekit` (service worker sendiri di `src/service-worker/sw.ts`), `adhan`, Fontsource.
 - Data pengguna di `localStorage` dengan awalan `md:`: `settings`, `tracker`, `doa` (favorit, koleksi, preferensi daftar), `reading`, `backup`, `theme`, `lang`, `dzikir`, `dzikirPrefs`, `quran`, `adzan`, `tour`, `visits`.
 - Logika jadwal, busur hero, tracker, kiblat, hitungan dzikir, cadangan, koleksi, tour, dan latin gaya NU berupa fungsi murni yang diuji dengan Vitest.
-- Anggaran performa: JavaScript yang diunduh **per halaman** paling banyak 100 KB gzip. Saat ini halaman terberat sekitar 70 KB, bagian bersama sekitar 62 KB. Cek dengan `node scripts/js-budget.mjs` setelah `npm run build`.
+- Tes E2E dengan Playwright di build produksi (`npm run test:e2e`), tiga profil: Pixel 7 (Chromium), iPhone 14 (WebKit, mendekati Safari tapi bukan Safari iOS asli), dan desktop. Mencakup onboarding, centang salat, navigasi, tab Laporan, doa dan favorit, tour, serta offline. Waktu dikunci ke 2 Desember 2026 20.30 WIB supaya jadwal selalu sama.
+- Anggaran performa: JavaScript yang diunduh **per halaman** paling banyak 100 KB gzip. Saat ini (v2.0.1) halaman terberat sekitar 88 KB (Beranda), bagian bersama sekitar 63 KB. Cek dengan `node scripts/js-budget.mjs` setelah `npm run build`.
+  - Unduhan precache service worker saat pertama dibuka paling banyak 2 MB (saat ini sekitar 1,4 MB), dicek oleh skrip yang sama. Lambang daerah, bendera, font Arab pilihan, dan isi surat disimpan saat dipakai. HTML tiap doa dan tiap surat tidak di-precache: service worker menyajikan kerangka `/shell` (tanpa SSR) dan halamannya dirender dari `__data.json` yang tersimpan.
+  - Komponen yang jarang tampil tidak ditaruh di layout secara statis: tour, panduan install, dan sesi baca diunduh saat pertama dibutuhkan; panel tab Laporan (Al-Qur'an, Puasa, Sedekah) diunduh terpisah lalu dimuat saat app santai.
+  - Kerja per detik (jam) hanya untuk yang memang berubah tiap detik; hitungan yang menyusuri riwayat (streak) diturunkan dari tanggal.
+  - Font Latin utama dipreload lewat `src/hooks.server.ts`.
   - Data besar tidak ditaruh di JavaScript atau di HTML halaman: teks dzikir (`/data/dzikir.json`), Wirdul Lathif (`/data/wirdul.json`, hanya bila dipilih), ringkasan semua doa (`/data/doa-items.json`, dipakai bersama Semua doa, Favorit, Koleksi), pool doa pilihan beranda (`/data/daily.json`), arti per kata, dan isi Al-Qur'an disajikan sebagai file data.
 - Skor Lighthouse 95 ke atas, dan jalan penuh offline setelah kunjungan pertama.
 

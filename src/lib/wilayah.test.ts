@@ -31,7 +31,7 @@ describe('wilayah', () => {
 		for (const id of OLD_IDS) expect(wilayahById(id), id).toBeDefined();
 		expect(wilayahName(wilayahById('bogor')!)).toBe('Kota Bogor');
 		expect(wilayahById('jakarta')?.kind).toBe('dki');
-		expect(wilayahName(wilayahById('jakarta')!)).toBe('DKI Jakarta');
+		expect(wilayahName(wilayahById('jakarta')!)).toBe('Jakarta');
 	});
 
 	it('kota bawaan sama dengan entri Jakarta', () => {

@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
 	import { tour } from '#lib/state/tour.svelte.ts';
-	import { cardTop, GAP, PAD, spotlight, TOUR_FULL, TOUR_SHORT, type Box } from '#lib/tour.ts';
+	import { cardTop, GAP, PAD, spotlight, TOUR_FULL, TOUR_SHORT, tourSteps, type Box } from '#lib/tour.ts';
 	import { isEn, tr } from '#lib/i18n.svelte.ts';
 
 	// Sorotan: cari elemen langkah ini (pindah halaman dulu bila perlu), gulir ke tengah, lalu ukur terus.
@@ -30,7 +30,8 @@
 	// Pindah halaman oleh tour sendiri ditandai; pindah halaman lain selama tour (tombol Back browser
 	// atau Android) berarti pengguna ingin keluar, jadi tour dihentikan, bukan ditarik balik.
 	let tourNav = false;
-	let lastPath = '';
+	// diisi halaman saat komponen dipasang: komponen ini baru diunduh ketika tour sudah aktif
+	let lastPath = untrack(() => page.url.pathname);
 	$effect(() => {
 		const path = page.url.pathname;
 		if (!untrack(() => tour.active)) {
@@ -172,7 +173,7 @@
 				<button
 					class="opt press"
 					aria-label={tr('Tour singkat: hal-hal utama di Beranda dan navigasi', 'Quick tour: the essentials on Home and navigation')}
-					onclick={() => tour.choose('short')}
+					onclick={() => tour.choose('short', tourSteps('short'))}
 				>
 					<span class="shots" aria-hidden="true">
 						<span class="ph front">
@@ -187,7 +188,7 @@
 				<button
 					class="opt full press"
 					aria-label={tr("Tour lengkap: semua fitur, termasuk sesi baca Al-Qur'an, Laporan, doa, dzikir, dan pengaturan", 'Full tour: every feature, including Quran reading sessions, Report, duas, dhikr, and settings')}
-					onclick={() => tour.choose('full')}
+					onclick={() => tour.choose('full', tourSteps('full'))}
 				>
 					<span class="shots" aria-hidden="true">
 						<span class="ph back l">

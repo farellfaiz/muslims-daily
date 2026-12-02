@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { addDays, dateKey, formatTime, tzLabel } from '#lib/date.ts';
+	import { addDays, dateKey, formatTime, tzLabel, dateFormat } from '#lib/date.ts';
 	import { PRAYERS, nextPrayer, type DayTimes, type PrayerKey } from '#lib/prayer.ts';
 	import { settings, timesForDay, tracker, toast } from '#lib/state/app.svelte.ts';
 	import { canCheck, isComplete, isUdzur, togglePrayer, toggleUdzurDay } from '#lib/tracker.ts';
@@ -35,7 +35,7 @@
 		return timesForDay(day, settings.value);
 	});
 
-	const fmtDay = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }));
+	const fmtDay = $derived(dateFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }));
 	const label = $derived(
 		offset === 0 ? tr('Hari ini', 'Today') : offset === -1 ? tr('Kemarin', 'Yesterday') : day ? fmtDay.format(day) : ''
 	);
