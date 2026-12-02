@@ -20,6 +20,14 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.2.2 (2026-12-02)
+
+### Diubah
+- Tampilan pertama lebih cepat di jaringan lambat: **gaya halaman** ikut dalam halaman, tidak diunduh terpisah.
+
+### Diperbaiki
+- **Bayangan hero** di Beranda tidak lagi hilang sesaat setelah dibuka di iPhone.
+
 ## 2.2.1 (2026-12-02)
 
 ### Diubah

@@ -157,6 +157,8 @@
 </script>
 
 <section class="hero" aria-label={tr('Waktu salat berikutnya', 'Next prayer')} data-tour="hero">
+	<!-- bayangan pintu: elemen sendiri di belakang, lihat .shade -->
+	<span class="shade" aria-hidden="true"></span>
 	<div class="arch">
 		<div class="win" class:loading={!ready} style:--sky={sky.g} style:--stars={sky.stars} style:--sky-ink={sky.ink}>
 			<div class="stars" class:on={sky.stars > 0} aria-hidden="true">
@@ -317,13 +319,33 @@
 <style>
 	.hero {
 		position: relative;
-		/* bayangan tipis mengikuti bentuk pintu (mask), bukan kotaknya */
+		--ogee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V45.6C0 28.9 13 20.2 29 13.2C39 8.8 46 5.3 50 0C54 5.3 61 8.8 71 13.2C87 20.2 100 28.9 100 45.6V100Z'/%3E%3C/svg%3E");
+	}
+	/* Bayangan tipis mengikuti bentuk pintu, bukan kotaknya. Digambar oleh siluet pintu tersendiri di belakang
+	   .arch, bukan filter pada .hero: Safari iOS berhenti menggambar filter begitu animasi di dalamnya (bintang,
+	   bulan) dikerjakan GPU, sehingga bayangannya hilang sesaat setelah halaman tampil. Siluet ini tanpa isi
+	   beranimasi, jadi bayangannya tetap. */
+	.shade {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 456px;
 		filter: drop-shadow(0 10px 14px rgb(34 56 79 / 0.16)) drop-shadow(0 2px 3px rgb(34 56 79 / 0.08));
+		pointer-events: none;
+	}
+	.shade::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--arch);
+		-webkit-mask: var(--ogee) 0 0/100% 100% no-repeat;
+		mask: var(--ogee) 0 0/100% 100% no-repeat;
+		border-radius: 0 0 26px 26px;
 	}
 	/* Hero mengambil bentuk ikon aplikasi: pintu lengkung bawang navy, matahari peach, bukit krem. */
 	/* pintu ditinggikan 56px untuk lantai info; titik kubah di path diskalakan supaya bentuk kubahnya tetap */
 	.arch {
-		--ogee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V45.6C0 28.9 13 20.2 29 13.2C39 8.8 46 5.3 50 0C54 5.3 61 8.8 71 13.2C87 20.2 100 28.9 100 45.6V100Z'/%3E%3C/svg%3E");
 		position: relative;
 		height: 456px;
 		background: var(--arch);

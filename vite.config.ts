@@ -19,7 +19,10 @@ export default defineConfig({
 				adapter: adapter({ fallback: '404.html' }),
 				// Path aset absolut (/_app/...), supaya kerangka /shell yang disajikan service worker di URL
 				// bertingkat (mis. /doa/kategori/slug) tetap menemukan JS dan CSS-nya.
-				paths: { relative: false }
+				paths: { relative: false },
+				// CSS halaman ditanam langsung di HTML, bukan file terpisah. Tanpa ini Beranda menunggu sembilan
+				// file CSS (termasuk milik onboarding) sebelum boleh tampil: di 4G lambat menahan LCP ~0,7 dtk.
+				inlineStyleThreshold: 25_000
 			},
 			{
 				// Service worker ditulis sendiri (src/service-worker/sw.ts) supaya bisa menangani
