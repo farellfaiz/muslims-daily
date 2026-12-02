@@ -64,6 +64,10 @@
 	--r-lg: 26px;
 	--r-md: 18px;
 	--r-sm: 12px;
+	/* Bayangan dan efek kaca: jangan pasang filter (drop-shadow, blur) pada pembungkus yang berisi animasi atau
+	   mask. Safari iOS berhenti menggambar filter itu begitu animasi di dalamnya dikerjakan GPU (bayangan hero
+	   sempat hilang karena ini, v2.2.2). Gambar efeknya di elemen tersendiri tanpa isi beranimasi (lihat .shade
+	   di Hero.svelte). Untuk backdrop-filter, latar elemen harus sudah cukup pekat tanpa blur. */
 	--shadow: 0 1px 0 rgba(34, 56, 79, 0.04), 0 10px 30px -18px rgba(34, 56, 79, 0.35);
 	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
