@@ -394,7 +394,7 @@
 		width: 1.2em;
 		height: 1.2em;
 		margin: 0 0.04em;
-		vertical-align: -0.36em;
+		vertical-align: 0.12em; /* garis dasar angka di dalam medali; tengah lingkaran jatuh di badan huruf */
 		cursor: pointer;
 	}
 	.end :global(svg) {

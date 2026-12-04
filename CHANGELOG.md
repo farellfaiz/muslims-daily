@@ -32,6 +32,7 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 ### Diubah
 - Di mode Mushaf, **sesi baca** tampil di tab Al-Qur'an, dan halaman yang dibalik ikut tercatat.
 - Label **Menuju** di kartu Beranda turun sedikit, tidak mepet lengkung bukit.
+- Tombol **Cek update** di kartu Tentang kini berlatar putih.
 
 ## 2.3.3 (2026-12-04)
 

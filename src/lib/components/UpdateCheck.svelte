@@ -204,7 +204,8 @@
 		overflow: hidden;
 	}
 	.act:not(.go) {
-		background: var(--navy-soft);
+		background: var(--card);
+		box-shadow: inset 0 0 0 1px var(--line);
 	}
 	.act:disabled {
 		cursor: default;
