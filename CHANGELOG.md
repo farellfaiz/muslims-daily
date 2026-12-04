@@ -20,6 +20,11 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.5.2 (2026-12-04)
+
+### Diperbaiki
+- Geser halaman di **mode Mushaf** di iPhone kini mulus, tidak patah-patah atau tertahan di tengah.
+
 ## 2.5.1 (2026-12-04)
 
 ### Diperbaiki

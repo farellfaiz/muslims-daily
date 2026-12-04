@@ -538,6 +538,7 @@
 					bg={p !== page}
 					{onfit}
 				/>
+				<span class="shade" aria-hidden="true"></span>
 				<span class="cast" aria-hidden="true"></span>
 				{#if p === page}
 					<button class="fsx press" data-exit aria-label={tr('Keluar dari layar penuh', 'Exit full screen')} tabindex={full ? 0 : -1}>
@@ -764,8 +765,22 @@
 	.leaf.on {
 		visibility: visible;
 	}
+	/* Peredup halaman bawah dan bayangan tepi: masing-masing lapisan sendiri (will-change: opacity), di luar
+	   bingkai halaman yang membulat, supaya opacity-nya berubah tiap frame tanpa menggambar ulang teks Arab
+	   (dulu kedua halaman digambar ulang tiap frame, geseran patah-patah di iPhone). Tanpa clip/mask. */
+	.shade {
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		border-radius: 14px;
+		background: var(--shade);
+		opacity: 0;
+		pointer-events: none;
+		will-change: opacity;
+	}
 	/* bayangan di tepi kiri halaman yang sedang terangkat */
 	.cast {
+		will-change: opacity;
 		position: absolute;
 		top: 2%;
 		bottom: 2%;

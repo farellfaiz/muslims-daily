@@ -240,7 +240,6 @@
 			</button>
 		</div>
 	</div>
-	<span class="shade"></span>
 </div>
 
 <style>
@@ -253,14 +252,6 @@
 			0 1px 0 var(--line),
 			0 18px 40px -26px var(--frame-shadow);
 		overflow: hidden;
-	}
-	.shade {
-		position: absolute;
-		inset: 0;
-		z-index: 4;
-		pointer-events: none;
-		opacity: 0;
-		background: var(--shade);
 	}
 	.frame {
 		position: absolute;
