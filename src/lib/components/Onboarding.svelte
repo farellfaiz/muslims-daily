@@ -1,6 +1,6 @@
 <script lang="ts">
 	import LangFlag from '#lib/components/LangFlag.svelte';
-	import { fade } from 'svelte/transition';
+	import { fade, fly } from 'svelte/transition';
 	import { SKY } from './Hero.svelte';
 	import Flame from './Flame.svelte';
 	import IbadahPicker from './IbadahPicker.svelte';
@@ -8,6 +8,7 @@
 	import LocationForm from './LocationForm.svelte';
 	import PlaceBadge from './PlaceBadge.svelte';
 	import ReadViewArt from './ReadViewArt.svelte';
+	import ThemeArt from './ThemeArt.svelte';
 	import ReadViewPreview from './ReadViewPreview.svelte';
 	import { formatTime, tzLabel } from '#lib/date.ts';
 	import { IBADAH, type IbadahPrefs } from '#lib/ibadah.ts';
@@ -102,6 +103,11 @@
 		['light', tr('Terang', 'Light'), 'sun'],
 		['dark', tr('Gelap', 'Dark'), 'moon']
 	]);
+
+	const themeNow = $derived(THEMES.find((t) => t[0] === theme.value.mode) ?? THEMES[0]);
+	const nextTheme = () => (theme.value = { mode: THEMES[(THEMES.indexOf(themeNow) + 1) % THEMES.length][0] });
+	const langNow = $derived(LANGS.find((l) => l.code === lang.value.code) ?? LANGS[0]);
+	const nextLang = () => (lang.value = { code: LANGS[(LANGS.indexOf(langNow) + 1) % LANGS.length].code });
 
 	// Tampilan baca Al-Qur'an: langsung tersimpan saat dipilih, cuplikannya ikut berganti.
 	const VIEWS = $derived([
@@ -231,20 +237,28 @@
 							<p class="lead">{tr('Selamat datang di Muslims Daily, aplikasi yang akan menjadi teman ibadahmu sehari-hari.', 'Welcome to Muslims Daily, the app that will be your daily worship companion.')}</p>
 							<div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
 						</div>
-						<div class="langs" role="group" aria-label={tr('Bahasa', 'Language')}>
-							{#each LANGS as l (l.code)}
-								<button class="lc press" aria-pressed={lang.value.code === l.code} onclick={() => (lang.value = { code: l.code })}>
-									<span class="ab"><LangFlag code={l.code} /></span>
-									<span class="lt"><b>{l.label}</b><small>{l.code === 'id' ? tr('Bahasa Indonesia', 'Indonesian') : tr('Bahasa Inggris', 'English')}</small></span>
-								</button>
-							{/each}
-						</div>
-						<div class="thm" role="radiogroup" aria-label={tr('Tema tampilan', 'Theme')}>
-							{#each THEMES as [m, name, icon] (m)}
-								<button class="tb press" role="radio" aria-checked={theme.value.mode === m} onclick={() => (theme.value = { mode: m })}>
-									<Icon name={icon} size={15} />{name}
-								</button>
-							{/each}
+						<!-- dua kartu toggle: kiri tema, kanan bahasa. Ketuk untuk berganti; titik di pojok menunjukkan pilihan ke berapa -->
+						<div class="langs" role="group" aria-label={tr('Tema dan bahasa', 'Theme and language')}>
+							<button class="lc tg press" onclick={nextTheme} aria-label={tr(`Tema: ${themeNow[1]}. Ketuk untuk ganti`, `Theme: ${themeNow[1]}. Tap to change`)}>
+								<span class="ab th">
+									{#key themeNow[0]}<span class="sw" in:fly={{ y: 10, duration: 260 }} out:fade={{ duration: 120 }}><ThemeArt mode={themeNow[0]} /></span>{/key}
+								</span>
+								<span class="lt">
+									<span class="st">{#key themeNow[0]}<b in:fly={{ y: 8, duration: 240 }} out:fade={{ duration: 100 }}><Icon name={themeNow[2]} size={13} />{themeNow[1]}</b>{/key}</span>
+									<small>{tr('Tema', 'Theme')}</small>
+								</span>
+								<span class="pips" aria-hidden="true">{#each THEMES as t (t[0])}<i class:on={t[0] === themeNow[0]}></i>{/each}</span>
+							</button>
+							<button class="lc tg press" onclick={nextLang} aria-label={tr(`Bahasa: ${langNow.label}. Ketuk untuk ganti`, `Language: ${langNow.label}. Tap to change`)}>
+								<span class="ab">
+									{#key langNow.code}<span class="sw" in:fly={{ y: 10, duration: 260 }} out:fade={{ duration: 120 }}><LangFlag code={langNow.code} /></span>{/key}
+								</span>
+								<span class="lt">
+									<span class="st">{#key langNow.code}<b in:fly={{ y: 8, duration: 240 }} out:fade={{ duration: 100 }}>{langNow.label}</b>{/key}</span>
+									<small>{tr('Bahasa', 'Language')}</small>
+								</span>
+								<span class="pips" aria-hidden="true">{#each LANGS as l (l.code)}<i class:on={l.code === langNow.code}></i>{/each}</span>
+							</button>
 						</div>
 						<div class="trust">
 							<span><Icon name="heart" size={13} />{tr('Tanpa akun', 'No account')}</span>
@@ -757,10 +771,6 @@
 			box-shadow 0.2s var(--ease),
 			background 0.2s var(--ease);
 	}
-	.lc[aria-pressed='true'] {
-		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
-		box-shadow: inset 0 0 0 1.5px var(--navy);
-	}
 	/* bendera dalam kotak bulat; garis tipis di tepi supaya putih bendera tidak menyatu dengan kartu */
 	.ab {
 		position: relative;
@@ -769,8 +779,6 @@
 		height: 32px;
 		border-radius: 10px;
 		overflow: hidden;
-		opacity: 0.6;
-		transition: opacity 0.2s;
 	}
 	.ab::after {
 		content: '';
@@ -778,9 +786,6 @@
 		inset: 0;
 		border-radius: inherit;
 		box-shadow: inset 0 0 0 1px var(--line-strong);
-	}
-	.lc[aria-pressed='true'] .ab {
-		opacity: 1;
 	}
 	.lt {
 		min-width: 0;
@@ -799,34 +804,70 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	/* tema: tiga tombol sejajar, gaya sama dengan kartu bahasa */
-	.thm {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 8px;
-		margin-top: 10px;
+	/* kartu toggle tema dan bahasa */
+	.tg {
+		position: relative;
+		padding-right: 22px;
 	}
-	.tb {
+	.ab.th {
+		opacity: 1;
+		background: var(--sunk);
+	}
+	.ab.th::after {
+		display: none;
+	}
+	.sw {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+	}
+	/* gambar pintu tema: lengkungnya kira-kira selebar kotak */
+	.th .sw :global(svg) {
+		position: absolute;
+		left: 50%;
+		top: 3px;
+		width: 52px;
+		max-width: none;
+		translate: -50% 0;
+	}
+	.ab:not(.th) .sw > :global(*) {
+		width: 100%;
+		height: 100%;
+	}
+	.st {
+		position: relative;
+		display: grid;
+		height: 20px;
+	}
+	.st b {
+		grid-area: 1 / 1;
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		height: 40px;
-		border-radius: 13px;
-		background: var(--card);
-		box-shadow: inset 0 0 0 1px var(--line);
-		font-size: 13px;
-		font-weight: 700;
-		color: var(--ink2);
-		transition:
-			box-shadow 0.2s var(--ease),
-			background 0.2s var(--ease),
-			color 0.2s var(--ease);
+		gap: 5px;
+		white-space: nowrap;
 	}
-	.tb[aria-checked='true'] {
-		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
-		box-shadow: inset 0 0 0 1.5px var(--navy);
-		color: var(--navy);
+	.pips {
+		position: absolute;
+		top: 9px;
+		right: 9px;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+	.pips i {
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: var(--line-strong);
+		transition:
+			background 0.2s,
+			height 0.25s var(--ease);
+	}
+	.pips i.on {
+		height: 10px;
+		border-radius: 2px;
+		background: var(--navy);
 	}
 	.trust {
 		display: flex;

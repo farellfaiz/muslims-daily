@@ -29,7 +29,7 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 - **Layar penuh** lewat tombol di bilah atas, keluar lewat tombol di pojok halaman.
 - **Pilih halaman** lewat judul atau nomor halaman, dari nomor, surat, juz, atau bookmark.
 - **Onboarding** punya langkah baru untuk memilih Scroll atau Mushaf, lengkap dengan cuplikan Al-Fatihah.
-- Langkah sambutan onboarding kini bisa memilih **tema**: Device, Terang, atau Gelap.
+- Sambutan onboarding: **tema dan bahasa** jadi dua kartu toggle, ketuk untuk ganti Device, Terang, Gelap.
 - **Tour lengkap** menyesuaikan tampilan baca: di mode Mushaf, langkah Al-Qur'an menjelaskan halaman mushaf.
 
 ### Diubah
