@@ -20,6 +20,18 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.4.0 (2026-12-04)
+
+### Baru
+- **Mode Mushaf**: satu layar satu halaman mushaf Madinah, dibalik dengan geser ke kanan.
+- Pilih tampilan **Gulir atau Mushaf** lewat ikon pengaturan, pilihannya tersimpan.
+- Ketuk ayat di mode Mushaf untuk **terjemahan**, Latin, per kata, mulai baca, bookmark, dan salin.
+- **Layar penuh** lewat tombol di bilah atas, keluar lewat tombol di pojok halaman.
+- **Pilih halaman** lewat judul atau nomor halaman, dari nomor, surat, juz, atau bookmark.
+
+### Diubah
+- Di mode Mushaf, **sesi baca** tampil di tab Al-Qur'an, dan halaman yang dibalik ikut tercatat.
+
 ## 2.3.3 (2026-12-04)
 
 ### Diperbaiki

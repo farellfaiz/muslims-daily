@@ -17,6 +17,13 @@ class BacaUI {
 	sheet = $state(false);
 	/** "Selesai di ayat ini": batas akhir rentang yang dipilih dari menu ayat */
 	endAt = $state<{ s: number; a: number } | null>(null);
+	/** mode Mushaf sedang layar penuh: navigasi bawah ikut keluar layar */
+	full = $state(false);
+	/**
+	 * Mode Mushaf: sesi baca dilebur ke tab Al-Qur'an di navigasi (cincin target + waktu), bukan bilah di atasnya.
+	 * Diisi halaman Mushaf selama terbuka: jumlah hari ini (termasuk sesi) dan target.
+	 */
+	ring = $state<{ amount: number; goal: number } | null>(null);
 }
 export const bacaUI = new BacaUI();
 

@@ -479,3 +479,10 @@ svg.i {
 		scroll-behavior: auto !important;
 	}
 }
+
+/* Mode Mushaf: satu layar = satu halaman, dokumen tidak ikut tergulir atau memantul. */
+html.mushaf-on,
+html.mushaf-on body {
+	overflow: hidden;
+	overscroll-behavior: none;
+}

@@ -118,3 +118,23 @@ export function cleanTanda(raw: unknown): Tanda[] {
 	}
 	return out;
 }
+
+/** Tambah beberapa ayat sekaligus (mis. satu halaman mushaf yang dibalik); sama dengan addVerse berulang. */
+export function addVerses(sess: BacaSession, keys: string[]): BacaSession {
+	if (!sess.active) return sess;
+	const add = keys.filter((k, i) => !sess.verses.includes(k) && keys.indexOf(k) === i);
+	return add.length ? { ...sess, verses: [...sess.verses, ...add] } : sess;
+}
+
+/**
+ * Ayat di satu halaman mushaf yang dihitung dibaca dalam sesi: semua ayat halaman itu sampai `upto` (bila ada),
+ * tanpa ayat sebelum ayat awal sesi (bekas lompatan ke ayat tujuan, sama seperti di layar gulir).
+ */
+export function pageSessionKeys(items: [number, number][], sess: BacaSession, upto?: { s: number; a: number }): string[] {
+	const first = sess.verses[0] ? parseV(sess.verses[0]) : null;
+	const before = (s: number, a: number, t: [number, number]) => s < t[0] || (s === t[0] && a < t[1]);
+	return items
+		.filter(([s, a]) => !(first && before(s, a, first) && items.some(([x, y]) => x === first[0] && y === first[1])))
+		.filter(([s, a]) => !upto || !before(upto.s, upto.a, [s, a]))
+		.map(([s, a]) => vkey(s, a));
+}

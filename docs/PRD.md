@@ -157,6 +157,7 @@ Keputusan yang pernah dibahas, termasuk yang ditolak, supaya tidak diulang.
 | Pulihkan cadangan | Gabung catatan salat, favorit, koleksi | Timpa seluruh data | Memulihkan di HP yang sudah dipakai tidak boleh menghapus data baru |
 | Koreksi jadwal | Per salat, per menit, maks 30 | Satu geser untuk semua salat | Selisih dengan masjid biasanya tidak sama di tiap salat |
 | Dzikir | Penghitung ketuk, satu halaman bergulir | Satu bacaan per layar | Mudah melihat urutan dan melompat |
+| Mode Mushaf Al-Qur'an | Satu layar = satu halaman Madinah, satu rute `/quran/mushaf?p=`, huruf dipadatkan per halaman (min 16 px), balik halaman ikut jari (transform/opacity) | 604 rute prerender; slider halaman; ketuk layar untuk sembunyi bilah | 604 HTML menambah ~60 MB unduhan deploy; slider dan ketuk tersembunyi membingungkan pengguna awam dan bentrok dengan ketuk ayat |
 | Kiblat | Piringan berputar, penunjuk tetap | Jarum berputar di atas piringan diam | Sama dengan kompas fisik |
 | Label "Draf" di konten | Tidak ada label draf; yang disusun sendiri disebut di kredit ("disusun Muslims Daily") | Label "Draf, belum diverifikasi" di tiap doa dan kartu | Pemilik tidak ingin peringatan di UI; kejujuran tetap lewat keterangan sumber |
 | Arti per kata hadis | Tidak ditampilkan | Draf susunan AI dengan label draf | Tidak ada sumber terbuka; lebih baik tidak ada daripada tidak bersumber |

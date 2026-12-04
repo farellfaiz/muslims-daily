@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { onDestroy, tick } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
 	import ReadBar from '#lib/components/ReadBar.svelte';
 	import ReadOpts from '#lib/components/ReadOpts.svelte';
+	import ReadView from '#lib/components/ReadView.svelte';
+	import { loadPageStarts } from '#lib/halaman.ts';
+	import { halHref } from '#lib/mushaf.ts';
+	import { pageOf } from '#lib/ibadah.ts';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import Words from '#lib/components/Words.svelte';
 	import { BISMILLAH, TAAWUDZ, TEMPAT_EN, arabicNum, quranText, hasBismillah, juzOf, juzStarts } from '#lib/quran.ts';
@@ -199,11 +203,24 @@
 		};
 	});
 
+	// Tampilan Mushaf dipilih: semua tautan surat (daftar, juz, Lanjut baca, Ayat hari ini) diteruskan ke halaman
+	// mushaf yang memuat ayat tujuan. Selama itu layar ini tidak menggambar apa pun, supaya tidak berkedip.
+	let stay = $state(false);
+	const leaving = $derived(opt.view === 'mushaf' && !stay);
+	function toMushaf(n: number, a: number, baca = false) {
+		loadPageStarts().then(
+			(st) => goto(halHref(pageOf(st, n, a), n, a, baca), { replaceState: true }),
+			() => (stay = true)
+		);
+	}
+	const pickView = (v: 'gulir' | 'mushaf') => v === 'mushaf' && toMushaf(s.n, current);
+
 	// Lompat ke #a<nomor> (dari "Lanjutkan membaca", daftar juz, atau pencarian) setelah navigasi selesai.
 	// ?baca=1 (dari "Lanjut baca" di Beranda): langsung memulai sesi dari ayat tujuan.
 	afterNavigate(async ({ to }) => {
 		const m = to?.url.hash.match(/^#a(\d+)$/);
 		const a = m ? Number(m[1]) : 1;
+		if (leaving) return toMushaf(s.n, a, to?.url.searchParams.get('baca') === '1');
 		if (to?.url.searchParams.get('baca') === '1') {
 			if (tracked && !bacaSesi.value.active && data.isi) mulaiBaca(s.n, a);
 			const u = new URL(location.href);
@@ -227,7 +244,9 @@
 	/>
 </svelte:head>
 
+{#if !leaving}
 <ReadBar fallback="/quran" />
+<div class="view"><ReadView onpick={pickView} /></div>
 
 <!-- Kepala surat ala mushaf cetak: nama Arab di kartus berujung lancip, medali bintang kiri = nomor surat,
 	kanan = jumlah ayat. Basmalah/ta'awudz ada di atas ayat 1, dipisah pil "Pilih ayat". -->
@@ -407,8 +426,12 @@
 		</a>
 	{/if}
 </nav>
+{/if}
 
 <style>
+	.view {
+		margin-top: 10px;
+	}
 	/* kepala surat ala mushaf: gradasi biru lembut, kartus terang berujung lancip, pita ornamen di dasar */
 	.head {
 		position: relative;

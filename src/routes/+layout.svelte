@@ -57,7 +57,7 @@
 	// Mulai setelah halaman selesai dimuat, lalu satu rute per jeda santai: memuat delapan sekaligus
 	// menjadi satu tugas panjang di thread utama tepat saat halaman pertama baru tampil.
 	onMount(() => {
-		const ROUTES = ['/', '/tracker', '/quran', '/doa', '/lainnya', '/quran/[n]', '/dzikir', '/kiblat'] as const;
+		const ROUTES = ['/', '/tracker', '/quran', '/doa', '/lainnya', '/quran/[n]', '/quran/mushaf', '/dzikir', '/kiblat'] as const;
 		const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 300));
 		let stopped = false;
 		let i = 0;

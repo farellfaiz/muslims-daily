@@ -25,7 +25,8 @@
 	});
 
 	const sess = $derived(bacaSesi.value);
-	const onQuran = $derived(page.url.pathname.startsWith('/quran'));
+	// mode Mushaf: sesi tampil di tab Al-Qur'an navigasi (BottomNav), bukan bilah ini, supaya halaman tidak makin pendek
+	const onQuran = $derived(page.url.pathname.startsWith('/quran') && page.url.pathname !== '/quran/mushaf');
 	const show = $derived(sess.active && onQuran);
 	const prefs = $derived(ibadahPrefs.value);
 	const goal = $derived(prefs.quranGoal);

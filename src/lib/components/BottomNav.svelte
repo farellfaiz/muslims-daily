@@ -2,7 +2,8 @@
 	import { navigating, page } from '$app/state';
 	import Icon, { type IconName } from './Icon.svelte';
 	import { tr } from '#lib/i18n.svelte.ts';
-	import { ibadahPrefs } from '#lib/state/app.svelte.ts';
+	import { clock, ibadahPrefs } from '#lib/state/app.svelte.ts';
+	import { clockText } from '#lib/baca.ts';
 	import { bacaSesi, bacaUI, mulaiBaca } from '#lib/state/baca.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
 	import { update } from '#lib/state/update.svelte.ts';
@@ -24,8 +25,16 @@
 	// Di halaman surat (bila Al-Qur'an dicatat dan belum ada sesi): tab Quran menjadi tombol "Mulai baca".
 	// Empat tab lain tetap ada; ketuk memulai sesi dari ayat di garis baca, bukan berpindah halaman.
 	const goMode = $derived(
-		/^\/quran\/\d+/.test(path) && !!bacaUI.at && !bacaSesi.value.active && ibadahPrefs.value.setup && ibadahPrefs.value.tracked.includes('quran')
+		/^\/quran\/(\d+|mushaf)/.test(path) && !!bacaUI.at && !bacaSesi.value.active && ibadahPrefs.value.setup && ibadahPrefs.value.tracked.includes('quran')
 	);
+	// Mode Mushaf: sesi baca dilebur ke tab ini (cincin target + waktu, ketuk = selesai), supaya halaman mushaf
+	// tidak makin pendek oleh bilah sesi. Layar penuh: navigasi ikut keluar layar.
+	const onHal = $derived(path === '/quran/mushaf');
+	const sessMode = $derived(onHal && bacaSesi.value.active && !!bacaUI.ring);
+	const ring = $derived(bacaUI.ring ?? { amount: 0, goal: 0 });
+	const ringReached = $derived(ring.goal > 0 && ring.amount >= ring.goal);
+	const elapsed = $derived(sessMode ? clockText((clock.now?.getTime() ?? Date.now()) - bacaSesi.value.start) : '');
+	const away = $derived(onHal && bacaUI.full);
 	// Cincin progres offline di ikon Lainnya (halaman Penyimpanan ada di sana): saat mengunduh inti aplikasi atau
 	// menyimpan semua surat, lalu teal sebentar saat selesai. Titik: kabar "Siap dipakai tanpa internet" belum
 	// dilihat di Lainnya. Tidak ditampilkan di tab Lainnya sendiri, karena kartunya sudah ada di halaman itu.
@@ -47,6 +56,11 @@
 				: undefined
 	);
 	const startHere = (e: MouseEvent) => {
+		if (sessMode) {
+			e.preventDefault();
+			bacaUI.sheet = true;
+			return;
+		}
 		if (!goMode || !bacaUI.at) return;
 		e.preventDefault();
 		mulaiBaca(bacaUI.at.s, bacaUI.at.a);
@@ -62,8 +76,8 @@
 	lebar atau flex-grow. Dengan begitu animasinya dijalankan GPU dan tetap mulus walau halaman baru
 	sedang dipasang di thread utama.
 -->
-<nav aria-label={tr('Navigasi utama', 'Main navigation')} data-tour="nav" style:--ai={activeIdx} style:--grow={activeIdx < 0 ? 1 : 2.4}>
-	<span class="pill" class:hide={activeIdx < 0} class:gold={goMode} aria-hidden="true"></span>
+<nav aria-label={tr('Navigasi utama', 'Main navigation')} data-tour="nav" class:away inert={away} style:--ai={activeIdx} style:--grow={activeIdx < 0 ? 1 : sessMode ? 3.3 : 2.4}>
+	<span class="pill" class:hide={activeIdx < 0} class:gold={goMode || sessMode} aria-hidden="true"></span>
 	{#each items as it, i (it.href)}
 		<a
 			href={it.href}
@@ -72,9 +86,34 @@
 			style:--on={i === activeIdx ? 1 : 0}
 			style:--after={activeIdx >= 0 && i > activeIdx ? 1 : 0}
 			onclick={it.href === '/quran' ? startHere : undefined}
-			aria-label={it.href === '/quran' && goMode ? tr('Mulai baca, track progress', 'Start reading, track progress') : it.href === '/lainnya' ? moreLabel : undefined}
+			aria-label={it.href === '/quran' && sessMode
+				? tr(`Sesi baca ${elapsed}, ${ring.amount} dari ${ring.goal}. Ketuk untuk selesai`, `Reading session ${elapsed}, ${ring.amount} of ${ring.goal}. Tap to finish`)
+				: it.href === '/quran' && goMode
+					? tr('Mulai baca, track progress', 'Start reading, track progress')
+					: it.href === '/lainnya'
+						? moreLabel
+						: undefined}
 		>
-			{#if it.href === '/quran' && goMode}
+			{#if it.href === '/quran' && sessMode}
+				<span class="c"
+					><span class="go"
+						><span class="rg"
+							><svg viewBox="0 0 36 36" aria-hidden="true"
+								><circle class="t" cx="18" cy="18" r="15" /><circle
+									class="r"
+									cx="18"
+									cy="18"
+									r="15"
+									pathLength="100"
+									stroke-dasharray="{(ring.goal ? Math.min(1, ring.amount / ring.goal) : 1) * 100} 100"
+								/></svg
+							><i class="num">{ring.goal ? `${ring.amount}/${ring.goal}` : ring.amount}</i></span
+						><span class="gt"
+							><b class="num">{elapsed}</b><small>{ringReached ? tr('Target tercapai', 'Goal reached') : tr('Ketuk untuk selesai', 'Tap to finish')}</small></span
+						></span
+					></span
+				>
+			{:else if it.href === '/quran' && goMode}
 				<span class="c"><span class="go" data-tour="mulai-baca"><span class="pl"><Icon name="play" size={12} /></span><span class="gt"><b>{tr('Mulai baca', 'Start reading')}</b><small>Track progress</small></span></span></span>
 			{:else}
 				<span class="c"
@@ -119,8 +158,45 @@
 		padding: 7px;
 		box-shadow: 0 18px 40px -16px var(--nav-shadow);
 		view-transition-name: bottom-nav;
+		transition: transform 0.35s var(--ease);
 		/* 100cqw di dalam nav = lebar isi nav, dasar hitungan posisi tab */
 		container-type: inline-size;
+	}
+	nav.away {
+		transform: translateX(-50%) translateY(calc(100% + 14px + var(--safe-b) + 10px));
+	}
+	/* cincin target sesi baca (mode Mushaf) */
+	.rg {
+		position: relative;
+		width: 30px;
+		height: 30px;
+		flex: none;
+	}
+	.rg svg {
+		width: 100%;
+		height: 100%;
+		rotate: -90deg;
+	}
+	.rg circle {
+		fill: none;
+		stroke-width: 3;
+	}
+	.rg .t {
+		stroke: color-mix(in srgb, var(--gold) 25%, transparent);
+	}
+	.rg .r {
+		stroke: var(--gold);
+		stroke-linecap: round;
+		transition: stroke-dasharray 0.6s var(--ease);
+	}
+	.rg i {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		font-style: normal;
+		font-size: 9px;
+		font-weight: 800;
 	}
 	.pill,
 	a {

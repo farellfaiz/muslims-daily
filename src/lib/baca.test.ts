@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addVerse, clockText, daysAgo, emptySession, expand, hasTanda, nextVerse, segments, startSession, toggleTanda } from './baca.ts';
+import { addVerse, addVerses, clockText, daysAgo, emptySession, expand, hasTanda, nextVerse, pageSessionKeys, segments, startSession, toggleTanda } from './baca.ts';
 
 describe('sesi baca', () => {
 	it('mulai dari ayat yang sedang dibaca dan mengumpulkan ayat tanpa duplikat', () => {
@@ -69,5 +69,29 @@ describe('ayat tersimpan di cadangan', () => {
 			{ s: 2, a: 255, at: 9 },
 			{ s: 17, a: 3, at: 5 }
 		]);
+	});
+});
+
+describe('sesi baca di mode Mushaf', () => {
+	const page: [number, number][] = [
+		[2, 1],
+		[2, 2],
+		[2, 3],
+		[2, 4],
+		[2, 5]
+	];
+	it('menambah satu halaman sekaligus tanpa duplikat', () => {
+		const s = addVerses(startSession(0, 2, 1), ['2:1', '2:2', '2:2', '2:3']);
+		expect(s.verses).toEqual(['2:1', '2:2', '2:3']);
+		const off = emptySession();
+		expect(addVerses(off, ['1:1'])).toBe(off);
+	});
+	it('ayat sebelum ayat awal sesi di halaman yang sama tidak dihitung', () => {
+		expect(pageSessionKeys(page, startSession(0, 2, 3))).toEqual(['2:3', '2:4', '2:5']);
+		// halaman lain: semua ayat
+		expect(pageSessionKeys(page, startSession(0, 1, 7))).toEqual(['2:1', '2:2', '2:3', '2:4', '2:5']);
+	});
+	it('"Selesai di ayat ini" berhenti di ayat itu', () => {
+		expect(pageSessionKeys(page, startSession(0, 2, 2), { s: 2, a: 4 })).toEqual(['2:2', '2:3', '2:4']);
 	});
 });

@@ -41,6 +41,8 @@ export interface ReadingPrefs {
 	size: number;
 	/** pilihan tampilan juga dibuka di bilah lengket surat saat bilah atas sudah tergulir (bawaan: tertutup) */
 	opts: boolean;
+	/** tampilan baca Al-Qur'an: gulir per surat, atau mushaf (satu layar = satu halaman Madinah) */
+	view: 'gulir' | 'mushaf';
 }
 
 export const settings = new Persisted<Settings>('settings', {
@@ -74,7 +76,7 @@ export const doaPrefs = new Persisted<DoaPrefs>('doa', {
 export const AR_SIZE = { def: 30, min: 22, max: 46, step: 3 } as const;
 export const clampArSize = (n: number) => Math.min(AR_SIZE.max, Math.max(AR_SIZE.min, Math.round(n)));
 
-export const reading = new Persisted<ReadingPrefs>('reading', { lat: true, tr: true, wbw: false, size: AR_SIZE.def, opts: false });
+export const reading = new Persisted<ReadingPrefs>('reading', { lat: true, tr: true, wbw: false, size: AR_SIZE.def, opts: false, view: 'gulir' });
 
 /** Posisi terakhir membaca Al-Qur'an: surat dan ayat (0 = belum pernah). */
 export const quranLast = new Persisted<{ s: number; a: number }>('quran', { s: 0, a: 0 });
