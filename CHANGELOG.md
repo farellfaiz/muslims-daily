@@ -20,6 +20,12 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.3.4 (2026-12-04)
+
+### Diperbaiki
+- **Cincin mingguan** di Laporan kembali tumbuh melingkar seperti dulu, tapi lebih mulus di HP.
+- Saat cek update, hanya **panah melingkar** di ikon yang berputar, jarum jamnya diam.
+
 ## 2.3.3 (2026-12-04)
 
 ### Diperbaiki
