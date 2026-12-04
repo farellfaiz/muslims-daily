@@ -141,6 +141,39 @@ const S = {
 		bodyEn: 'Tap Start reading to track progress. Verses you pass during the session are counted, then save them to your Report when you finish.',
 		optional: true
 	},
+	mushaf: {
+		route: '/quran/mushaf',
+		target: 'mushaf',
+		title: 'Mode Mushaf',
+		body: 'Satu layar satu halaman, seperti mushaf cetak. Geser ke kanan buat halaman berikutnya, lalu tap ayat mana pun buat lihat terjemahan, bookmark, atau mulai baca dari situ.',
+		titleEn: 'Mushaf mode',
+		bodyEn: 'One page per screen, like a printed mushaf. Swipe right for the next page, and tap any verse for its translation, a bookmark, or to start reading from there.'
+	},
+	pilihHalaman: {
+		route: '/quran/mushaf',
+		target: 'pilih-halaman',
+		title: 'Pilih halaman',
+		body: 'Tap judul atau nomor halaman di bawah buat lompat ke halaman, surat, juz, atau bookmark.',
+		titleEn: 'Pick a page',
+		bodyEn: 'Tap the title or the page number at the bottom to jump to a page, surah, juz, or bookmark.'
+	},
+	layarPenuh: {
+		route: '/quran/mushaf',
+		target: 'layar-penuh',
+		title: 'Layar penuh',
+		body: 'Sembunyikan bilah atas dan navigasi biar fokus baca. Keluar lewat tombol bulat di pojok halaman.',
+		titleEn: 'Full screen',
+		bodyEn: 'Hide the top bar and navigation to focus on reading. Exit with the round button at the corner of the page.'
+	},
+	sesiHalaman: {
+		route: '/quran/mushaf',
+		target: 'mulai-baca',
+		title: 'Sesi baca',
+		body: 'Tap Mulai baca buat track progress. Halaman yang kamu balik ke depan ikut tercatat, lalu simpan ke Laporan saat Selesai.',
+		titleEn: 'Reading session',
+		bodyEn: 'Tap Start reading to track progress. Pages you turn forward are counted, then save them to your Report when you finish.',
+		optional: true
+	},
 	doa: {
 		route: '/doa',
 		target: 'doa',
@@ -192,6 +225,14 @@ const S = {
 		titleEn: 'Arabic font and display',
 		bodyEn: 'Choose the Arabic font and size, then set light or dark mode and the language.'
 	},
+	tampilanQuran: {
+		route: '/lainnya',
+		target: 'tampilan-quran',
+		title: "Tampilan Al-Qur'an",
+		body: 'Pilih Scroll buat baca per surat dengan terjemahan, atau Mushaf buat satu layar satu halaman. Bisa diganti kapan saja.',
+		titleEn: 'Quran view',
+		bodyEn: 'Pick Scroll to read by surah with translation, or Mushaf for one page per screen. Switch anytime.'
+	},
 	backup: {
 		route: '/lainnya',
 		target: 'backup',
@@ -220,8 +261,15 @@ const S = {
 /** Tour singkat: hal-hal utama saja. */
 export const TOUR_SHORT: TourStep[] = [S.hero, S.catatan, S.ibadah, S.menu, S.nav, S.tour];
 
-/** Tour lengkap: semua fitur satu per satu, dari Beranda, Al-Qur'an, Doa, Dzikir, Laporan, sampai Lainnya. */
-export const TOUR_FULL: TourStep[] = [
+/** Langkah Al-Qur'an per tampilan: layar surat (Scroll) atau halaman mushaf. */
+const QURAN_STEPS = {
+	gulir: [S.surat, S.pilihAyat, S.nomorAyat, S.mulaiBaca],
+	mushaf: [S.mushaf, S.pilihHalaman, S.layarPenuh, S.sesiHalaman]
+} satisfies Record<ReadView, TourStep[]>;
+
+export type ReadView = 'gulir' | 'mushaf';
+
+const full = (view: ReadView): TourStep[] => [
 	S.hero,
 	S.bulan,
 	S.lokasi,
@@ -231,22 +279,25 @@ export const TOUR_FULL: TourStep[] = [
 	S.harian,
 	S.cariSurat,
 	S.quranTab,
-	S.surat,
-	S.pilihAyat,
-	S.nomorAyat,
-	S.mulaiBaca,
+	...QURAN_STEPS[view],
 	S.doa,
 	S.dzikir,
 	S.overview,
 	S.tabIbadah,
 	S.jadwal,
 	S.huruf,
+	S.tampilanQuran,
 	S.backup,
 	S.nav,
 	S.tour
 ];
 
-export const tourSteps = (mode: TourMode) => (mode === 'full' ? TOUR_FULL : TOUR_SHORT);
+/** Tour lengkap: semua fitur satu per satu, dari Beranda, Al-Qur'an, Doa, Dzikir, Laporan, sampai Lainnya.
+ * Langkah Al-Qur'an mengikuti tampilan baca, karena layar surat langsung pindah ke mushaf di mode Mushaf. */
+export const TOUR_FULL: TourStep[] = full('gulir');
+export const TOUR_FULL_MUSHAF: TourStep[] = full('mushaf');
+
+export const tourSteps = (mode: TourMode, view: ReadView = 'gulir') => (mode === 'short' ? TOUR_SHORT : view === 'mushaf' ? TOUR_FULL_MUSHAF : TOUR_FULL);
 
 export interface Box {
 	top: number;

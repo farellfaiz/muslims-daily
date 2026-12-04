@@ -265,7 +265,7 @@
 		</p>
 	</div>
 
-	<div class="blk">
+	<div class="blk" data-tour="tampilan-quran">
 		<div class="label">{tr("Tampilan Al-Qur'an", 'Quran view')}</div>
 		<div class="views" role="radiogroup" aria-label={tr("Tampilan baca Al-Qur'an", 'Quran reading view')}>
 			{#each VIEWS as it (it.v)}

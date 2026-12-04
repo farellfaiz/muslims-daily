@@ -7,32 +7,37 @@
 	import Icon, { type IconName } from './Icon.svelte';
 	import LocationForm from './LocationForm.svelte';
 	import PlaceBadge from './PlaceBadge.svelte';
+	import ReadViewArt from './ReadViewArt.svelte';
+	import ReadViewPreview from './ReadViewPreview.svelte';
 	import { formatTime, tzLabel } from '#lib/date.ts';
 	import { IBADAH, type IbadahPrefs } from '#lib/ibadah.ts';
 	import { ibadahInfo } from '#lib/ibadahMeta.ts';
 	import { LANGS, lang, placeLabel, prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { nextPrayer } from '#lib/prayer.ts';
-	import { clock, ibadahPrefs, schedule, settings } from '#lib/state/app.svelte.ts';
+	import { clock, ibadahPrefs, reading, schedule, settings } from '#lib/state/app.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { TOUR_FULL, TOUR_SHORT, tourSteps, type TourMode } from '#lib/tour.ts';
 
 	/**
 	 * Perkenalan layar penuh saat aplikasi pertama dibuka: bahasa, isi aplikasi, ibadah yang mau dijaga,
-	 * lokasi, lalu ringkasan dan pilihan tour. Langit di pintu berganti tiap langkah dan mataharinya berjalan
+	 * tampilan baca Al-Qur'an, lokasi, lalu ringkasan dan pilihan tour. Langit di pintu berganti tiap langkah dan mataharinya berjalan
 	 * dari Subuh sampai Maghrib; di langkah terakhir langit Maghrib memenuhi bagian atas layar sebagai perayaan.
 	 * Rancangan: design/prototype/onboarding-sambutan.html.
 	 */
-	const SKIES = [SKY.subuh.g, SKY.dhuha.g, SKY.dzuhur.g, SKY.ashar.g, SKY.maghrib.g];
+	// Langkah Al-Qur'an di antara Dzuhur dan Ashar: siang yang mulai hangat.
+	const SKIES = [SKY.subuh.g, SKY.dhuha.g, SKY.dzuhur.g, 'linear-gradient(180deg,#9EC3E6 0%,#D2D8E0 60%,#EDE3D8 100%)', SKY.ashar.g, SKY.maghrib.g];
 	// Posisi matahari tiap langkah, dalam persen ukuran matahari dari titik tengahnya.
 	const SUN = [
 		[-125, 35],
 		[-75, -105],
-		[-15, -150],
-		[95, -80],
+		[-30, -150],
+		[40, -135],
+		[100, -75],
 		[135, 55]
 	];
 	const IBADAH_STEP = 2;
-	const LOCATION_STEP = 3;
+	const QURAN_STEP = 3;
+	const LOCATION_STEP = 4;
 	const LAST = SKIES.length - 1;
 
 	// Bintang dan konfeti ditaruh deterministik (seperti Hero) supaya tidak berubah tiap render.
@@ -91,6 +96,12 @@
 		}
 	]);
 
+	// Tampilan baca Al-Qur'an: langsung tersimpan saat dipilih, cuplikannya ikut berganti.
+	const VIEWS = $derived([
+		{ v: 'gulir' as const, name: 'Scroll', icon: 'list' as IconName, sub: tr('Per surat, dengan terjemahan', 'By surah, with translation') },
+		{ v: 'mushaf' as const, name: 'Mushaf', icon: 'book' as IconName, sub: tr('Satu layar satu halaman', 'One page per screen') }
+	]);
+
 	// Pilihan ibadah dari IbadahPicker (mode tertanam). Disimpan saat lanjut dari langkahnya,
 	// jadi Beranda dan Laporan sudah siap begitu onboarding selesai. Kosong = pilih nanti di Laporan.
 	let draft = $state<IbadahPrefs | null>(null);
@@ -121,7 +132,7 @@
 	function startTour() {
 		tour.start();
 		// pilihan singkat/lengkap sudah dibuat di sini, jadi layar pilihan di tour dilewati
-		tour.choose(mode, tourSteps(mode));
+		tour.choose(mode, tourSteps(mode, reading.value.view));
 	}
 
 	// Halaman di belakang tidak bisa difokus atau digulir selama onboarding terbuka.
@@ -242,6 +253,25 @@
 							<IbadahPicker prefs={ibadahPrefs.value} embedded onchange={(p) => (draft = p)} />
 						</div>
 						{#if draft && !draft.tracked.length}<p class="note">{tr('Boleh dikosongkan. Kamu bisa memilih nanti di halaman Laporan.', 'You can leave this empty and choose later in Report.')}</p>{/if}
+					{:else if step === QURAN_STEP}
+						<h1 class="disp">{tr("Baca Al-Qur'an enaknya gimana?", 'How do you like to read the Quran?')}</h1>
+						<p class="lead">{tr('Pilih tampilan yang paling nyaman buat kamu.', 'Pick the view that feels right for you.')}</p>
+						<div class="rv">
+							<ReadViewPreview view={reading.value.view} />
+						</div>
+						<!-- ubin bergambar, sama dengan Lainnya > Tampilan Al-Qur'an -->
+						<div class="rvo" role="radiogroup" aria-label={tr("Tampilan baca Al-Qur'an", 'Quran reading view')}>
+							{#each VIEWS as it (it.v)}
+								{@const on = reading.value.view === it.v}
+								<button class="rvb press" role="radio" aria-checked={on} onclick={() => (reading.value = { ...reading.value, view: it.v })}>
+									<span class="rva"><ReadViewArt view={it.v} {on} /></span>
+									<span class="rvn"><Icon name={it.icon} size={14} />{it.name}</span>
+									<span class="rvd">{it.sub}</span>
+									<span class="rck" aria-hidden="true"><Icon name="check" size={11} stroke={3} /></span>
+								</button>
+							{/each}
+						</div>
+						<p class="note">{tr('Bisa diganti kapan saja di Lainnya.', 'You can switch anytime in More.')}</p>
 					{:else if step === LOCATION_STEP}
 						<h1 class="disp">{tr('Kamu di mana?', 'Where are you?')}</h1>
 						<p class="lead">{tr('Jadwal salat dan arah kiblat dihitung dari sini.', 'Prayer times and the qibla are calculated from here.')}</p>
@@ -434,7 +464,8 @@
 	}
 	/* langkah ibadah dan lokasi butuh ruang, jadi pintunya mengecil; menyusut lagi saat isinya digulir */
 	.door.s2,
-	.door.s3 {
+	.door.s3,
+	.door.s4 {
 		height: clamp(84px, 15dvh, 124px);
 	}
 	.door.shrunk {
@@ -809,7 +840,87 @@
 		margin-top: 14px;
 	}
 
-	/* ---------- langkah 5: perayaan + ringkasan ---------- */
+	/* langkah Al-Qur'an: cuplikan besar, dua pilihan di bawahnya */
+	.rv {
+		margin-top: 14px;
+	}
+	.rvo {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		margin-top: 10px;
+	}
+	/* sama dengan ubin tema dan tampilan di Lainnya */
+	.rvb {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		padding: 9px 8px 10px;
+		border-radius: 16px;
+		border: 1px solid var(--line);
+		background: var(--sunk);
+		color: var(--ink2);
+		transition:
+			border-color 0.25s var(--ease),
+			background 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			color 0.25s var(--ease);
+	}
+	.rvb[aria-checked='true'] {
+		background: var(--card);
+		border-color: var(--navy);
+		box-shadow:
+			0 0 0 1px var(--navy),
+			var(--shadow);
+		color: var(--ink);
+	}
+	.rva {
+		width: 100%;
+		max-width: 76px;
+		margin-bottom: 2px;
+		transition: transform 0.3s var(--ease);
+	}
+	.rvb[aria-checked='true'] .rva {
+		transform: translateY(-1px) scale(1.04);
+	}
+	.rvn {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		font-size: 12.5px;
+		font-weight: 700;
+	}
+	.rvd {
+		font-size: 11px;
+		line-height: 1.35;
+		text-align: center;
+		color: var(--ink3);
+	}
+	.rck {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		width: 18px;
+		height: 18px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--navy);
+		color: var(--on-navy);
+		opacity: 0;
+		transform: scale(0.5);
+		transition:
+			opacity 0.2s var(--ease),
+			transform 0.3s var(--ease);
+	}
+	.rvb[aria-checked='true'] .rck {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* ---------- langkah terakhir: perayaan + ringkasan ---------- */
 	.cel {
 		position: absolute;
 		left: 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardTop, GAP, spotlight, TOUR_FULL, TOUR_SHORT } from './tour.ts';
+import { cardTop, GAP, spotlight, TOUR_FULL, TOUR_FULL_MUSHAF, TOUR_SHORT, tourSteps } from './tour.ts';
 
 /** isi semua file .svelte di src, untuk memastikan setiap target tour benar-benar ada */
 const sources = Object.values(
@@ -8,7 +8,8 @@ const sources = Object.values(
 
 for (const [name, steps] of [
 	['singkat', TOUR_SHORT],
-	['lengkap', TOUR_FULL]
+	['lengkap', TOUR_FULL],
+	['lengkap mushaf', TOUR_FULL_MUSHAF]
 ] as const) {
 	describe(`langkah tour ${name}`, () => {
 		it('menemukan file komponen', () => expect(sources.length).toBeGreaterThan(20));
@@ -41,6 +42,14 @@ for (const [name, steps] of [
 }
 
 describe('dua versi tour', () => {
+	it('tour lengkap mengikuti tampilan baca, panjangnya sama', () => {
+		expect(tourSteps('full', 'mushaf')).toBe(TOUR_FULL_MUSHAF);
+		expect(tourSteps('full', 'gulir')).toBe(TOUR_FULL);
+		expect(tourSteps('short', 'mushaf')).toBe(TOUR_SHORT);
+		expect(TOUR_FULL_MUSHAF.length).toBe(TOUR_FULL.length);
+		expect(TOUR_FULL_MUSHAF.some((s) => s.route?.startsWith('/quran/1'))).toBe(false);
+	});
+
 	it('tour singkat lebih pendek', () => {
 		expect(TOUR_SHORT.length).toBeLessThan(TOUR_FULL.length);
 	});

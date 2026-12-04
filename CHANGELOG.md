@@ -28,6 +28,8 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 - Ketuk ayat di mode Mushaf untuk **terjemahan**, Latin, per kata, mulai baca, bookmark, dan salin.
 - **Layar penuh** lewat tombol di bilah atas, keluar lewat tombol di pojok halaman.
 - **Pilih halaman** lewat judul atau nomor halaman, dari nomor, surat, juz, atau bookmark.
+- **Onboarding** punya langkah baru untuk memilih Scroll atau Mushaf, lengkap dengan cuplikan Al-Fatihah.
+- **Tour lengkap** menyesuaikan tampilan baca: di mode Mushaf, langkah Al-Qur'an menjelaskan halaman mushaf.
 
 ### Diubah
 - Di mode Mushaf, **sesi baca** tampil di tab Al-Qur'an, dan halaman yang dibalik ikut tercatat.

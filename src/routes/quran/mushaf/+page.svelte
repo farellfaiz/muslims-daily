@@ -16,6 +16,7 @@
 	import { clock, ibadah, ibadahPrefs, quranLast, reading, toast } from '#lib/state/app.svelte.ts';
 	import { bacaLast, bacaSesi, bacaUI, mulaiBaca, tandaAyat } from '#lib/state/baca.svelte.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
+	import { tour } from '#lib/state/tour.svelte.ts';
 
 	let { data } = $props();
 
@@ -384,7 +385,8 @@
 		hint.value = { seen: true };
 	}
 	onMount(() => {
-		if (hint.value.seen) return;
+		// selama tour, kartu tour sudah menjelaskan halaman ini
+		if (hint.value.seen || tour.active) return;
 		const a = setTimeout(() => (hintOn = true), 600);
 		const b = setTimeout(hideHint, 6000);
 		return () => {
@@ -505,7 +507,7 @@
 		role="presentation"
 	>
 		{#each win as p (p)}
-			<div class="leaf" class:on={p === page} bind:this={els[p]} aria-hidden={p !== page} inert={p !== page}>
+			<div class="leaf" class:on={p === page} data-tour={p === page ? 'mushaf' : undefined} bind:this={els[p]} aria-hidden={p !== page} inert={p !== page}>
 				<MushafLeaf
 					{p}
 					items={items.get(p) ?? []}
@@ -536,11 +538,11 @@
 	<header class="top" inert={full}>
 		<div class="tb">
 			<button class="ib press" aria-label={tr('Kembali', 'Back')} onclick={back}><Icon name="back" /></button>
-			<button class="ttl press" aria-haspopup="dialog" aria-label={tr(`${title}, halaman ${page}. Pilih halaman`, `${title}, page ${page}. Pick a page`)} onclick={openJump}>
+			<button class="ttl press" data-tour="pilih-halaman" aria-haspopup="dialog" aria-label={tr(`${title}, halaman ${page}. Pilih halaman`, `${title}, page ${page}. Pick a page`)} onclick={openJump}>
 				<b><span>{title}</span><Icon name="chevron" size={14} stroke={2.4} /></b>
 				<small>Juz <span class="num">{curJuz}</span> · {tr('Halaman', 'Page')} <span class="num">{page}</span> {tr('dari', 'of')} <span class="num">{PAGES}</span></small>
 			</button>
-			<button class="ib press" aria-label={tr('Layar penuh', 'Full screen')} onclick={() => setFull(true)}><Icon name="expand" /></button>
+			<button class="ib press" data-tour="layar-penuh" aria-label={tr('Layar penuh', 'Full screen')} onclick={() => setFull(true)}><Icon name="expand" /></button>
 			<button
 				class="ib press"
 				class:on={opts}
