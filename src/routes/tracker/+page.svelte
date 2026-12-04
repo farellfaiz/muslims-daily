@@ -25,13 +25,20 @@
 	// Panel tab Al-Qur'an, Puasa, dan Sedekah diunduh terpisah dari halaman ini, lalu dimuat diam-diam
 	// saat app santai supaya pindah tab tidak menunggu.
 	onMount(() => {
-		const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
-		const id = idle(() => {
-			import('#lib/components/QuranPanel.svelte');
-			import('#lib/components/PuasaPanel.svelte');
-			import('#lib/components/SedekahPanel.svelte');
-		});
-		return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+		// Ditunda sampai cincin mingguan selesai tumbuh (~1,6 dtk): memuat panel di tengah animasi membuatnya tersendat.
+		const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 0));
+		let id = 0;
+		const t0 = setTimeout(() => {
+			id = idle(() => {
+				import('#lib/components/QuranPanel.svelte');
+				import('#lib/components/PuasaPanel.svelte');
+				import('#lib/components/SedekahPanel.svelte');
+			}) as number;
+		}, 1800);
+		return () => {
+			clearTimeout(t0);
+			(window.cancelIdleCallback ?? clearTimeout)(id);
+		};
 	});
 
 	// Statistik dihitung per hari, bukan per detik.

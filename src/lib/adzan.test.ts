@@ -60,8 +60,8 @@ describe('nextAlert', () => {
 describe('teks dan tag', () => {
 	const [before, adzan] = alertsFor(day(8), on({ before: 5, on: { subuh: false, dzuhur: false, ashar: false, maghrib: true, isya: false } }));
 	it('judul dan isi berbahasa Indonesia', () => {
-		expect(alertText(adzan, 'Jakarta', 5)).toEqual({ title: 'Waktu Maghrib', body: 'Sudah masuk waktu Maghrib, pukul 17.55 · Jakarta' });
-		expect(alertText(before, 'Jakarta', 5).title).toBe('Maghrib 5 menit lagi');
+		expect(alertText(adzan, 5)).toEqual({ title: 'Waktu Maghrib', body: 'Sudah masuk waktu Maghrib, pukul 17.55' });
+		expect(alertText(before, 5).title).toBe('Maghrib 5 menit lagi');
 	});
 	it('tag berbeda untuk pengingat dan adzan', () => {
 		expect(alertTag(adzan)).toBe('adzan-2026-11-8-maghrib-adzan');

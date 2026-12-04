@@ -46,8 +46,11 @@
 		<button class="act go press" onclick={() => update.apply()}>{tr('Install', 'Install')}</button>
 	{:else}
 		<button class="act press" disabled={busy} onclick={() => update.check()} aria-label={tr('Cek update', 'Check for updates')}>
-			<span class="ic" class:spin={busy}>
-				{#if ok}
+			<span class="ic">
+				{#if busy}
+					<!-- saat mengecek: cincin tipis dengan satu busur yang berputar (border HTML, diputar GPU) -->
+					<span class="ring-spin" aria-hidden="true"></span>
+				{:else if ok}
 					{#key s}<span class="pop"><Icon name="check" size={15} stroke={2.4} /></span>{/key}
 				{:else}
 					<Icon name="restore" size={15} stroke={2.2} />
@@ -214,12 +217,26 @@
 		display: inline-grid;
 		place-items: center;
 	}
-	.ic.spin {
-		animation: spin 0.9s linear infinite;
+	/* bar melingkar: lintasan pudar + satu busur warna penuh, ikut warna teks tombol */
+	.ring-spin {
+		display: block;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		border: 2.2px solid color-mix(in srgb, currentColor 22%, transparent);
+		border-top-color: currentColor;
+		animation:
+			ring-in 0.25s var(--ease) both,
+			spin 0.8s linear infinite;
+	}
+	@keyframes ring-in {
+		from {
+			opacity: 0;
+		}
 	}
 	@keyframes spin {
 		to {
-			transform: rotate(-360deg);
+			transform: rotate(360deg);
 		}
 	}
 	.pop {
@@ -266,8 +283,8 @@
 		.act.go::after {
 			animation: none;
 		}
-		.ic.spin {
-			animation-duration: 2s;
+		.ring-spin {
+			animation-duration: 0.25s, 2s;
 		}
 	}
 </style>

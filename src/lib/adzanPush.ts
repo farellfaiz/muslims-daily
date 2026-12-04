@@ -54,7 +54,7 @@ export function nextPushAlert(after: Date, c: PushConfig): PushAlert | null {
 		const day = timesFor(dayIn(after, c.tz, offset), c.lat, c.lng, c.method, c.madhab, c.adjust);
 		const a = alertsFor(day, c.prefs).find((x) => +x.at > +after);
 		if (!a) continue;
-		const { title, body } = alertText(a, c.place, c.prefs.before, c.lang, c.tz);
+		const { title, body } = alertText(a, c.prefs.before, c.lang, c.tz);
 		return { at: +a.at, title, body, tag: alertTag(a, c.tz), lang: c.lang, url: '/' };
 	}
 	return null;

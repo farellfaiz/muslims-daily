@@ -78,6 +78,16 @@
 	const todayKey = $derived(dateKey(today));
 	const fmt = $derived(dateFormat(locale(), { weekday: 'short' }));
 
+	// Busur tumbuh saat pertama tampil (dan tiap ganti pekan). Mulai dua frame setelah dipasang, supaya
+	// tidak bertabrakan dengan kerja memasang halaman.
+	let grown = $state(false);
+	$effect(() => {
+		void points[0]?.key;
+		grown = false;
+		const id = requestAnimationFrame(() => requestAnimationFrame(() => (grown = true)));
+		return () => cancelAnimationFrame(id);
+	});
+
 </script>
 
 <div class="mh" class:compact={!!head}>
@@ -98,8 +108,7 @@
 <div class="week" use:swipe={{ next: () => go(1), prev: () => go(-1) }}>
 	{#each points as p, i (p.key)}
 		<div class="day" class:today={p.key === todayKey} class:fut={p.key > todayKey}>
-			<!-- cincin berputar masuk saat tampil (tiap pekan baru juga, karena elemennya baru); lihat .ring -->
-			<span class="ring" style:animation-delay="{i * 60}ms">
+			<span class="ring">
 			{#if p.key === todayKey}<span class="halo" aria-hidden="true"></span>{/if}
 			<svg viewBox="0 0 48 48" role="img" aria-label="{p.date.toLocaleDateString(locale())}">
 				{#each rings as k, ri (k)}
@@ -117,8 +126,9 @@
 							stroke-width={SW}
 							stroke-linecap="round"
 							pathLength="100"
-							stroke-dasharray="{Math.max(v * 100, 0.01)} 100"
+							stroke-dasharray="{grown ? Math.max(v * 100, 0.01) : 0} 100"
 							transform="rotate(-90 24 24)"
+							style:transition-delay="{grown ? i * 50 + ri * 70 : 0}ms"
 						/>
 					{/if}
 				{/each}
@@ -216,21 +226,11 @@
 		align-items: center;
 		gap: 6px;
 	}
-	/* Cincin masuk lewat transform/opacity pada elemen HTML (dikerjakan GPU). Dulu busurnya tumbuh lewat
-	   transisi stroke-dasharray di dalam SVG: dikerjakan thread utama, tepat saat halaman dipasang, jadi
-	   patah-patah di HP. */
 	.ring {
 		position: relative;
 		display: block;
 		width: 100%;
 		max-width: 46px;
-		animation: ring-in 0.7s var(--ease) both;
-	}
-	@keyframes ring-in {
-		from {
-			opacity: 0;
-			transform: rotate(-90deg) scale(0.6);
-		}
 	}
 	svg {
 		position: relative;
@@ -238,9 +238,11 @@
 		height: auto;
 		display: block;
 	}
-	/* perubahan saat mencatat (bukan saat tampil) tetap bergeser halus; hanya satu busur, sesekali */
+	/* Busur tumbuh lewat stroke-dasharray (digambar thread utama, tapi murah: lingkaran kecil, tanpa filter).
+	   Yang dulu membuatnya patah-patah adalah filter drop-shadow beranimasi di cincin hari ini (sekarang .halo)
+	   dan panel tab lain yang dimuat di tengah animasi (sekarang ditunda, lihat tracker/+page.svelte). */
 	.arc {
-		transition: stroke-dasharray 0.5s var(--ease);
+		transition: stroke-dasharray 0.9s var(--ease);
 	}
 	.fill {
 		transition: fill 0.3s var(--ease);

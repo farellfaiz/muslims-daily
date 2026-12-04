@@ -35,7 +35,7 @@ describe('nextPushAlert', () => {
 		expect(a.tag).toBe('adzan-2026-12-4-subuh-adzan');
 		expect(a.title).toBe('Waktu Subuh');
 		expect(hhmm(a.at, 'Asia/Jakarta')).toMatch(/^0[34]\.\d\d$/);
-		expect(a.body).toBe(`Sudah masuk waktu Subuh, pukul ${hhmm(a.at, 'Asia/Jakarta')} · Jakarta`);
+		expect(a.body).toBe(`Sudah masuk waktu Subuh, pukul ${hhmm(a.at, 'Asia/Jakarta')}`);
 		expect(a.url).toBe('/');
 	});
 
@@ -87,7 +87,7 @@ describe('nextPushAlert', () => {
 		const c = jakarta({ lat: -5.15, lng: 119.43, tz: 'Asia/Makassar', place: 'Makassar' });
 		const a = nextPushAlert(new Date(Date.UTC(2026, 11, 3, 16, 30)), c)!;
 		expect(a.tag).toBe('adzan-2026-12-4-subuh-adzan');
-		expect(a.body).toContain(`pukul ${hhmm(a.at, 'Asia/Makassar')} · Makassar`);
+		expect(a.body).toContain(`pukul ${hhmm(a.at, 'Asia/Makassar')}`);
 	});
 });
 
