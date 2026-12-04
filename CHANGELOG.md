@@ -20,6 +20,16 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.5.0 (2026-12-04)
+
+### Baru
+- **Pilih tanggal** lewat kalender: ketuk tanggal di Catat salat, atau judul pekan dan bulan di Laporan, Puasa, Sedekah, dan Al-Qur'an.
+- Di kalender Catat salat, tiap hari diberi **tanda** berapa salat yang sudah tercatat.
+
+### Diubah
+- **Judul halaman** Laporan, Al-Qur'an, Doa, dan Lainnya kini punya ikon besar samar di kanan.
+- **Overview** di Laporan selalu tampil, dan tombol **Atur** pindah ke kaki kartunya.
+
 ## 2.4.1 (2026-12-04)
 
 ### Diubah

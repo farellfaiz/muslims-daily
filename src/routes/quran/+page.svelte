@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { dateFormat } from '#lib/date.ts';
 	import Icon from '#lib/components/Icon.svelte';
+	import PageHead from '#lib/components/PageHead.svelte';
 	import StarNum from '#lib/components/StarNum.svelte';
 	import { TEMPAT_EN, parseJump, searchSurat, type Surat } from '#lib/quran.ts';
 	import { quranLast, toast } from '#lib/state/app.svelte.ts';
@@ -42,10 +43,7 @@
 	/>
 </svelte:head>
 
-<header class="page-head">
-	<div class="label">{tr('114 surat', '114 surahs')}</div>
-	<h1>{tr("Al-Qur'an", 'Quran')}</h1>
-</header>
+<PageHead icon="book" tone="navy" label={tr('114 surat', '114 surahs')} title={tr("Al-Qur'an", 'Quran')} />
 
 {#if last}
 	<a class="card resume press" href="/quran/{last.n}#a{quranLast.value.a}">

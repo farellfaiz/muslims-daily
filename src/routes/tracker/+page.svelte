@@ -3,14 +3,16 @@
 	import Heatmap from '#lib/components/Heatmap.svelte';
 	import Flame from '#lib/components/Flame.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import PageHead from '#lib/components/PageHead.svelte';
 	import IbadahPicker from '#lib/components/IbadahPicker.svelte';
 	import MonthCalendar from '#lib/components/MonthCalendar.svelte';
 	import WeekRings from '#lib/components/WeekRings.svelte';
 	import PrayerGrid from '#lib/components/PrayerGrid.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import PeriodNav from '#lib/components/PeriodNav.svelte';
+	import { rollingSpan, weeksSpan } from '#lib/periods.ts';
 	import { PRAYERS } from '#lib/prayer.ts';
-	import { addDays, dateKey, daysBetween, formatRange, dateFormat } from '#lib/date.ts';
+	import { addDays, dateKey, formatRange, dateFormat } from '#lib/date.ts';
 	import { clock, ibadah, ibadahPrefs, tracker } from '#lib/state/app.svelte.ts';
 	import { bestStreak, currentStreak, heatmap, isUdzur, prayedCount } from '#lib/tracker.ts';
 	import { RAWATIB, habitStreak, series, summarize, type DayPoint, type PageStarts, type SunnahKey } from '#lib/ibadah.ts';
@@ -65,10 +67,6 @@
 	let heatOffset = $state(0);
 	const heatEnd = $derived(today ? addDays(today, heatOffset * WEEKS * 7) : null);
 	const cols = $derived(today && heatEnd ? heatmap(tracker.value, today, WEEKS, heatEnd) : []);
-	// tanggal yang dipilih di picker → blok 26 pekan yang memuatnya (dihitung dari Senin)
-	const monday = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));
-	const heatToOffset = (d: Date) => (today ? -Math.floor(daysBetween(monday(d), monday(today)) / 7 / WEEKS) : 0);
-	const heatRange = $derived<[Date, Date] | undefined>(cols.length ? [cols[0][0].date, cols.at(-1)![6].date] : undefined);
 	const heatLabel = $derived(
 		heatEnd && cols.length ? (heatOffset === 0 ? tr('6 bulan terakhir', 'Last 6 months') : formatRange(cols[0][0].date, cols.at(-1)![6].date, locale())) : ''
 	);
@@ -126,6 +124,12 @@
 	const shortName = (k: TrailKey) =>
 		({ wajib: tr('Salat wajib', 'Prayers'), sunnah: tr('Salat sunnah', 'Sunnah prayers'), quran: "Al-Qur'an", puasa: tr('Puasa', 'Fasting'), sedekah: tr('Sedekah', 'Charity') })[k];
 	const mains = $derived(prefs.tracked.filter((k) => k !== 'sedekah'));
+	// kaki kartu: daftar ringkas ibadah yang dicatat, mis. "Salat wajib, sunnah, Al-Qur'an"
+	const trackedList = $derived(
+		prefs.tracked
+			.map((k) => ({ wajib: tr('Salat wajib', 'Prayers'), sunnah: tr('sunnah', 'sunnah'), quran: "Al-Qur'an", puasa: tr('puasa', 'fasting'), sedekah: tr('sedekah', 'charity') })[k])
+			.join(', ')
+	);
 	// jejak per hari: on = dikerjakan, half = salat wajib sebagian, ud = udzur
 	const mark = (k: TrailKey, p: DayPoint) => {
 		if (k === 'wajib') return p.wajib === null ? 'ud' : p.wajib === 1 ? 'on' : p.wajib > 0 ? 'half' : '';
@@ -159,7 +163,6 @@
 			: n >= 1e3
 				? { n: String(Math.round(n / 1e3)), u: tr('rb', 'k') }
 				: { n: String(n), u: '' };
-	const toggleOverview = () => (ibadahPrefs.value = { ...prefs, overview: !prefs.overview });
 
 	// ---------- tab per ibadah ----------
 	type Tab = 'salat' | 'quran' | 'puasa' | 'sedekah';
@@ -182,8 +185,6 @@
 	const gridEnd = $derived(today ? addDays(today, gridOffset * 14) : null);
 	const gridLabel = $derived(gridEnd ? (gridOffset === 0 ? tr('14 hari terakhir', 'Last 14 days') : formatRange(addDays(gridEnd, -13), gridEnd, locale())) : '');
 	const week = $derived(today ? Array.from({ length: 7 }, (_, i) => addDays(today, i - 6 + sunnahOffset * 7)) : []);
-	const gridRange = $derived<[Date, Date] | undefined>(gridEnd ? [addDays(gridEnd, -13), gridEnd] : undefined);
-	const rolling = (step: number) => (d: Date) => (today ? -Math.floor(daysBetween(d, today) / step) : 0);
 	const weekLabel = $derived(week.length ? (sunnahOffset === 0 ? tr('7 hari terakhir', 'Last 7 days') : formatRange(week[0], week[6], locale())) : '');
 	const dayInitial = $derived(dateFormat(locale(), { weekday: 'narrow' }));
 	const sunnahDoneOn = (k: SunnahKey, key: string) => {
@@ -203,15 +204,7 @@
 
 <svelte:head><title>{tr('Laporan ibadah', 'Worship report')} · Muslims Daily</title></svelte:head>
 
-<header class="page-head head">
-	<div>
-		<div class="label">{tr('Catatan ibadahmu', 'Your worship log')}</div>
-		<h1>{tr('Laporan ibadah', 'Worship report')}</h1>
-	</div>
-	{#if prefs.setup}
-		<button class="atur press" onclick={() => (pickOpen = true)}><Icon name="sliders" size={15} />{tr('Atur', 'Edit')}</button>
-	{/if}
-</header>
+<PageHead icon="grid" tone="teal" label={tr('Catatan ibadahmu', 'Your worship log')} title={tr('Laporan ibadah', 'Worship report')} />
 
 {#if !prefs.setup}
 	<!-- Pertama kali: pilih dulu ibadah yang mau dicatat. -->
@@ -235,16 +228,7 @@
 			<span class="bar" aria-hidden="true"><i style:width="{rate(k) * 100}%"></i></span>
 		{/if}
 	{/snippet}
-	<!-- ===== Overview (opsional) ===== -->
-	<button class="sec-h fold" aria-expanded={prefs.overview} aria-controls="overview" onclick={toggleOverview}>
-		<h2>{tr('Overview', 'Overview')}</h2>
-		<span class="fb" class:open={prefs.overview}>
-			<span class="fi"><Icon name="chart" size={13} /></span>
-			<span class="ft">{prefs.overview ? tr('Sembunyikan', 'Hide') : tr('Tampilkan', 'Show')}</span>
-			<span class="fc"><Icon name="chevron" size={13} /></span>
-		</span>
-	</button>
-	{#if prefs.overview}
+	<!-- ===== Overview ===== -->
 		<section class="card ov" id="overview" data-tour="overview">
 			<!-- ornamen: bintang delapan samar di pojok kanan atas dan garis pintu lengkung tipis di tepi kartu -->
 			<svg class="orn" viewBox="0 0 100 100" aria-hidden="true">
@@ -339,8 +323,21 @@
 			{:else}
 				<p class="empty">{period === 'minggu' ? (weekOffset === 0 ? tr('Belum ada catatan pekan ini.', 'Nothing logged this week yet.') : tr('Tidak ada catatan di pekan ini.', 'Nothing logged in this week.')) : monthOffset === 0 ? tr('Belum ada catatan bulan ini.', 'Nothing logged this month yet.') : tr('Tidak ada catatan di bulan ini.', 'Nothing logged in this month.')}</p>
 			{/if}
+			<!-- ibadah yang dicatat + tombol Atur di kaki kartu -->
+			<div class="ovf">
+				<span class="avs" aria-hidden="true">
+					{#each prefs.tracked as k (k)}
+						{@const info = ibadahInfo(k, t)}
+						<span class="av t-{info.tone}"><Icon name={info.icon} size={14} stroke={1.9} /></span>
+					{/each}
+				</span>
+				<span class="ovt">
+					<b>{tr(`${prefs.tracked.length} ibadah dicatat`, `Logging ${prefs.tracked.length} practices`)}</b>
+					<small>{trackedList}</small>
+				</span>
+				<button class="atur press" onclick={() => (pickOpen = true)}><Icon name="sliders" size={15} />{tr('Atur', 'Edit')}</button>
+			</div>
 		</section>
-	{/if}
 
 	<!-- ===== Tab per ibadah: salat (wajib + sunnah), Al-Qur'an, puasa, sedekah ===== -->
 	{#if tabs.length > 1}
@@ -393,13 +390,13 @@
 		{#if prefs.prayerView === 'salat'}
 			<section class="card grid-card">
 				<div class="ch">
-					{#if today}<PeriodNav bind:offset={gridOffset} label={gridLabel} sub={tr('Tiap salat, per hari', 'Each prayer, by day')} {today} range={gridRange} toOffset={rolling(14)} />{/if}
+					{#if today}<PeriodNav bind:offset={gridOffset} label={gridLabel} sub={tr('Tiap salat, per hari', 'Each prayer, by day')} {today} span={rollingSpan(today, 14)} />{/if}
 				</div>
 				{#if today && gridEnd}<PrayerGrid data={tracker.value} {today} end={gridEnd} />{/if}
 			</section>
 		{:else}
 			<section class="card heat-card">
-				<div class="ch">{#if today}<PeriodNav bind:offset={heatOffset} label={heatLabel} sub={tr('Salat per hari', 'Prayers per day')} {today} range={heatRange} toOffset={heatToOffset} />{/if}</div>
+				<div class="ch">{#if today}<PeriodNav bind:offset={heatOffset} label={heatLabel} sub={tr('Salat per hari', 'Prayers per day')} {today} span={weeksSpan(today, WEEKS)} />{/if}</div>
 				{#if cols.length}<Heatmap {cols} />{/if}
 			</section>
 		{/if}
@@ -409,7 +406,7 @@
 	{#if tab === 'salat' && on('sunnah') && prefs.sunnah.length}
 		<div class="sec-h"><h2>{ibadahInfo('sunnah', t).name}</h2></div>
 		<section class="card hab t-coral">
-			{#if today && week.length}<div class="ch"><PeriodNav bind:offset={sunnahOffset} label={weekLabel} {today} range={[week[0], week[6]]} toOffset={rolling(7)} tone="coral" /></div>{/if}
+			{#if today && week.length}<div class="ch"><PeriodNav bind:offset={sunnahOffset} label={weekLabel} {today} span={rollingSpan(today, 7)} tone="coral" /></div>{/if}
 			<div class="wk" aria-hidden="true">
 				<span></span>
 				{#each week as d (dateKey(d))}<span class:now={dateKey(d) === todayKey}>{dayInitial.format(d)}</span>{/each}
@@ -474,22 +471,61 @@
 </Sheet>
 
 <style>
-	.head {
+	.ovf {
+		position: relative;
 		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 12px;
+		align-items: center;
+		gap: 10px;
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid var(--line);
+	}
+	/* tumpukan icon ibadah yang dicatat */
+	.avs {
+		display: flex;
+		flex: none;
+	}
+	.av {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		margin-left: -8px;
+		border-radius: 50%;
+		border: 2px solid var(--card);
+		background: var(--tint);
+		color: var(--ink-t);
+	}
+	.av:first-child {
+		margin-left: 0;
+	}
+	.ovt {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+		line-height: 1.25;
+	}
+	.ovt b {
+		font-size: 13px;
+		font-weight: 700;
+	}
+	.ovt small {
+		overflow: hidden;
+		font-size: 11.5px;
+		color: var(--ink2);
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 	.atur {
+		flex: none;
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		height: 34px;
-		margin-bottom: 4px;
+		height: 32px;
 		padding: 0 13px;
 		border-radius: 999px;
-		background: var(--navy-soft);
-		color: var(--navy);
+		background: var(--navy);
+		color: var(--on-navy);
 		font-size: 12.5px;
 		font-weight: 800;
 	}
@@ -961,8 +997,6 @@
 	}
 	.empty {
 		margin: 14px 0 0;
-		padding-top: 12px;
-		border-top: 1px solid var(--line);
 		font-size: 12.5px;
 		color: var(--ink3);
 		text-align: center;
@@ -1151,54 +1185,5 @@
 		margin-top: 10px;
 		padding: 14px 14px 14px;
 		overflow: hidden;
-	}
-	.fold {
-		width: calc(100% - 4px);
-		text-align: left;
-	}
-	/* tombol tampilkan/sembunyikan: pil dengan ikon chart dalam lingkaran dan panah yang berputar */
-	.fb {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		height: 32px;
-		padding: 0 10px 0 4px;
-		border-radius: 999px;
-		background: var(--card);
-		border: 1px solid var(--line);
-		box-shadow: 0 1px 0 rgb(34 56 79 / 0.03), 0 6px 14px -12px rgb(34 56 79 / 0.35);
-		font-size: 12px;
-		font-weight: 700;
-		color: var(--ink2);
-		transition:
-			background 0.25s var(--ease),
-			color 0.25s var(--ease);
-	}
-	.fi {
-		width: 24px;
-		height: 24px;
-		display: grid;
-		place-items: center;
-		border-radius: 50%;
-		background: var(--navy-soft);
-		color: var(--navy);
-	}
-	.fc {
-		display: grid;
-		color: var(--ink3);
-		rotate: 90deg;
-		transition: rotate 0.3s var(--ease);
-	}
-	.fb.open .fc {
-		rotate: -90deg;
-	}
-	.fold:hover .fb {
-		color: var(--ink);
-	}
-	.fold:focus {
-		outline: none;
-	}
-	.fold:focus-visible .fb {
-		box-shadow: 0 0 0 2px var(--line-strong);
 	}
 </style>

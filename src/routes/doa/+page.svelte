@@ -2,6 +2,7 @@
 	import CatIcon from '#lib/components/CatIcon.svelte';
 	import CatMark from '#lib/components/CatMark.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import PageHead from '#lib/components/PageHead.svelte';
 	import { iconOf } from '#lib/koleksi.ts';
 	import { countUp } from '#lib/countUp.ts';
 	import { doaPrefs } from '#lib/state/app.svelte.ts';
@@ -58,10 +59,7 @@
 	/>
 </svelte:head>
 
-<header class="page-head">
-	<div class="label">{tr('Kumpulan doa', 'Duas')}</div>
-	<h1>{tr('Doa harian', 'Daily duas')}</h1>
-</header>
+<PageHead icon="dua" tone="peach" label={tr('Kumpulan doa', 'Duas')} title={tr('Doa harian', 'Daily duas')} />
 
 <a class="search press" href="/doa/semua?cari">
 	<Icon name="search" />

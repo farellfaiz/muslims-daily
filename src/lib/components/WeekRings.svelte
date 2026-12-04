@@ -2,6 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import type { DayPoint, IbadahKey } from '#lib/ibadah.ts';
 	import Icon from './Icon.svelte';
+	import DatePicker from './DatePicker.svelte';
+	import { weekSpan } from '#lib/periods.ts';
 	import { addDays, dateKey, dateFormat } from '#lib/date.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 	import { swipe } from '#lib/swipe.ts';
@@ -78,6 +80,8 @@
 	const todayKey = $derived(dateKey(today));
 	const fmt = $derived(dateFormat(locale(), { weekday: 'short' }));
 
+	let pickOpen = $state(false);
+
 	// Busur tumbuh saat pertama tampil (dan tiap ganti pekan). Mulai dua frame setelah dipasang, supaya
 	// tidak bertabrakan dengan kerja memasang halaman.
 	let grown = $state(false);
@@ -87,7 +91,6 @@
 		const id = requestAnimationFrame(() => requestAnimationFrame(() => (grown = true)));
 		return () => cancelAnimationFrame(id);
 	});
-
 </script>
 
 <div class="mh" class:compact={!!head}>
@@ -95,12 +98,12 @@
 		{@render head()}
 		<span class="mnav">
 			<button class="nav press" aria-label={tr('Pekan sebelumnya', 'Previous week')} onclick={() => go(-1)}><Icon name="back" size={14} /></button>
-			<span class="mt" title={title}>{shortTitle}</span>
+			<button class="mt press" title={title} aria-haspopup="dialog" onclick={() => (pickOpen = true)}>{shortTitle}</button>
 			<button class="nav press" aria-label={tr('Pekan berikutnya', 'Next week')} disabled={offset >= 0} onclick={() => go(1)}><Icon name="chevron" size={14} /></button>
 		</span>
 	{:else}
 		<button class="nav press" aria-label={tr('Pekan sebelumnya', 'Previous week')} onclick={() => go(-1)}><Icon name="back" size={16} /></button>
-		<span class="mt">{title}</span>
+		<button class="mt press" aria-haspopup="dialog" onclick={() => (pickOpen = true)}>{title}</button>
 		<button class="nav press" aria-label={tr('Pekan berikutnya', 'Next week')} disabled={offset >= 0} onclick={() => go(1)}><Icon name="chevron" size={16} /></button>
 	{/if}
 </div>
@@ -167,6 +170,14 @@
 	</ul>
 {/if}
 
+<DatePicker
+	bind:open={pickOpen}
+	title={tr('Pilih pekan', 'Pick a week')}
+	span={weekSpan(today)}
+	{today}
+	{offset}
+	onpick={(o) => (offset = o)}
+/>
 
 <style>
 	.mh {
@@ -176,9 +187,16 @@
 		margin-bottom: 12px;
 	}
 	.mt {
+		padding: 3px 8px;
+		border-radius: 9px;
 		font-family: var(--f-disp);
 		font-size: 16px;
 		font-weight: 500;
+		color: var(--ink);
+		transition: background 0.2s var(--ease);
+	}
+	.mt:hover {
+		background: var(--sunk);
 	}
 	.nav {
 		width: 30px;

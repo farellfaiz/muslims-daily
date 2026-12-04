@@ -4,6 +4,8 @@
 	import { settings, timesForDay, tracker, toast } from '#lib/state/app.svelte.ts';
 	import { canCheck, isComplete, isUdzur, togglePrayer, toggleUdzurDay } from '#lib/tracker.ts';
 	import Icon from './Icon.svelte';
+	import DatePicker from './DatePicker.svelte';
+	import { daySpan } from '#lib/periods.ts';
 	import { locale, prayerName, tr } from '#lib/i18n.svelte.ts';
 
 	let {
@@ -57,6 +59,32 @@
 		moved = true;
 		dir = step;
 		offset = to;
+	}
+
+	// kalender hari: ketuk tanggal di tengah, tiap hari diberi tanda jumlah salat yang tercatat
+	let pickOpen = $state(false);
+	const base = $derived(now ? new Date(now.toDateString()) : new Date());
+	const span = $derived(daySpan(base));
+	const minDate = $derived(addDays(base, -MAX_BACK));
+	const countOn = (d: Date) => {
+		const l = tracker.value.logs[dateKey(d)] ?? {};
+		return PRAYERS.filter((p) => l[p.key]).length;
+	};
+	const markDay = (d: Date) => {
+		if (isUdzur(tracker.value, dateKey(d), todayKey)) return 'ud' as const;
+		const n = countOn(d);
+		return n === 5 ? ('full' as const) : n ? ('part' as const) : ('none' as const);
+	};
+	const noteDay = (o: number) => {
+		const d = addDays(base, o);
+		if (isUdzur(tracker.value, dateKey(d), todayKey)) return tr('Udzur', 'Excused');
+		return tr(`${countOn(d)}/5 salat tercatat`, `${countOn(d)}/5 prayers logged`);
+	};
+	function pickDay(o: number) {
+		if (o === offset) return;
+		moved = true;
+		dir = o < offset ? -1 : 1;
+		offset = Math.max(-MAX_BACK, Math.min(0, o));
 	}
 
 	function backToToday() {
@@ -146,8 +174,8 @@
 		<button class="arrow press" aria-label={tr('Hari sebelumnya', 'Previous day')} onclick={() => go(-1)} disabled={offset <= -MAX_BACK}>
 			<Icon name="back" size={18} />
 		</button>
-		<div class="day" aria-live="polite">
-			<div class="dl">{label}</div>
+		<button class="day press" aria-live="polite" aria-haspopup="dialog" aria-label={tr(`${label}, pilih tanggal`, `${label}, pick a date`)} onclick={() => (pickOpen = true)}>
+			<div class="dl">{label}<span class="cal"><Icon name="calendar" size={13} /></span></div>
 			<div class="ds">
 				{#if offset !== 0}{sub}{:else}{day ? fmtDay.format(day) : ' '}{/if}
 				<span class="dot"></span>
@@ -156,7 +184,7 @@
 						<span class="num">{done5}/5</span>
 					{/if}
 			</div>
-		</div>
+		</button>
 		<button class="arrow press" aria-label={tr('Hari berikutnya', 'Next day')} onclick={() => go(1)} disabled={offset >= 0}>
 			<Icon name="chevron" size={18} />
 		</button>
@@ -236,6 +264,20 @@
 	{/if}
 </div>
 
+<!-- di luar kartu: sentuhan di lembar tidak ikut dibaca sebagai geser hari -->
+<DatePicker
+	bind:open={pickOpen}
+	title={tr('Pilih hari', 'Pick a day')}
+	{span}
+	today={base}
+	{offset}
+	{minDate}
+	mark={markDay}
+	noteAt={noteDay}
+	cta={tr('Buka', 'Open')}
+	onpick={pickDay}
+/>
+
 <style>
 	.list {
 		padding: 6px;
@@ -268,6 +310,19 @@
 		flex: 1;
 		text-align: center;
 		min-width: 0;
+		padding: 4px 6px;
+		border-radius: 12px;
+		transition: background 0.2s var(--ease);
+	}
+	.day:hover {
+		background: var(--sunk);
+	}
+	.cal {
+		display: inline-grid;
+		margin-left: 6px;
+		vertical-align: 1px;
+		color: var(--navy);
+		opacity: 0.7;
 	}
 	.dl {
 		font-family: var(--f-disp);

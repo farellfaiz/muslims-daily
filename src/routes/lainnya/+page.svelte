@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHead from '#lib/components/PageHead.svelte';
 	import UpdateCheck from '#lib/components/UpdateCheck.svelte';
 	import LangFlag from '#lib/components/LangFlag.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
@@ -184,10 +185,7 @@
 
 <svelte:head><title>{tr('Lainnya', 'More')} · Muslims Daily</title></svelte:head>
 
-<header class="page-head">
-	<div class="label">{tr('Pengaturan', 'Settings')}</div>
-	<h1>{tr('Lainnya', 'More')}</h1>
-</header>
+<PageHead icon="dots" tone="plum" label={tr('Pengaturan', 'Settings')} title={tr('Lainnya', 'More')} />
 
 <!-- Penjelasan cincin di tombol Lainnya: selama mengunduh, lalu sekali saat sudah bisa dipakai offline. -->
 <OfflineCard />

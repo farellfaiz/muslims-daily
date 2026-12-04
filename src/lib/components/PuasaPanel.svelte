@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import PeriodNav from './PeriodNav.svelte';
+	import { monthSpan } from '#lib/periods.ts';
 	import { swipe } from '#lib/swipe.ts';
 	import { addDays, dateKey, dateFormat } from '#lib/date.ts';
 	import { hijriParts, puasaOn, suggestPuasa, type IbadahLog, type IbadahPrefs } from '#lib/ibadah.ts';
@@ -90,7 +91,7 @@
 	<!-- kalender dengan tanggal Hijriah -->
 	<section class="card">
 		<div class="ch">
-			<PeriodNav bind:offset label={title} sub={hijriTitle} {today} mode="month" tone="plum" />
+			<PeriodNav bind:offset label={title} sub={hijriTitle} {today} span={monthSpan(today)} tone="plum" />
 		</div>
 		<div class="cal" use:swipe={{ next: () => offset < 0 && (offset += 1), prev: () => (offset -= 1) }}>
 			{#each WD as w, i (i)}<span class="w">{w}</span>{/each}

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
+	import DatePicker from './DatePicker.svelte';
+	import { monthSpan } from '#lib/periods.ts';
 	import { dateKey, dateFormat } from '#lib/date.ts';
 	import { PRAYERS } from '#lib/prayer.ts';
 	import { isUdzur, type TrackerData } from '#lib/tracker.ts';
@@ -75,6 +77,7 @@
 		return items;
 	});
 	const pickedLabel = $derived(pickedDate ? dateFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(pickedDate) : '');
+	let pickOpen = $state(false);
 </script>
 
 <div class="mh" class:compact={!!head}>
@@ -82,12 +85,12 @@
 		{@render head()}
 		<span class="mnav">
 			<button class="nav press" aria-label={tr('Bulan sebelumnya', 'Previous month')} onclick={() => ((offset -= 1), (picked = null))}><Icon name="back" size={14} /></button>
-			<span class="mt" title={title}>{shortTitle}</span>
+			<button class="mt press" title={title} aria-haspopup="dialog" onclick={() => (pickOpen = true)}>{shortTitle}</button>
 			<button class="nav press" aria-label={tr('Bulan berikutnya', 'Next month')} disabled={offset >= 0} onclick={() => ((offset += 1), (picked = null))}><Icon name="chevron" size={14} /></button>
 		</span>
 	{:else}
 		<button class="nav press" aria-label={tr('Bulan sebelumnya', 'Previous month')} onclick={() => ((offset -= 1), (picked = null))}><Icon name="back" size={16} /></button>
-		<span class="mt">{title}</span>
+		<button class="mt press" aria-haspopup="dialog" onclick={() => (pickOpen = true)}>{title}</button>
 		<button class="nav press" aria-label={tr('Bulan berikutnya', 'Next month')} disabled={offset >= 0} onclick={() => ((offset += 1), (picked = null))}><Icon name="chevron" size={16} /></button>
 	{/if}
 </div>
@@ -142,6 +145,15 @@
 	</div>
 {/if}
 
+<DatePicker
+	bind:open={pickOpen}
+	title={tr('Pilih bulan', 'Pick a month')}
+	span={monthSpan(today)}
+	{today}
+	{offset}
+	onpick={(o) => ((offset = o), (picked = null))}
+/>
+
 <style>
 	.mh {
 		display: flex;
@@ -150,9 +162,16 @@
 		margin-bottom: 10px;
 	}
 	.mt {
+		padding: 3px 8px;
+		border-radius: 9px;
 		font-family: var(--f-disp);
 		font-size: 16px;
 		font-weight: 500;
+		color: var(--ink);
+		transition: background 0.2s var(--ease);
+	}
+	.mt:hover {
+		background: var(--sunk);
 	}
 	.nav {
 		width: 30px;

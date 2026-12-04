@@ -1,8 +1,9 @@
 <script lang="ts">
 	import Flame from './Flame.svelte';
 	import PeriodNav from './PeriodNav.svelte';
+	import { rollingSpan } from '#lib/periods.ts';
 	import { swipe } from '#lib/swipe.ts';
-	import { addDays, dateKey, daysBetween, formatRange, dateFormat } from '#lib/date.ts';
+	import { addDays, dateKey, formatRange, dateFormat } from '#lib/date.ts';
 	import { habitStreak, pageOf, quranAmount, type IbadahLog, type IbadahPrefs, type PageStarts } from '#lib/ibadah.ts';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 
@@ -118,8 +119,7 @@
 				label={shownLabel}
 				sub={tr(`${shownTotal} ${unit} dibaca`, `${shownTotal} ${unit} read`)}
 				{today}
-				range={[shown[0].d, shown[13].d]}
-				toOffset={(d) => -Math.floor(daysBetween(d, today) / 14)}
+				span={rollingSpan(today, 14)}
 				tone="gold"
 			/>
 		</div>

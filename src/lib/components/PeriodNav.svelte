@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import Icon from './Icon.svelte';
-	import Sheet from './Sheet.svelte';
-	import { addDays, dateKey, formatMonthYear, dateFormat } from '#lib/date.ts';
-	import { locale, tr } from '#lib/i18n.svelte.ts';
+	import DatePicker from './DatePicker.svelte';
+	import { tr } from '#lib/i18n.svelte.ts';
+	import type { Span } from '#lib/periods.ts';
 
 	/**
-	 * Pemilih waktu di kepala kartu Tracker: panah mundur, judul periode di tengah, panah maju.
-	 * Ketuk judul untuk membuka date picker di lembar bawah:
-	 *  - mode "month": grid 12 bulan per tahun, offset = selisih bulan dari bulan ini;
-	 *  - mode "day": kalender tanggal, rentang yang sedang dilihat disorot, offset dihitung lewat `toOffset`.
+	 * Pemilih waktu di kepala kartu: panah mundur, judul periode di tengah, panah maju.
+	 * Ketuk judul untuk membuka DatePicker sesuai satuan periodenya (`span`, lihat periods.ts):
+	 * blok 7/14 hari dipilih lewat kalender tanggal, heatmap 6 bulan lewat grid bulan, bulan lewat grid bulan.
 	 * Maju berhenti di periode yang memuat hari ini (offset 0). Chip "Sekarang" muncul saat melihat masa lalu.
 	 */
 	type Tone = 'navy' | 'coral' | 'gold' | 'plum' | 'teal';
@@ -18,20 +17,14 @@
 		label,
 		sub = '',
 		today,
-		mode = 'day',
-		range,
-		toOffset,
+		span,
 		tone = 'navy'
 	}: {
 		offset?: number;
 		label: string;
 		sub?: string;
 		today: Date;
-		mode?: 'day' | 'month';
-		/** rentang hari yang sedang dilihat (mode day), untuk disorot di kalender */
-		range?: [Date, Date];
-		/** tanggal yang diketuk → offset periode yang memuatnya (mode day) */
-		toOffset?: (d: Date) => number;
+		span: Span;
 		tone?: Tone;
 	} = $props();
 
@@ -43,50 +36,21 @@
 		prev = offset;
 	});
 
-	const unitPrev = $derived(mode === 'month' ? tr('Bulan sebelumnya', 'Previous month') : tr('Periode sebelumnya', 'Previous period'));
-	const unitNext = $derived(mode === 'month' ? tr('Bulan berikutnya', 'Next month') : tr('Periode berikutnya', 'Next period'));
-
-	// ---------- date picker ----------
+	const isMonth = $derived(span.kind === 'month');
+	const unitPrev = $derived(isMonth ? tr('Bulan sebelumnya', 'Previous month') : tr('Periode sebelumnya', 'Previous period'));
+	const unitNext = $derived(isMonth ? tr('Bulan berikutnya', 'Next month') : tr('Periode berikutnya', 'Next period'));
 	let open = $state(false);
-	const todayKey = $derived(dateKey(today));
-	// bulan yang tampil di picker (mode day) / tahun (mode month)
-	let view = $state(new Date());
-	const openPicker = () => {
-		const ref = mode === 'month' ? new Date(today.getFullYear(), today.getMonth() + offset, 1) : (range?.[1] ?? today);
-		view = new Date(ref.getFullYear(), ref.getMonth(), 1);
-		open = true;
-	};
-	const choose = (o: number) => {
-		offset = Math.min(0, o);
-		open = false;
-	};
-
-	// mode month
-	const viewYear = $derived(view.getFullYear());
-	const shownMonth = $derived(new Date(today.getFullYear(), today.getMonth() + offset, 1));
-	const monthShort = $derived(Array.from({ length: 12 }, (_, i) => dateFormat(locale(), { month: 'short' }).format(new Date(2024, i, 1)).replace('.', '')));
-	const monthOffset = (y: number, m: number) => (y - today.getFullYear()) * 12 + (m - today.getMonth());
-
-	// mode day
-	const WD = $derived(Array.from({ length: 7 }, (_, i) => dateFormat(locale(), { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))));
-	const cells = $derived.by(() => {
-		const lead = (view.getDay() + 6) % 7;
-		const n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
-		return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => new Date(view.getFullYear(), view.getMonth(), i + 1))] as (Date | null)[];
-	});
-	const rk = $derived(range ? [dateKey(range[0]), dateKey(range[1])] : null);
-	const atNowMonth = $derived(view.getFullYear() === today.getFullYear() && view.getMonth() === today.getMonth());
-	const shift = (n: number) => (view = mode === 'month' ? new Date(view.getFullYear() + n, 0, 1) : new Date(view.getFullYear(), view.getMonth() + n, 1));
 </script>
 
 <div class="pn t-{tone}">
 	<button class="nv press" aria-label={unitPrev} onclick={() => (offset -= 1)}><Icon name="back" size={15} /></button>
 	<div class="mid">
-		<button class="lb press" aria-haspopup="dialog" onclick={openPicker}>
+		<button class="lb press" aria-haspopup="dialog" onclick={() => (open = true)}>
 			<span class="ic"><Icon name="calendar" size={14} /></span>
 			<span class="lw">
 				{#key label}<span class="lt" in:fly={{ x: 14 * dir, duration: 260 }}>{label}</span>{/key}
 			</span>
+			<span class="dd"><Icon name="chevron" size={11} stroke={2.6} /></span>
 		</button>
 		{#if sub || offset < 0}
 			<span class="sb">
@@ -98,62 +62,15 @@
 	<button class="nv press" aria-label={unitNext} disabled={offset >= 0} onclick={() => (offset += 1)}><Icon name="chevron" size={15} /></button>
 </div>
 
-<Sheet bind:open title={mode === 'month' ? tr('Pilih bulan', 'Pick a month') : tr('Pilih tanggal', 'Pick a date')}>
-	<div class="pk t-{tone}">
-		<div class="ph">
-			<button class="nv press" aria-label={mode === 'month' ? tr('Tahun sebelumnya', 'Previous year') : tr('Bulan sebelumnya', 'Previous month')} onclick={() => shift(-1)}><Icon name="back" size={15} /></button>
-			<span class="pt">{mode === 'month' ? viewYear : formatMonthYear(view, locale())}</span>
-			<button
-				class="nv press"
-				aria-label={mode === 'month' ? tr('Tahun berikutnya', 'Next year') : tr('Bulan berikutnya', 'Next month')}
-				disabled={mode === 'month' ? viewYear >= today.getFullYear() : atNowMonth}
-				onclick={() => shift(1)}><Icon name="chevron" size={15} /></button
-			>
-		</div>
-
-		{#if mode === 'month'}
-			<div class="months">
-				{#each monthShort as m, i (i)}
-					{@const o = monthOffset(viewYear, i)}
-					<button
-						class="mo press"
-						class:sel={viewYear === shownMonth.getFullYear() && i === shownMonth.getMonth()}
-						class:cur={o === 0}
-						disabled={o > 0}
-						onclick={() => choose(o)}>{m}</button
-					>
-				{/each}
-			</div>
-		{:else}
-			<div class="days">
-				{#each WD as w, i (i)}<span class="wd">{w}</span>{/each}
-				{#each cells as d, i (i)}
-					{#if d}
-						{@const k = dateKey(d)}
-						{@const inR = !!rk && k >= rk[0] && k <= rk[1]}
-						<button
-							class="dy num"
-							class:in={inR}
-							class:a={inR && (k === rk![0] || d.getDay() === 1)}
-							class:b={inR && (k === rk![1] || d.getDay() === 0)}
-							class:cur={k === todayKey}
-							disabled={k > todayKey}
-							aria-pressed={inR}
-							onclick={() => toOffset && choose(toOffset(d))}>{d.getDate()}</button
-						>
-					{:else}
-						<span></span>
-					{/if}
-				{/each}
-			</div>
-			<p class="hint">{tr(`Menampilkan ${label}. Ketuk tanggal untuk pindah ke periodenya.`, `Showing ${label}. Tap a date to jump to its period.`)}</p>
-		{/if}
-
-		{#if offset < 0}
-			<button class="back press" onclick={() => choose(0)}>{mode === 'month' ? tr('Kembali ke bulan ini', 'Back to this month') : tr('Kembali ke hari ini', 'Back to today')}</button>
-		{/if}
-	</div>
-</Sheet>
+<DatePicker
+	bind:open
+	title={isMonth ? tr('Pilih bulan', 'Pick a month') : span.kind === 'months' ? tr('Pilih periode', 'Pick a period') : tr('Pilih rentang', 'Pick a range')}
+	{span}
+	{today}
+	{offset}
+	{tone}
+	onpick={(o) => (offset = o)}
+/>
 
 <style>
 	.t-navy {
@@ -234,6 +151,11 @@
 		display: grid;
 		color: var(--tn-ink);
 	}
+	.dd {
+		display: grid;
+		color: var(--ink3);
+		rotate: 90deg;
+	}
 	.lw {
 		display: grid;
 		overflow: hidden;
@@ -280,104 +202,4 @@
 		}
 	}
 
-	/* ---------- date picker ---------- */
-	.pk {
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-		padding-bottom: 6px;
-	}
-	.ph {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	.pt {
-		font-family: var(--f-disp);
-		font-size: 18px;
-		font-weight: 500;
-	}
-	.months {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 8px;
-	}
-	.mo {
-		height: 50px;
-		border-radius: 14px;
-		background: var(--sunk);
-		font-size: 14px;
-		font-weight: 700;
-		color: var(--ink);
-		transition:
-			background 0.2s var(--ease),
-			color 0.2s var(--ease);
-	}
-	.mo.cur {
-		box-shadow: inset 0 0 0 1.5px var(--tn);
-	}
-	.mo.sel {
-		background: var(--tn);
-		color: #fff;
-		box-shadow: none;
-	}
-	.mo:disabled,
-	.dy:disabled {
-		opacity: 0.3;
-	}
-	.days {
-		display: grid;
-		grid-template-columns: repeat(7, minmax(0, 1fr));
-		row-gap: 4px;
-	}
-	.wd {
-		padding-bottom: 4px;
-		text-align: center;
-		font-size: 11px;
-		font-weight: 700;
-		color: var(--ink3);
-	}
-	/* rentang yang sedang dilihat = pita lembut yang menyambung, ujung-ujungnya membulat */
-	.dy {
-		height: 40px;
-		font-size: 13.5px;
-		font-weight: 700;
-		color: var(--ink);
-		border-radius: 12px;
-		transition: background 0.2s var(--ease);
-	}
-	.dy.in {
-		background: var(--tn-soft);
-		color: var(--tn-ink);
-		border-radius: 0;
-	}
-	.dy.in.a {
-		border-top-left-radius: 12px;
-		border-bottom-left-radius: 12px;
-	}
-	.dy.in.b {
-		border-top-right-radius: 12px;
-		border-bottom-right-radius: 12px;
-	}
-	.dy.cur {
-		box-shadow: inset 0 0 0 1.5px var(--tn);
-	}
-	.dy:not(:disabled):not(.in):hover {
-		background: var(--sunk);
-	}
-	.hint {
-		margin: 0;
-		font-size: 12px;
-		line-height: 1.5;
-		color: var(--ink3);
-		text-align: center;
-	}
-	.back {
-		height: 44px;
-		border-radius: 14px;
-		background: var(--tn-soft);
-		color: var(--tn-ink);
-		font-size: 13.5px;
-		font-weight: 800;
-	}
 </style>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF6F1">
+<link rel="icon" href="assets/icon.webp">
+<title>Muslims Daily · Prototipe header ber-icon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+  Prototipe header halaman utama (Laporan, Al-Qur'an, Doa, Lainnya) dengan icon berwarna.
+  Satu warna palette per halaman. Panel kiri: pilih varian (A tile, B icon di label, C icon transparan,
+  atau Sekarang untuk pembanding), tema terang/gelap, dan lebar layar. Bukan kode app.
+*/
+:root{
+  --paper:#faf6f1; --card:#fff; --sunk:#edf3f9; --ink:#22384f; --ink2:#5d6e80; --ink3:#93a1af;
+  --line:rgba(34,56,79,.09); --navy:#33506f; --navy-soft:#e1ecf7; --nav-bg:#2b4560;
+  --peach:#e59b78; --peach-soft:#fce9df; --peach-ink:#a2563a;
+  --teal:#2a8c86; --teal-ink:#1f6e69; --teal-soft:#ddf0ee;
+  --plum:#8c6bb1; --plum-ink:#6b4d8f; --plum-soft:#efe8f6;
+  --gold-soft:#fbf0d9; --gold-ink:#8a5f14;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --f-disp:'Fraunces',Georgia,serif; --f-body:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+.dark{
+  --paper:#0f1a26; --card:#172535; --sunk:#1e2f42; --ink:#e9eef4; --ink2:#a3b2c2; --ink3:#6f8194;
+  --line:rgba(190,212,236,.09); --navy:#9dc1e7; --navy-soft:#213850; --nav-bg:#1b2c3e;
+  --peach:#eda07d; --peach-soft:#3a2a25; --peach-ink:#f1b493;
+  --teal:#6cc5be; --teal-ink:#8fd8d2; --teal-soft:#173533;
+  --plum:#b9a0d8; --plum-ink:#cdb9e8; --plum-soft:#2c2540;
+  --gold-soft:#3a3020; --gold-ink:#ecc274;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--f-body);color:#22384f;background:#e8eef4;min-height:100vh;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center;padding:28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* panel skenario (bukan bagian app) */
+.panel{width:280px;background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px -18px rgba(34,56,79,.4);font-size:13px}
+.panel h1{font-family:var(--f-disp);font-weight:500;font-size:18px;margin-bottom:4px}
+.panel p{color:#5d6e80;font-size:12px;line-height:1.5}
+.grp{margin-top:16px}
+.grp>b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5d6e80}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seg button{padding:6px 10px;border-radius:10px;background:#edf3f9;font-size:12px;font-weight:600;color:#33506f}
+.seg button.on{background:#33506f;color:#fff}
+.vdesc{margin-top:10px;font-size:12px;color:#5d6e80;line-height:1.5;min-height:54px}
+.map{margin-top:10px;display:grid;gap:6px}
+.map div{display:flex;align-items:center;gap:8px;font-size:12px}
+.map i{width:14px;height:14px;border-radius:5px;flex:none}
+
+/* bingkai HP */
+.phone{width:410px;height:820px;border-radius:46px;background:var(--paper);border:10px solid #1c2e42;position:relative;overflow:hidden;flex:none;box-shadow:0 30px 70px -30px rgba(28,46,66,.6);color:var(--ink);transition:width .3s var(--ease)}
+.phone.w360{width:380px}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:4px 18px 120px;scrollbar-width:none}
+.screen[hidden]{display:none}
+.card{background:var(--card);border-radius:20px;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(34,56,79,.35)}
+.lbl{font-size:10.5px;letter-spacing:.1em;font-weight:800;color:var(--ink2);text-transform:uppercase}
+.disp{font-family:var(--f-disp);font-weight:500;letter-spacing:-.02em}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}
+.sec h2{font-family:var(--f-disp);font-weight:500;font-size:21px;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:7px 12px;font-size:12.5px;font-weight:700;background:var(--navy-soft);color:var(--navy)}
+
+/* ===== header halaman ===== */
+.head{padding:22px 2px 16px;display:flex;align-items:center;gap:12px}
+.head h1{margin:4px 0 0;font-family:var(--f-disp);font-weight:500;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.head .txt{flex:1;min-width:0}
+.head .end{align-self:flex-end;flex:none}
+.head.has-end h1{font-size:clamp(22px,6.6vw,28px)}
+.phone .head.has-end h1{font-size:25px}
+.head .tile,.head .mini,.head .wm{display:none}
+.t-teal{--t:var(--teal);--t-bg:var(--teal-soft);--t-ink:var(--teal-ink)}
+.t-navy{--t:var(--navy);--t-bg:var(--navy-soft);--t-ink:var(--navy)}
+.t-peach{--t:var(--peach);--t-bg:var(--peach-soft);--t-ink:var(--peach-ink)}
+.t-plum{--t:var(--plum);--t-bg:var(--plum-soft);--t-ink:var(--plum-ink)}
+/* A: tile di kiri */
+.vA .head .tile{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:var(--t-bg);color:var(--t-ink)}
+.vA .head .tile svg{width:23px;height:23px}
+.vA .head .lbl,.vB .head .lbl,.vC .head .lbl{color:var(--t-ink)}
+/* B: icon kecil di label */
+.vB .head .mini{display:grid;place-items:center;width:20px;height:20px;border-radius:7px;background:var(--t);color:var(--paper)}
+.vB .head .mini svg{width:13px;height:13px;stroke-width:2.4}
+.vB .head .lbl{display:flex;align-items:center;gap:6px}
+/* C: icon besar transparan di kanan */
+.vC .head{position:relative}
+.vC .head .wm{display:block;position:absolute;right:0;top:12px;width:64px;height:64px;color:var(--t);opacity:.22;stroke-width:1.4}
+.vC .head .txt,.vC .head .end{position:relative;z-index:1}
+.vC .head .wm{z-index:0}
+
+/* isi halaman (disederhanakan dari tampilan asli) */
+.atur{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:14px;background:var(--navy-soft);color:var(--navy);font-weight:700;font-size:13px}
+.atur svg{width:15px;height:15px}
+.week{padding:16px}
+.week .row{display:flex;justify-content:space-between;margin-top:14px}
+.week .d{display:grid;justify-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink3)}
+.week .d i{width:36px;height:36px;border-radius:50%;border:3px solid var(--sunk)}
+.streak{padding:18px;display:flex;gap:14px;align-items:center}
+.streak .n{font-family:var(--f-disp);font-size:52px;color:var(--navy);line-height:1}
+.search{display:flex;align-items:center;gap:10px;padding:14px 16px;color:var(--ink3);font-size:14px}
+.tabs{display:flex;background:var(--sunk);border-radius:12px;padding:3px;margin-top:12px}
+.tabs b{flex:1;text-align:center;padding:7px;border-radius:9px;font-size:12.5px;color:var(--ink2)}
+.tabs b.on{background:var(--card);color:var(--ink)}
+.list{margin-top:12px}
+.su{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.su:first-child{border-top:0}
+.su .no{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--peach);color:var(--peach-ink);display:grid;place-items:center;font-size:11px;font-weight:700}
+.su .nm{flex:1}
+.su .nm b{display:block;font-size:14px}
+.su .nm small{font-size:11.5px;color:var(--ink2)}
+.su .ar{font-family:'Scheherazade New','Noto Naskh Arabic',serif;font-size:20px}
+.hero{margin-top:12px;border-radius:22px;background:#33506f;color:#fff;padding:20px}
+.dark .hero{background:#22405e}
+.hero .big{font-family:var(--f-disp);font-size:52px;line-height:1}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.duo .card{display:flex;gap:10px;align-items:center;padding:12px}
+.duo .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.duo b{font-size:13px;display:block}
+.duo small{font-size:11px;color:var(--ink2)}
+.menu .it{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.menu .it:first-child{border-top:0}
+.menu .it .ic{width:32px;height:32px;border-radius:10px;background:var(--sunk);color:var(--navy);display:grid;place-items:center}
+.menu .it small{display:block;font-weight:500;font-size:11.5px;color:var(--ink2)}
+.menu .it .ic{flex:none}
+.menu .it>span:not(.ic){flex:1}
+
+/* navigasi bawah */
+.nav{position:absolute;left:14px;right:14px;bottom:18px;z-index:6;height:60px;border-radius:30px;background:var(--nav-bg);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.nav button{height:44px;min-width:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;color:#c9d6e3}
+.nav button.on{background:#faf6f1;color:#22384f;padding:0 16px}
+.nav button:not(.on) span{display:none}
+.nav button[disabled]{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+
+<aside class="panel">
+  <h1>Header ber-icon</h1>
+  <p>Satu warna palette per halaman. Ketuk navigasi bawah untuk pindah halaman.</p>
+
+  <div class="grp"><b>Varian</b>
+    <div class="seg" id="seg-v">
+      <button data-v="A" class="on">A · Tile</button>
+      <button data-v="B">B · Label</button>
+      <button data-v="C">C · Transparan</button>
+      <button data-v="N">Sekarang</button>
+    </div>
+    <div class="vdesc" id="vdesc"></div>
+  </div>
+
+  <div class="grp"><b>Tema</b>
+    <div class="seg" id="seg-t"><button data-t="light" class="on">Terang</button><button data-t="dark">Gelap</button></div>
+  </div>
+
+  <div class="grp"><b>Lebar layar</b>
+    <div class="seg" id="seg-w"><button data-w="390" class="on">390px</button><button data-w="360">360px</button></div>
+  </div>
+
+  <div class="grp"><b>Warna per halaman</b>
+    <div class="map">
+      <div><i style="background:#2a8c86"></i>Laporan · teal</div>
+      <div><i style="background:#33506f"></i>Al-Qur'an · navy</div>
+      <div><i style="background:#e59b78"></i>Doa · peach</div>
+      <div><i style="background:#8c6bb1"></i>Lainnya · plum</div>
+    </div>
+  </div>
+</aside>
+
+<div class="phone vA" id="phone">
+
+  <section class="screen" id="s-tracker">
+    <div class="head t-teal has-end" data-icon="grid" data-label="Catatan ibadahmu" data-title="Laporan ibadah">
+      <div class="end"><button class="atur"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Atur</button></div>
+    </div>
+    <div class="sec" style="margin-top:6px"><h2>Overview</h2><span class="pill">Sembunyikan</span></div>
+    <div class="card week">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Mingguan</span><span class="disp" style="font-size:14px">Week 1 · Des</span></div>
+      <div class="row">
+        <div class="d"><i></i>Sen</div><div class="d"><i></i>Sel</div><div class="d"><i></i>Rab</div><div class="d"><i></i>Kam</div><div class="d"><i style="border-color:var(--teal-soft)"></i><b style="color:var(--ink)">Jum</b></div><div class="d"><i></i>Sab</div><div class="d"><i></i>Min</div>
+      </div>
+    </div>
+    <div class="sec"><h2>Salat wajib</h2></div>
+    <div class="card streak"><span class="n">0</span><div><b>hari berturut-turut</b><div style="font-size:12.5px;color:var(--ink2);margin-top:3px">Belum ada catatan. Centang salat pertamamu di Beranda.</div></div></div>
+  </section>
+
+  <section class="screen" id="s-quran" hidden>
+    <div class="head t-navy" data-icon="book" data-label="114 surat" data-title="Al-Qur'an"></div>
+    <div class="card search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Cari surat atau ayat: yasin, 2:255</div>
+    <div class="tabs"><b class="on">Surat</b><b>Juz</b></div>
+    <div class="card list">
+      <div class="su"><span class="no">1</span><span class="nm"><b>Al-Fatihah</b><small>Pembukaan · 7 ayat · Makkiyah</small></span><span class="ar">الفاتحة</span></div>
+      <div class="su"><span class="no">2</span><span class="nm"><b>Al-Baqarah</b><small>Sapi Betina · 286 ayat · Madaniyah</small></span><span class="ar">البقرة</span></div>
+      <div class="su"><span class="no">3</span><span class="nm"><b>Ali 'Imran</b><small>Keluarga Imran · 200 ayat</small></span><span class="ar">آل عمران</span></div>
+      <div class="su"><span class="no">4</span><span class="nm"><b>An-Nisa</b><small>Wanita · 176 ayat · Madaniyah</small></span><span class="ar">النساء</span></div>
+      <div class="su"><span class="no">5</span><span class="nm"><b>Al-Ma'idah</b><small>Jamuan · 120 ayat · Madaniyah</small></span><span class="ar">المائدة</span></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-doa" hidden>
+    <div class="head t-peach" data-icon="dua" data-label="Kumpulan doa" data-title="Doa harian"></div>
+    <div class="card search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Cari di 260 doa</div>
+    <div class="hero"><div class="lbl" style="color:rgba(255,255,255,.7)">Tanpa kategori</div><div class="big" style="margin-top:8px">260</div><div class="disp" style="font-size:22px;margin-top:4px">Semua doa</div><div style="font-size:12.5px;opacity:.8;margin-top:4px">Satu daftar utuh, bisa dicari dan diurutkan</div></div>
+    <div class="duo">
+      <div class="card"><span class="ic" style="background:var(--peach-soft);color:var(--peach-ink)"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span><b>Favorit</b><small>Belum ada</small></span></div>
+      <div class="card"><span class="ic" style="background:var(--peach-soft);color:var(--peach-ink)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M12 13v7"/></svg></span><span><b>Dzikir &amp; doa</b><small>Setelah salat</small></span></div>
+    </div>
+    <div class="sec"><h2>Koleksi kamu</h2></div>
+  </section>
+
+  <section class="screen" id="s-lainnya" hidden>
+    <div class="head t-plum" data-icon="dots" data-label="Pengaturan" data-title="Lainnya"></div>
+    <div class="hero" style="margin-top:0;display:flex;align-items:center;gap:14px;padding:16px">
+      <svg viewBox="0 0 40 48" width="34" height="40"><path d="M3 48V21C3 11 11 5 20 1C29 5 37 11 37 21V48Z" fill="#d3e4f3"/><circle cx="20" cy="30" r="6" fill="#eda07d"/></svg>
+      <span style="flex:1"><b style="font-size:15px">Install Muslims Daily</b><div style="font-size:12px;opacity:.75">Lewat menu browser</div></span>
+      <span style="background:#e59b78;color:#fff;border-radius:12px;padding:7px 12px;font-size:12.5px;font-weight:700">Install</span>
+    </div>
+    <div class="card menu" style="margin-top:12px;overflow:hidden">
+      <div class="it" style="background:var(--navy-soft)"><span class="ic" style="background:var(--card)"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span><small style="margin:0">Jadwal salat untuk</small><b class="disp" style="font-size:17px">Jakarta</b></span><b style="background:var(--card);border-radius:10px;padding:5px 10px;font-size:12px">Ubah</b></div>
+      <div class="it"><span class="ic" style="color:var(--peach-ink);background:none"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M5.6 18.4l1.3-1.3M17.1 6.9l1.3-1.3"/></svg></span><span>Metode perhitungan<small>Kemenag RI · Ashar Syafi'i</small></span></div>
+      <div class="it"><span class="ic" style="background:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span>Koreksi jadwal<small>Tanpa koreksi · imsak 10 menit</small></span></div>
+      <div class="it"><span class="ic" style="color:var(--peach-ink);background:none"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/></svg></span><span>Notifikasi adzan<small>Izin ditolak browser</small></span></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:16px"><div class="lbl">Tampilan</div><div style="margin-top:10px;font-weight:700">Huruf Arab<div style="font-weight:500;font-size:12px;color:var(--ink2)">Scheherazade New</div></div></div>
+  </section>
+
+  <nav class="nav" aria-label="Navigasi utama">
+    <button disabled><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button>
+    <button data-go="tracker" class="on"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Laporan</span></button>
+    <button data-go="quran"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><span>Quran</span></button>
+    <button data-go="doa"><svg class="i" viewBox="0 0 24 24"><path d="M12 20.5c-5 0-8-3.8-8-9 4.4 0 8 3.4 8 9z"/><path d="M12 20.5c5 0 8-3.8 8-9-4.4 0-8 3.4-8 9z"/><path d="M12 3.6c.3 1.43.87 1.95 2.6 2.6-1.43.3-1.95.87-2.6 2.6-.3-1.43-.87-1.95-2.6-2.6 1.43-.3 1.95-.87 2.6-2.6z"/></svg><span>Doa</span></button>
+    <button data-go="lainnya"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span>Lainnya</span></button>
+  </nav>
+</div>
+
+<script>
+// Path icon disalin dari src/lib/components/Icon.svelte supaya sama persis dengan app.
+const ICON = {
+  grid:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  book:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>',
+  dua:'<path d="M12 20.5c-5 0-8-3.8-8-9 4.4 0 8 3.4 8 9z"/><path d="M12 20.5c5 0 8-3.8 8-9-4.4 0-8 3.4-8 9z"/><path d="M12 3.6c.3 1.43.87 1.95 2.6 2.6-1.43.3-1.95.87-2.6 2.6-.3-1.43-.87-1.95-2.6-2.6 1.43-.3 1.95-.87 2.6-2.6z"/>',
+  dots:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'
+};
+const svg = (n) => `<svg class="i" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+
+document.querySelectorAll('.head').forEach((h) => {
+  const end = h.querySelector('.end');
+  const ic = h.dataset.icon;
+  h.insertAdjacentHTML('afterbegin',
+    `<span class="tile">${svg(ic)}</span>` +
+    `<div class="txt"><div class="lbl"><span class="mini">${svg(ic)}</span>${h.dataset.label}</div><h1>${h.dataset.title}</h1><div class="bar"></div></div>` +
+    `<svg class="i wm" viewBox="0 0 24 24">${ICON[ic]}</svg>`);
+  if (end) h.appendChild(end);
+});
+
+const phone = document.getElementById('phone');
+const DESC = {
+  A:'Kotak icon berwarna di kiri judul. Paling jelas di HP, label ikut warna halaman.',
+  B:'Icon kecil menempel di label. Paling kalem, judul tetap seperti sekarang.',
+  C:'Icon besar transparan di kanan. Paling dekoratif.',
+  N:'Tampilan sekarang di app, untuk pembanding.'
+};
+function pick(segId, attr, fn) {
+  const seg = document.getElementById(segId);
+  seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    fn(b.dataset[attr]);
+  }));
+}
+function setV(v) { phone.classList.remove('vA','vB','vC','vN'); phone.classList.add('v' + v); document.getElementById('vdesc').textContent = DESC[v]; }
+pick('seg-v', 'v', setV);
+pick('seg-t', 't', (t) => phone.classList.toggle('dark', t === 'dark'));
+pick('seg-w', 'w', (w) => phone.classList.toggle('w360', w === '360'));
+setV('A');
+
+document.querySelectorAll('.nav button[data-go]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.screen').forEach((s) => (s.hidden = s.id !== 's-' + b.dataset.go));
+  document.querySelectorAll('.nav button[data-go]').forEach((x) => x.classList.toggle('on', x === b));
+}));
+</script>
+</body>
+</html>

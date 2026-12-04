@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PeriodNav from './PeriodNav.svelte';
+	import { monthSpan } from '#lib/periods.ts';
 	import { swipe } from '#lib/swipe.ts';
 	import { dateKey, dateFormat } from '#lib/date.ts';
 	import type { IbadahLog } from '#lib/ibadah.ts';
@@ -95,7 +96,7 @@
 	<!-- hero: total bulan ini + garis nominal -->
 	<section class="card hero">
 		<div class="ht">
-			<PeriodNav bind:offset label={monthName} sub={total ? tr(`${given.length} hari bersedekah`, `${given.length} days of charity`) : ''} {today} mode="month" tone="teal" />
+			<PeriodNav bind:offset label={monthName} sub={total ? tr(`${given.length} hari bersedekah`, `${given.length} days of charity`) : ''} {today} span={monthSpan(today)} tone="teal" />
 		</div>
 		{#if total}
 			<p class="tv"><b class="num disp" style:font-size={fitBig(full(total))}>{full(total)}</b></p>
