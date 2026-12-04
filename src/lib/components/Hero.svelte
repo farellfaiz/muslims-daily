@@ -566,7 +566,7 @@
 	.txt {
 		position: absolute;
 		right: 20px;
-		bottom: 86px;
+		bottom: 78px;
 		text-align: right;
 		color: var(--ink);
 	}

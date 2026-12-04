@@ -5,11 +5,12 @@
 	import PlaceBadge from '#lib/components/PlaceBadge.svelte';
 	import { wilayahById, wilayahName } from '#lib/wilayah.ts';
 	import ThemeArt from '#lib/components/ThemeArt.svelte';
+	import ReadViewArt from '#lib/components/ReadViewArt.svelte';
 	import { trackerSummary } from '#lib/backup.ts';
 	import { formatLong } from '#lib/date.ts';
 	import { LANGS, lang, locale, prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { METHODS, PRAYERS } from '#lib/prayer.ts';
-	import { arabicFont, backupMeta, settings, theme, tracker, type ThemeMode } from '#lib/state/app.svelte.ts';
+	import { arabicFont, backupMeta, reading, settings, theme, tracker, type ThemeMode } from '#lib/state/app.svelte.ts';
 	import { fontByKey } from '#lib/arabicFont.ts';
 	import { install } from '#lib/state/install.svelte.ts';
 	import { adzan, adzanSummary } from '#lib/state/adzan.svelte.ts';
@@ -106,6 +107,12 @@
 		['system', 'Device', 'device'],
 		['light', tr('Terang', 'Light'), 'sun'],
 		['dark', tr('Gelap', 'Dark'), 'moon']
+	]);
+
+	// Tampilan baca Al-Qur'an: Gulir per surat atau Mushaf satu halaman per layar
+	const VIEWS = $derived([
+		{ v: 'gulir' as const, name: tr('Gulir', 'Scroll'), icon: 'list' as const, sub: tr('Per surat, dengan terjemahan', 'By surah, with translation') },
+		{ v: 'mushaf' as const, name: 'Mushaf', icon: 'book' as const, sub: tr('Satu layar satu halaman', 'One page per screen') }
 	]);
 
 	let creditsDlg: HTMLDialogElement | undefined = $state();
@@ -255,6 +262,26 @@
 		</div>
 		<p class="hint">
 			{tr('Mode gelap nyaman untuk tahajud dan membaca doa di malam hari.', 'Dark mode is easy on the eyes for tahajjud and reading duas at night.')}
+		</p>
+	</div>
+
+	<div class="blk">
+		<div class="label">{tr("Tampilan Al-Qur'an", 'Quran view')}</div>
+		<div class="views" role="radiogroup" aria-label={tr("Tampilan baca Al-Qur'an", 'Quran reading view')}>
+			{#each VIEWS as it (it.v)}
+				{@const on = reading.value.view === it.v}
+				<button class="tt vt press" role="radio" aria-checked={on} onclick={() => (reading.value = { ...reading.value, view: it.v })}>
+					<span class="art"><ReadViewArt view={it.v} {on} /></span>
+					<span class="tn"><Icon name={it.icon} size={14} />{it.name}</span>
+					<span class="td">{it.sub}</span>
+					<span class="ck" aria-hidden="true"><Icon name="check" size={11} stroke={3} /></span>
+				</button>
+			{/each}
+		</div>
+		<p class="hint">
+			{reading.value.view === 'mushaf'
+				? tr('Seperti mushaf cetak Madinah: geser untuk membalik halaman, ketuk ayat untuk arti dan menu.', 'Like a printed Madinah mushaf: swipe to turn pages, tap a verse for its meaning and menu.')
+				: tr('Satu surat dari atas ke bawah, lengkap dengan Latin, terjemahan, dan arti per kata.', 'A whole surah top to bottom, with Latin, translation, and word-by-word meanings.')}
 		</p>
 	</div>
 
@@ -704,6 +731,27 @@
 	.tt[aria-checked='true'] .ck {
 		opacity: 1;
 		transform: none;
+	}
+	/* ---- baca Al-Qur'an: dua ubin bergambar, gaya sama dengan tema ---- */
+	.views {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		margin-top: 10px;
+	}
+	.vt {
+		gap: 4px;
+		padding: 10px 8px 11px;
+	}
+	.vt .art {
+		max-width: 104px;
+		margin-bottom: 2px;
+	}
+	.td {
+		font-size: 11px;
+		line-height: 1.35;
+		text-align: center;
+		color: var(--ink3);
 	}
 	/* ---- bahasa: segmented dengan indikator meluncur ---- */
 	.langs {

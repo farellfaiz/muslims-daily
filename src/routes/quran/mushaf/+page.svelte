@@ -4,7 +4,6 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import MushafLeaf from '#lib/components/MushafLeaf.svelte';
 	import ReadOpts from '#lib/components/ReadOpts.svelte';
-	import ReadView from '#lib/components/ReadView.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import Words from '#lib/components/Words.svelte';
 	import { PAGES, pageVerses } from '#lib/halaman.ts';
@@ -193,11 +192,6 @@
 				: tr(`Huruf ${opt.size} px`, `Text ${opt.size} px`)
 		);
 	}
-	function pickView(v: 'gulir' | 'mushaf') {
-		if (v !== 'gulir') return;
-		const [s, a] = sel ? parseV(sel) : first;
-		goto(`/quran/${s}#a${a}`, { replaceState: true });
-	}
 
 	let cameFromApp = $state(false);
 	afterNavigate(({ from }) => {
@@ -380,9 +374,6 @@
 		if (e.key === 'ArrowRight') turn(-1);
 	}
 
-	// tebal tumpukan kertas: kiri = halaman yang belum dibaca, kanan = yang sudah
-	const edgeL = $derived(3 + (1 - page / PAGES) * 5);
-	const edgeR = $derived(3 + (page / PAGES) * 5);
 
 	// ---------- petunjuk sekali ----------
 	const hint = new Persisted<{ seen: boolean }>('mushaf-hint', { seen: false });
@@ -513,10 +504,6 @@
 		onclick={click}
 		role="presentation"
 	>
-		<div class="edges" aria-hidden="true">
-			<i style:width="{edgeL}px" style:left="{7 - edgeL}px"></i>
-			<i style:width="{edgeR}px" style:right="{7 - edgeR}px"></i>
-		</div>
 		{#each win as p (p)}
 			<div class="leaf" class:on={p === page} bind:this={els[p]} aria-hidden={p !== page} inert={p !== page}>
 				<MushafLeaf
@@ -567,9 +554,8 @@
 			<div>
 				<div class="ob">
 					<span class="k">{tr('Tampilan baca', 'Reading view')}</span>
-					<ReadView onpick={pickView} />
 					<div class="ro"><ReadOpts /></div>
-					<small>{tr('Di mode Mushaf, Latin, Terjemahan, dan Per kata tampil saat ayat diketuk.', 'In Mushaf view, Latin, Translation, and Word by word show when you tap a verse.')}</small>
+					<small>{tr('Latin, Terjemahan, dan Per kata tampil saat ayat diketuk. Pindah ke tampilan Gulir lewat Lainnya.', 'Latin, Translation, and Word by word show when you tap a verse. Switch to Scroll view in More.')}</small>
 				</div>
 			</div>
 		</div>
@@ -700,11 +686,9 @@
 	.mushaf {
 		--leaf: #fffcf6;
 		--leaf-in: #ffffff;
-		--leaf-edge: #efe6d6;
 		--orn: #c7a96a;
 		--orn2: rgba(51, 80, 111, 0.28);
 		--hl: rgba(176, 125, 36, 0.15);
-		--fold: rgba(34, 56, 79, 0.07);
 		--shade: rgba(18, 30, 44, 0.55);
 		--cast: rgba(18, 30, 44, 0.22);
 		--top-h: calc(env(safe-area-inset-top, 0px) + 66px);
@@ -719,11 +703,9 @@
 	:global(:root[data-theme='dark']) .mushaf {
 		--leaf: #14202d;
 		--leaf-in: #182636;
-		--leaf-edge: #22303f;
 		--orn: #8b7444;
 		--orn2: rgba(157, 193, 231, 0.22);
 		--hl: rgba(224, 178, 90, 0.17);
-		--fold: rgba(0, 0, 0, 0.25);
 		--shade: rgba(0, 0, 0, 0.6);
 		--cast: rgba(0, 0, 0, 0.55);
 	}
@@ -731,11 +713,9 @@
 		:global(:root:not([data-theme='light'])) .mushaf {
 			--leaf: #14202d;
 			--leaf-in: #182636;
-			--leaf-edge: #22303f;
-			--orn: #8b7444;
+				--orn: #8b7444;
 			--orn2: rgba(157, 193, 231, 0.22);
 			--hl: rgba(224, 178, 90, 0.17);
-			--fold: rgba(0, 0, 0, 0.25);
 			--shade: rgba(0, 0, 0, 0.6);
 			--cast: rgba(0, 0, 0, 0.55);
 		}
@@ -760,22 +740,9 @@
 	.stage.swap {
 		opacity: 0;
 	}
-	.edges {
-		position: absolute;
-		inset: 6px 0;
-		pointer-events: none;
-	}
-	.edges i {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		border-radius: 4px;
-		background: var(--leaf-edge);
-		border: 1px solid var(--line);
-	}
 	.leaf {
 		position: absolute;
-		inset: 0 6px;
+		inset: 0 4px;
 		visibility: hidden;
 		will-change: transform;
 	}

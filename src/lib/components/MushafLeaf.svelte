@@ -228,20 +228,11 @@
 		position: absolute;
 		inset: 0;
 		background: var(--leaf);
-		border-radius: 6px 16px 16px 6px;
+		border-radius: 14px;
 		box-shadow:
 			0 1px 0 var(--line),
 			0 18px 40px -26px var(--frame-shadow);
 		overflow: hidden;
-	}
-	/* lipatan dekat punggung (kanan): mushaf dibuka kanan ke kiri */
-	.pg::before {
-		content: '';
-		position: absolute;
-		inset: 0 0 0 auto;
-		width: 26px;
-		background: linear-gradient(270deg, var(--fold), transparent);
-		pointer-events: none;
 	}
 	.shade {
 		position: absolute;

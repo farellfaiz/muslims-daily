@@ -4,7 +4,6 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import ReadBar from '#lib/components/ReadBar.svelte';
 	import ReadOpts from '#lib/components/ReadOpts.svelte';
-	import ReadView from '#lib/components/ReadView.svelte';
 	import { loadPageStarts } from '#lib/halaman.ts';
 	import { halHref } from '#lib/mushaf.ts';
 	import { pageOf } from '#lib/ibadah.ts';
@@ -213,7 +212,6 @@
 			() => (stay = true)
 		);
 	}
-	const pickView = (v: 'gulir' | 'mushaf') => v === 'mushaf' && toMushaf(s.n, current);
 
 	// Lompat ke #a<nomor> (dari "Lanjutkan membaca", daftar juz, atau pencarian) setelah navigasi selesai.
 	// ?baca=1 (dari "Lanjut baca" di Beranda): langsung memulai sesi dari ayat tujuan.
@@ -246,7 +244,6 @@
 
 {#if !leaving}
 <ReadBar fallback="/quran" />
-<div class="view"><ReadView onpick={pickView} /></div>
 
 <!-- Kepala surat ala mushaf cetak: nama Arab di kartus berujung lancip, medali bintang kiri = nomor surat,
 	kanan = jumlah ayat. Basmalah/ta'awudz ada di atas ayat 1, dipisah pil "Pilih ayat". -->
@@ -429,9 +426,6 @@
 {/if}
 
 <style>
-	.view {
-		margin-top: 10px;
-	}
 	/* kepala surat ala mushaf: gradasi biru lembut, kartus terang berujung lancip, pita ornamen di dasar */
 	.head {
 		position: relative;

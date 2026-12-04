@@ -24,13 +24,14 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 
 ### Baru
 - **Mode Mushaf**: satu layar satu halaman mushaf Madinah, dibalik dengan geser ke kanan.
-- Pilih tampilan **Gulir atau Mushaf** lewat ikon pengaturan, pilihannya tersimpan.
+- Pilih **Gulir atau Mushaf** di Lainnya > Tampilan Al-Qur'an, lengkap dengan gambar contohnya.
 - Ketuk ayat di mode Mushaf untuk **terjemahan**, Latin, per kata, mulai baca, bookmark, dan salin.
 - **Layar penuh** lewat tombol di bilah atas, keluar lewat tombol di pojok halaman.
 - **Pilih halaman** lewat judul atau nomor halaman, dari nomor, surat, juz, atau bookmark.
 
 ### Diubah
 - Di mode Mushaf, **sesi baca** tampil di tab Al-Qur'an, dan halaman yang dibalik ikut tercatat.
+- Label **Menuju** di kartu Beranda turun sedikit, tidak mepet lengkung bukit.
 
 ## 2.3.3 (2026-12-04)
 
