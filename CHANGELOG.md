@@ -20,6 +20,11 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.3.3 (2026-12-04)
+
+### Diperbaiki
+- **Status bar** di iPhone kini polos sewarna latar, tidak bergaris lagi.
+
 ## 2.3.2 (2026-12-04)
 
 ### Diubah

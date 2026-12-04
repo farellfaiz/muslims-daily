@@ -223,6 +223,17 @@ body::before {
 	opacity: var(--pattern-o, 0.5);
 	background-image: var(--pattern);
 }
+/* Di HP kolom aplikasi selebar layar: latar dan pola desktop disembunyikan. Safari iOS mewarnai bilah status
+   dari latar halaman dan elemen fixed di tepi atas, jadi pola ini dulu tampil bergaris di sana. */
+@media (max-width: 519px) {
+	html,
+	body {
+		background: var(--paper);
+	}
+	body::before {
+		display: none;
+	}
+}
 button {
 	font: inherit;
 	color: inherit;
