@@ -377,13 +377,11 @@
 		cursor: pointer;
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
-		transition:
-			background 0.25s,
-			box-shadow 0.25s;
+		transition: background 0.25s;
 	}
+	/* ayat yang diketuk: emas lembut, tanpa garis tepi */
 	.a.sel {
 		background: var(--hl);
-		box-shadow: 0 0 0 1px var(--hl-line);
 	}
 	.a.flash {
 		animation: flash 1.6s var(--ease);
@@ -560,11 +558,12 @@
 		text-align: center;
 		line-height: 1.5;
 	}
-	/* nomor halaman duduk di garis bingkai bawah, tidak memakan baris; saat sesi berjalan jadi cincin target */
+	/* nomor halaman duduk di garis bingkai bawah (titik tengahnya di garis, sejajar tombol keluar layar penuh),
+	   tidak memakan baris; saat sesi berjalan jadi cincin target */
 	.ft {
 		position: absolute;
 		left: 50%;
-		bottom: -14px;
+		bottom: -26px;
 		z-index: 2;
 		translate: -50% 0;
 		padding: 0 10px;
