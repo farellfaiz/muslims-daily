@@ -78,7 +78,6 @@ export function alertTag(a: Alert, tz?: string): string {
 /** Teks notifikasi. Bahasa bawaan Indonesia; lang 'en' untuk bahasa Inggris. tz: jam ditulis di zona itu (server). */
 export function alertText(
 	a: Alert,
-	place: string,
 	minutesBefore: number,
 	lang: 'id' | 'en' = 'id',
 	tz?: string
@@ -87,14 +86,14 @@ export function alertText(
 	if (lang === 'en') {
 		const name = PRAYER_EN[a.key];
 		if (a.kind === 'before') {
-			return { title: `${name} in ${minutesBefore} minutes`, body: `${name} adhan at ${time} · ${place}` };
+			return { title: `${name} in ${minutesBefore} minutes`, body: `${name} adhan at ${time}` };
 		}
-		return { title: `Time for ${name}`, body: `It's time for ${name}, ${time} · ${place}` };
+		return { title: `Time for ${name}`, body: `It's time for ${name}, ${time}` };
 	}
 	if (a.kind === 'before') {
-		return { title: `${a.name} ${minutesBefore} menit lagi`, body: `Adzan ${a.name} pukul ${time} · ${place}` };
+		return { title: `${a.name} ${minutesBefore} menit lagi`, body: `Adzan ${a.name} pukul ${time}` };
 	}
-	return { title: `Waktu ${a.name}`, body: `Sudah masuk waktu ${a.name}, pukul ${time} · ${place}` };
+	return { title: `Waktu ${a.name}`, body: `Sudah masuk waktu ${a.name}, pukul ${time}` };
 }
 
 export type NotifSupport = 'ok' | 'unsupported' | 'ios-install';

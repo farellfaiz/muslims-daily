@@ -138,7 +138,7 @@ class Adzan {
 		const tag = alertTag(a);
 		if (this.#pushed.has(tag)) return;
 		if (viaPushFirst && (await shownAlready(tag))) return;
-		const { title, body } = alertText(a, placeLabel(), this.prefs.before, lang.value.code);
+		const { title, body } = alertText(a, this.prefs.before, lang.value.code);
 		await notify(title, body, tag);
 	}
 
@@ -182,8 +182,8 @@ class Adzan {
 			tr('Notifikasi adzan aktif', 'Adhan notifications are on'),
 			next
 				? tr(
-						`Berikutnya ${next.name} pukul ${formatTime(next.at)} · ${placeLabel()}`,
-						`Next: ${prayerName(next.key)} at ${formatTime(next.at)} · ${placeLabel()}`
+						`Berikutnya ${next.name} pukul ${formatTime(next.at)}`,
+						`Next: ${prayerName(next.key)} at ${formatTime(next.at)}`
 					)
 				: tr('Notifikasi muncul saat waktu salat masuk.', "You'll get a notification when each prayer time begins."),
 			'adzan-test'

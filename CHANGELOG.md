@@ -20,6 +20,11 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.3.5 (2026-12-04)
+
+### Diubah
+- **Notifikasi adzan** tidak lagi menyebut nama lokasi, cukup nama salat dan jamnya.
+
 ## 2.3.4 (2026-12-04)
 
 ### Diperbaiki
