@@ -18,7 +18,7 @@
 		update.ready
 			? tr('Update siap di-install', 'Update ready to install')
 			: s === 'checking'
-				? tr('Mengecek update…', 'Checking for updates…')
+				? 'Checking for updates…'
 				: s === 'downloading'
 					? tr('Mengunduh update…', 'Downloading the update…')
 					: s === 'latest'
@@ -56,7 +56,7 @@
 					<Icon name="restore" size={15} stroke={2.2} />
 				{/if}
 			</span>
-			{busy ? tr('Mengecek', 'Checking') : tr('Cek update', 'Check')}
+			{busy ? 'Checking' : tr('Cek update', 'Check')}
 		</button>
 	{/if}
 </div>

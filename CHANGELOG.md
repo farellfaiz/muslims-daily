@@ -20,6 +20,11 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.4.1 (2026-12-04)
+
+### Diubah
+- Saat cek update, tulisannya kini **Checking** dalam bahasa Inggris.
+
 ## 2.4.0 (2026-12-04)
 
 ### Baru
