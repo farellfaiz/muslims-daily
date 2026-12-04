@@ -20,6 +20,11 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.3.2 (2026-12-04)
+
+### Diubah
+- **Icon app** dirapikan: pintu lengkung sedikit lebih besar, bukit kini di dalam pintu, sudut bawah membulat.
+
 ## 2.3.1 (2026-12-04)
 
 ### Diubah
