@@ -24,6 +24,7 @@
 		fresh,
 		sess = false,
 		ring = 0,
+		bg = false,
 		onfit
 	}: {
 		p: number;
@@ -42,6 +43,8 @@
 		fresh: Set<string>;
 		sess?: boolean;
 		ring?: number;
+		/** lembar tetangga yang belum tampil: dipadatkan satu langkah per frame supaya layar tidak tertahan */
+		bg?: boolean;
 		onfit?: (p: number, size: number) => void;
 	} = $props();
 
@@ -73,10 +76,17 @@
 
 	// ---------- padatkan huruf ----------
 	const MIN = 16;
+	const CANCEL = Symbol();
 	let body: HTMLElement | undefined = $state();
 	let fit: HTMLElement | undefined = $state();
-	function doFit() {
+	// Tiap pemadatan baru membatalkan yang lama. Lembar di belakang (bg) menunggu satu frame sebelum tiap
+	// pengukuran: tata letaknya dikerjakan browser saat menggambar frame itu, jadi pengukurannya murah dan
+	// geseran halaman yang sedang tampil tetap lancar (dulu semua langkah dikerjakan sekaligus, ratusan ms di HP).
+	let run = 0;
+	const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+	async function doFit() {
 		if (!body || !fit) return;
+		const id = ++run;
 		const b = body;
 		const f = fit;
 		b.classList.remove('scrolly');
@@ -85,41 +95,50 @@
 			f.style.fontSize = `${fs}px`;
 			f.style.setProperty('--lh', String(lh));
 		};
-		const over = () => f.offsetHeight > room;
+		const over = async () => {
+			if (bg) await frame();
+			if (id !== run) throw CANCEL;
+			return f.offsetHeight > room;
+		};
 		let fs = size;
 		let lh = 2.1;
-		set(fs, lh);
-		if (over()) {
-			// pencarian biner, bukan langkah kecil: tiap percobaan memaksa tata letak satu halaman
-			set(fs, 1.7);
-			if (!over()) {
-				let lo = 1.7;
-				let hi = 2.1;
-				for (let i = 0; i < 4; i++) {
-					const mid = (lo + hi) / 2;
-					set(fs, mid);
-					if (over()) hi = mid;
-					else lo = mid;
-				}
-				lh = lo;
-			} else {
-				lh = 1.7;
-				let lo = MIN;
-				let hi = fs;
-				set(MIN, lh);
-				if (over()) {
-					hi = MIN;
-					b.classList.add('scrolly');
-				} else
-					while (hi - lo > 0.5) {
+		try {
+			set(fs, lh);
+			if (await over()) {
+				// pencarian biner, bukan langkah kecil: tiap percobaan memaksa tata letak satu halaman
+				set(fs, 1.7);
+				if (!(await over())) {
+					let lo = 1.7;
+					let hi = 2.1;
+					for (let i = 0; i < 4; i++) {
 						const mid = (lo + hi) / 2;
-						set(mid, lh);
-						if (over()) hi = mid;
+						set(fs, mid);
+						if (await over()) hi = mid;
 						else lo = mid;
 					}
-				fs = Math.floor((hi === MIN ? MIN : lo) * 2) / 2;
+					lh = lo;
+				} else {
+					lh = 1.7;
+					let lo = MIN;
+					let hi = fs;
+					set(MIN, lh);
+					if (await over()) {
+						hi = MIN;
+						b.classList.add('scrolly');
+					} else
+						while (hi - lo > 0.5) {
+							const mid = (lo + hi) / 2;
+							set(mid, lh);
+							if (await over()) hi = mid;
+							else lo = mid;
+						}
+					fs = Math.floor((hi === MIN ? MIN : lo) * 2) / 2;
+				}
+				set(fs, lh);
 			}
-			set(fs, lh);
+		} catch (e) {
+			if (e === CANCEL) return;
+			throw e;
 		}
 		onfit?.(p, fs);
 	}
@@ -142,6 +161,7 @@
 		document.fonts?.addEventListener('loadingdone', fonts);
 		return () => {
 			cancelAnimationFrame(raf);
+			run++;
 			ro.disconnect();
 			document.fonts?.removeEventListener('loadingdone', fonts);
 		};

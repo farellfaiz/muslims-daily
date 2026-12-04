@@ -20,10 +20,15 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.5.1 (2026-12-04)
+
+### Diperbaiki
+- Membalik halaman di **mode Mushaf** kini lancar di HP, tidak tertahan sesaat di halaman lama.
+
 ## 2.5.0 (2026-12-04)
 
 ### Baru
-- **Pilih tanggal** lewat kalender: ketuk tanggal di Catat salat, atau judul pekan dan bulan di Laporan, Puasa, Sedekah, dan Al-Qur'an.
+- **Pilih tanggal** lewat kalender: ketuk tanggal di Beranda, atau judul pekan dan bulan di Laporan.
 - Di kalender Catat salat, tiap hari diberi **tanda** berapa salat yang sudah tercatat.
 
 ### Diubah

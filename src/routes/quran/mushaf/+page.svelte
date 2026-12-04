@@ -42,7 +42,19 @@
 	// menggeser tidak ada tata letak yang dihitung. Dipasang setelah halaman pertama tampil dan app santai.
 	let warm = $state(false);
 	const win = $derived(warm ? [page - 1, page, page + 1].filter((x) => x >= 1 && x <= PAGES) : [page]);
-	const items = $derived(new Map(win.map((p) => [p, pageVerses(starts, count, p)])));
+	// Daftar ayat per halaman disimpan, jadi saat halaman dibalik lembar yang tetap terpasang menerima daftar
+	// yang sama persis dan tidak dipadatkan ulang (tiap pemadatan memaksa beberapa kali tata letak satu halaman).
+	const pv = $derived.by(() => {
+		void starts;
+		void list;
+		return new Map<number, [number, number][]>();
+	});
+	const versesOf = (p: number) => {
+		let v = pv.get(p);
+		if (!v) pv.set(p, (v = pageVerses(starts, count, p)));
+		return v;
+	};
+	const items = $derived(new Map(win.map((p) => [p, versesOf(p)])));
 	const cur = $derived(items.get(page) ?? []);
 	const first = $derived(cur[0] ?? [1, 1]);
 
@@ -523,6 +535,7 @@
 					{fresh}
 					sess={sessOn}
 					ring={ringP}
+					bg={p !== page}
 					{onfit}
 				/>
 				<span class="cast" aria-hidden="true"></span>
