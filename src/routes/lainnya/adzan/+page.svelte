@@ -8,6 +8,9 @@
 	import { adzan } from '#lib/state/adzan.svelte.ts';
 	import { clock, schedule } from '#lib/state/app.svelte.ts';
 	import { install } from '#lib/state/install.svelte.ts';
+	import { pushAvailable } from '#lib/state/push.svelte.ts';
+
+	const viaServer = pushAvailable();
 
 	const prefs = $derived(adzan.prefs);
 	const times = $derived(clock.now ? schedule(clock.now) : null);
@@ -131,17 +134,33 @@
 			</button>
 		{/if}
 
+		{#if viaServer && adzan.active && adzan.push === 'fail'}
+			<p class="hint warn">
+				{tr(
+					'Server notifikasi belum terjangkau. Sementara ini notifikasi hanya muncul selama aplikasi terbuka. Dicoba lagi saat pengaturan berubah atau aplikasi dibuka lagi.',
+					"Couldn't reach the notification server. For now, notifications only show up while the app is open. It tries again when you change a setting or reopen the app."
+				)}
+			</p>
+		{/if}
+
 		<p class="note">
 			<Icon name="info" size={15} />
 			<span>
-				{tr(
-					'Muslims Daily tanpa server, jadi notifikasi disiapkan oleh HP-mu sendiri. Notifikasi muncul selama aplikasi masih terbuka atau berjalan di latar. Bila aplikasi ditutup paksa atau HP menghemat baterai dengan ketat, notifikasi bisa terlewat.',
-					"Muslims Daily has no server, so your phone prepares the notifications itself. They show up while the app is open or running in the background. If the app is force closed or your phone saves battery aggressively, a notification can be missed."
-				)}
-				{#if !install.standalone}{tr(
-						'Memasang aplikasi di layar utama membuatnya lebih andal.',
-						'Installing the app to your home screen makes it more reliable.'
-					)}{/if}
+				{#if viaServer}
+					{tr(
+						'Supaya notifikasi tetap datang walau aplikasi ditutup, pengirimnya server kecil Muslims Daily. Yang dikirim ke sana cuma lokasi yang dibulatkan (sekitar 1 km), metode hitung dan koreksi menit, zona waktu, bahasa, dan pilihan di halaman ini. Tanpa akun, tanpa nama. Begitu notifikasi dimatikan, datanya dihapus dari server.',
+						'To keep notifications coming even when the app is closed, a small Muslims Daily server sends them. All it gets is your rounded location (about 1 km), calculation method and minute corrections, time zone, language, and the choices on this page. No account, no name. Turn notifications off and that data is deleted from the server.'
+					)}
+				{:else}
+					{tr(
+						'Di browser ini notifikasi disiapkan oleh HP-mu sendiri, jadi hanya muncul selama aplikasi masih terbuka atau berjalan di latar. Bila aplikasi ditutup paksa atau HP menghemat baterai dengan ketat, notifikasi bisa terlewat.',
+						"In this browser your phone prepares the notifications itself, so they only show up while the app is open or running in the background. If the app is force closed or your phone saves battery aggressively, a notification can be missed."
+					)}
+					{#if !install.standalone}{tr(
+							'Memasang aplikasi di layar utama membuatnya lebih andal.',
+							'Installing the app to your home screen makes it more reliable.'
+						)}{/if}
+				{/if}
 			</span>
 		</p>
 	{/if}

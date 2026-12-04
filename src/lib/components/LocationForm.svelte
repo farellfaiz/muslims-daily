@@ -17,7 +17,8 @@
 		toast.say(tr(`Lokasi diganti ke ${name}`, `Location changed to ${name}`));
 	}
 
-	// Lokasi GPS hanya dipakai untuk menghitung jadwal di perangkat. Tidak dikirim ke mana pun.
+	// Lokasi GPS dipakai menghitung jadwal di perangkat. Hanya bila notifikasi adzan dinyalakan, versi yang
+	// dibulatkan (~1 km) ikut dikirim ke server push (lihat src/lib/state/push.svelte.ts).
 	function useGps() {
 		if (!navigator.geolocation) return toast.say(tr('Browser ini tidak mendukung lokasi', "This browser doesn't support location"));
 		locating = true;
@@ -83,8 +84,8 @@
 	<span class="hi" aria-hidden="true"><Icon name="device" size={15} /></span>
 	<span>
 		{tr(
-			'Lokasi hanya dipakai menghitung jadwal di HP kamu. Tidak dikirim ke server mana pun.',
-			'Your location is only used to calculate prayer times on your phone. It is never sent to any server.'
+			'Lokasi dipakai menghitung jadwal di HP kamu. Kalau notifikasi adzan dinyalakan, lokasi yang sudah dibulatkan (sekitar 1 km) ikut dikirim ke server, supaya notifikasi tetap datang walau aplikasi ditutup.',
+			'Your location is used to calculate prayer times on your phone. If you turn on adhan notifications, a rounded location (about 1 km) is sent to our server so notifications still arrive when the app is closed.'
 		)}
 	</span>
 </p>

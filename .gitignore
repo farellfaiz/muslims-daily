@@ -11,3 +11,7 @@ vite.config.ts.timestamp-*
 # Hasil tes E2E Playwright
 /e2e/report
 /e2e/results
+
+# Status lokal Wrangler (server push)
+/push/.wrangler
+/push/.dev.vars

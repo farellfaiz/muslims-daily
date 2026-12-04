@@ -115,8 +115,9 @@ Legenda: **Selesai** = sudah ada di `main`. **Nanti** = belum dikerjakan.
 - Arah kiblat dihitung di perangkat dari lokasi yang dipilih, lengkap dengan arah mata angin dan jarak ke Ka'bah.
 - **Kompas**: piringan berputar mengikuti arah hadap HP. Saat selisih 4° atau kurang, bingkai menyala peach, muncul "Sudah menghadap kiblat", dan HP bergetar singkat. Panduan kalibrasi angka 8.
 
-### 4.10 Notifikasi adzan (Selesai, terbatas)
-- Tanpa server: notifikasi dijadwalkan di perangkat. Selama aplikasi masih hidup (terbuka atau berjalan di latar), jam diperiksa berkala dan notifikasi dimunculkan lewat service worker saat waktu salat masuk.
+### 4.10 Notifikasi adzan (Selesai)
+- Web Push dari server kecil (`push/`, Cloudflare Worker + D1 + cron tiap menit), jadi notifikasi tetap sampai walau aplikasi ditutup, termasuk di iPhone. Tanpa akun; yang disimpan server hanya langganan push, lokasi dibulatkan ~1 km, metode, koreksi, zona waktu, bahasa, dan pilihan adzan. Dihapus saat notifikasi dimatikan.
+- Cadangan: penjadwal di halaman memeriksa jam berkala selama aplikasi hidup, untuk browser tanpa Web Push atau saat server tak terjangkau. Tag yang sama dengan push mencegah notifikasi dobel.
 - Sakelar utama, pilihan per salat, dan pengingat 5, 10, atau 15 menit sebelumnya. Notifikasi yang terlambat lebih dari 10 menit tidak dimunculkan.
 - Di iPhone hanya jalan bila aplikasi sudah di-install ke home screen. Tidak bisa berbunyi saat aplikasi benar-benar ditutup (butuh Web Push dari server).
 
@@ -206,7 +207,7 @@ Keputusan yang pernah dibahas, termasuk yang ditolak, supaya tidak diulang.
 | --- | --- | --- |
 | Konten doa keliru | Tinggi, menyangkut ibadah | Aturan konten, sumber per doa, verifikasi sebelum rilis publik; doa non-Qur'an dari buku Kemenag paling perlu dicek (cetakannya banyak salah ketik) |
 | Data hilang saat browser dibersihkan | Riwayat streak dan koleksi hilang | Cadangan ke file JSON, dengan penanda bila belum pernah dicadangkan |
-| Notifikasi adzan terbatas di PWA | Tidak berbunyi saat aplikasi ditutup | Dijelaskan di halaman pengaturannya; Web Push butuh server |
+| Server push mati atau kena batas paket gratis | Notifikasi telat atau terlewat saat aplikasi ditutup | Penjadwal di halaman tetap jalan selama aplikasi terbuka; batas dan cara menaikkan di push/README.md |
 | Selisih jadwal dengan masjid setempat | Kepercayaan pengguna turun | Pilihan metode dan mazhab, plus koreksi manual per salat |
 | Kompas HP tidak akurat | Arah salat keliru | Derajat dan arah mata angin selalu tampil; panduan kalibrasi |
 | Versi lama tersimpan service worker | Pengguna melihat versi lama sekali | Pembaruan otomatis; muat ulang berikutnya sudah versi baru |

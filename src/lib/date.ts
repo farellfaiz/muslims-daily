@@ -45,9 +45,29 @@ export function formatRange(a: Date, b: Date, loc = 'id-ID', now = new Date()): 
 	return `${a.getDate()} ${m(a)}${ya}–${b.getDate()} ${m(b)}${ya && !y ? ` ${b.getFullYear()}` : y}`;
 }
 
-/** Jam gaya Indonesia: "04.02". */
-export function formatTime(d: Date): string {
-	return `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+/**
+ * Tanggal dan jam di zona waktu tertentu. Tanpa tz: zona perangkat. Dipakai server notifikasi adzan,
+ * yang berjalan di UTC tapi harus menulis jam dan tanggal sesuai zona pengguna.
+ */
+export function partsIn(d: Date, tz?: string): { y: number; m: number; d: number; h: number; min: number } {
+	if (!tz) return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), min: d.getMinutes() };
+	const parts = dateFormat('en-US', {
+		timeZone: tz,
+		year: 'numeric',
+		month: 'numeric',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: 'numeric',
+		hourCycle: 'h23'
+	}).formatToParts(d);
+	const get = (t: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+	return { y: get('year'), m: get('month'), d: get('day'), h: get('hour') % 24, min: get('minute') };
+}
+
+/** Jam gaya Indonesia: "04.02". Dengan tz: jam di zona itu. */
+export function formatTime(d: Date, tz?: string): string {
+	const { h, min } = tz ? partsIn(d, tz) : { h: d.getHours(), min: d.getMinutes() };
+	return `${String(h).padStart(2, '0')}.${String(min).padStart(2, '0')}`;
 }
 
 /** Tanggal Hijriah (Umm al-Qura) dari Intl. Null bila browser tidak mendukung. */

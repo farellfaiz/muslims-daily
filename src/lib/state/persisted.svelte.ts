@@ -3,7 +3,8 @@ import { browser } from '$app/env';
 /**
  * State reaktif yang tersimpan di localStorage perangkat.
  * Semua data pengguna (catatan salat, favorit, pengaturan) hanya ada di HP-nya sendiri:
- * tanpa akun, tanpa server, tanpa pelacakan.
+ * tanpa akun, tanpa server, tanpa pelacakan. Satu-satunya pengecualian: bila notifikasi adzan dinyalakan,
+ * pengaturan jadwalnya dikirim ke server push (lihat push.svelte.ts).
  *
  * Perubahan wajib lewat `value = ...` (ganti objek utuh), bukan mutasi dalam,
  * supaya setiap perubahan pasti tersimpan.

@@ -7,7 +7,7 @@
  *
  * Isinya sama dengan yang dulu dibuat otomatis oleh generateSW: seluruh aplikasi disimpan untuk
  * offline, cache lama dibersihkan, dan isi surat Al-Qur'an disimpan saat dibuka. Ditulis sendiri
- * supaya bisa menangani ketukan notifikasi adzan.
+ * supaya bisa menerima notifikasi adzan dari server (Web Push) dan menangani ketukannya.
  */
 import { cacheNames, clientsClaim } from '@vite-pwa/workbox-swkit/core';
 import { ExpirationPlugin } from '@vite-pwa/workbox-swkit/expiration';
@@ -73,6 +73,35 @@ registerRoute(
 	({ url }) => url.pathname.startsWith('/lambang/') || url.pathname.startsWith('/flags/'),
 	new CacheFirst({ cacheName: 'lencana-lokasi', plugins: [new ExpirationPlugin({ maxEntries: 20 })] })
 );
+
+// Notifikasi adzan dari server (push/), juga saat aplikasi ditutup. Isinya PushAlert dari src/lib/adzanPush.ts.
+// Tag-nya sama dengan penjadwal di halaman, jadi notifikasi yang sama tidak muncul dua kali.
+// Safari mewajibkan setiap push memunculkan notifikasi, jadi selalu ditampilkan.
+self.addEventListener('push', (event) => {
+	let d: { title?: string; body?: string; tag?: string; lang?: string; url?: string } = {};
+	try {
+		d = event.data?.json() ?? {};
+	} catch {
+		d = { body: event.data?.text() };
+	}
+	const opts: NotificationOptions & { vibrate?: number[] } = {
+		body: d.body ?? '',
+		tag: d.tag,
+		icon: '/icons/icon-192.png',
+		badge: '/icons/icon-192.png',
+		lang: d.lang,
+		vibrate: [200, 100, 200],
+		data: { url: d.url ?? '/' }
+	};
+	event.waitUntil(
+		(async () => {
+			await self.registration.showNotification(d.title || 'Muslims Daily', opts);
+			// Halaman yang sedang terbuka mencatat tag ini, supaya penjadwal cadangannya tidak ikut memunculkan.
+			const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			for (const w of windows) w.postMessage({ type: 'adzan-push', tag: d.tag });
+		})()
+	);
+});
 
 // Ketuk notifikasi adzan: pakai jendela aplikasi yang sudah terbuka, atau buka baru.
 self.addEventListener('notificationclick', (event) => {

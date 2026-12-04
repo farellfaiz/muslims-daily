@@ -1,11 +1,23 @@
 import adapter from '@sveltejs/adapter-static';
 import { withPwa } from '@vite-pwa/sveltekit';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 // Versi aplikasi dan commit build-nya, ditampilkan di halaman Lainnya.
 import { commit, quranBytes, version } from './scripts/build-info.mjs';
 
+// Server notifikasi adzan (push/) dan kunci VAPID publiknya. Keduanya publik (ikut terkirim ke browser),
+// jadi aman ditulis di sini. Bisa ditimpa variabel lingkungan build (Cloudflare Pages atau file .env);
+// PUSH_URL=off mematikan Web Push, notifikasi lalu hanya dari penjadwal di halaman selama aplikasi terbuka.
+const PUSH = {
+	url: 'https://muslims-daily-push.farellfaiz.workers.dev',
+	key: 'BIfELBdJk2KW-N_r7s3tNezEC7akLky6ABYZ-4ll4RVGg50QnBsp2XLpqrWj8v3K2ieVKwVMoN7BUY4YOJTanLM'
+};
+const env = loadEnv('production', '.', ['PUSH_URL', 'VAPID_PUBLIC_KEY']);
+const pushUrl = env.PUSH_URL === 'off' ? '' : (env.PUSH_URL || PUSH.url).replace(/\/+$/, '');
+
 export default defineConfig({
 	define: {
+		__PUSH_URL__: JSON.stringify(pushUrl),
+		__VAPID_PUBLIC_KEY__: JSON.stringify(pushUrl ? env.VAPID_PUBLIC_KEY || PUSH.key : ''),
 		__APP_VERSION__: JSON.stringify(version),
 		__APP_COMMIT__: JSON.stringify(commit()),
 		// ukuran unduhan isi semua surat, untuk lembar tawaran dan halaman Penyimpanan offline

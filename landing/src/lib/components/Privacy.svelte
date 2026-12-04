@@ -21,10 +21,10 @@
 		{
 			key: 'lokasi',
 			icon: 'pin',
-			title: tr('Lokasi tidak dikirim', 'Your location stays put'),
+			title: tr('Lokasi tetap di HP', 'Your location stays put'),
 			text: tr(
-				'Jadwal dihitung di HP. Lokasi GPS dibulatkan dan tidak dikirim ke mana pun, atau pilih saja dari 508 kabupaten dan kota.',
-				'Prayer times are calculated on your phone. GPS location is rounded and never sent anywhere, or just pick from 508 regencies and cities.'
+				'Jadwal dihitung di HP. Lokasi GPS dibulatkan, dan baru dikirim ke server kalau kamu menyalakan notifikasi adzan. Atau pilih saja dari 508 kabupaten dan kota.',
+				'Prayer times are calculated on your phone. GPS location is rounded, and only sent to our server if you turn on adhan notifications. Or just pick from 508 regencies and cities.'
 			)
 		},
 		{
@@ -86,7 +86,7 @@
 							<span class="mono raw">-6.2088347, 106.8455992</span>
 							<span class="down">↓</span>
 							<span class="chip mono hot"><Icon name="pin" size={13} /> -6.2088, 106.8456</span>
-							<span class="note">{tr('dibulatkan, tidak dikirim', 'rounded, never sent')}</span>
+							<span class="note">{tr('dibulatkan dulu', 'rounded first')}</span>
 						{:else if f.key === 'backup'}
 							<div class="phones">
 								<span class="dev"><span class="phone"></span><span class="note">{tr('HP lama', 'Old phone')}</span></span>

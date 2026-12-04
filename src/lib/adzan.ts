@@ -1,12 +1,14 @@
-import { formatTime } from './date.ts';
+import { formatTime, partsIn } from './date.ts';
 import { PRAYER_EN, PRAYERS, type DayTimes, type PrayerKey } from './prayer.ts';
 
 /**
  * Notifikasi adzan.
  *
- * Aplikasi ini tanpa server, jadi notifikasi dijadwalkan di perangkat sendiri: selama aplikasi
- * masih hidup (terbuka atau berjalan di latar), jam diperiksa berkala dan notifikasi dimunculkan
- * lewat service worker begitu waktu salat masuk.
+ * Dua jalur, dengan logika yang sama di file ini:
+ * - Web Push dari server (push/): tetap sampai walau aplikasi ditutup. Server memakai alertsFor,
+ *   alertTag, dan alertText yang sama lewat src/lib/adzanPush.ts.
+ * - Penjadwal di halaman (src/lib/state/adzan.svelte.ts): cadangan selama aplikasi terbuka, untuk
+ *   browser tanpa Web Push atau saat server tidak terjangkau. Tag yang sama mencegah notifikasi dobel.
  */
 
 export interface AdzanPrefs {
@@ -68,14 +70,20 @@ export function nextAlert(now: Date, today: DayTimes, tomorrow: DayTimes, prefs:
 }
 
 /** Tag unik per notifikasi, supaya notifikasi yang sama tidak muncul dua kali. */
-export function alertTag(a: Alert): string {
-	const d = a.prayerAt;
-	return `adzan-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${a.key}-${a.kind}`;
+export function alertTag(a: Alert, tz?: string): string {
+	const d = partsIn(a.prayerAt, tz);
+	return `adzan-${d.y}-${d.m}-${d.d}-${a.key}-${a.kind}`;
 }
 
-/** Teks notifikasi. Bahasa bawaan Indonesia; lang 'en' untuk bahasa Inggris. */
-export function alertText(a: Alert, place: string, minutesBefore: number, lang: 'id' | 'en' = 'id'): { title: string; body: string } {
-	const time = formatTime(a.prayerAt);
+/** Teks notifikasi. Bahasa bawaan Indonesia; lang 'en' untuk bahasa Inggris. tz: jam ditulis di zona itu (server). */
+export function alertText(
+	a: Alert,
+	place: string,
+	minutesBefore: number,
+	lang: 'id' | 'en' = 'id',
+	tz?: string
+): { title: string; body: string } {
+	const time = formatTime(a.prayerAt, tz);
 	if (lang === 'en') {
 		const name = PRAYER_EN[a.key];
 		if (a.kind === 'before') {

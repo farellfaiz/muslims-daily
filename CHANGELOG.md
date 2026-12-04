@@ -20,6 +20,14 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.3.0 (2026-12-04)
+
+### Baru
+- **Notifikasi adzan** kini tetap datang walau aplikasi ditutup, termasuk di iPhone.
+
+### Diubah
+- **Penjelasan privasi** di halaman notifikasi dan lokasi kini menyebut apa saja yang dikirim ke server.
+
 ## 2.2.3 (2026-12-04)
 
 ### Diubah

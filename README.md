@@ -77,7 +77,7 @@ Landing page di-deploy sebagai project Pages kedua dari repo yang sama, dengan r
 ```
 src/
   app.html              kerangka HTML, splash screen, dan pemasang tema/bahasa sebelum halaman digambar
-  service-worker/sw.ts  cache offline dan ketukan notifikasi adzan
+  service-worker/sw.ts  cache offline, notifikasi adzan dari server (Web Push), dan ketukannya
   lib/
     prayer.ts           hitung jadwal salat dan fase langit
     tracker.ts          streak, heatmap, konsistensi, hari udzur
@@ -104,6 +104,7 @@ src/
       lokasi/ metode/ adzan/ koreksi/ cadangan/
     data/               file data statis saat build (dzikir, doa, Wirdul Lathif), tidak ikut JavaScript
 scripts/                pengambil dan penyusun data (doa, dzikir, Al-Qur'an) dan cek anggaran JavaScript
+push/                   server notifikasi adzan (Cloudflare Worker + D1 + cron), lihat push/README.md
 landing/                landing page
 design/prototype/       prototipe desain awal (HTML statis)
 ```

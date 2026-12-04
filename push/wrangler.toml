@@ -1,0 +1,25 @@
+# Server notifikasi adzan Muslims Daily. Panduan pasang: push/README.md
+name = "muslims-daily-push"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# Akun Cloudflare yang juga memegang project Pages muslims-daily.
+account_id = "e12eed6ed5a64a8f46a9572021119989"
+
+# Cek notifikasi yang jatuh tempo tiap menit.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+ALLOWED_ORIGINS = "https://app.muslimsdaily.id,http://localhost:4173,http://localhost:5174"
+VAPID_SUBJECT = "https://app.muslimsdaily.id"
+BATCH = "40"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "muslims-daily-push"
+# Isi dengan database_id dari `npx wrangler d1 create muslims-daily-push`.
+database_id = "ee36f2eb-603c-4352-b646-292ec67e8397"
+
+# Rahasia (jangan ditulis di sini), pasang dengan:
+#   npx wrangler secret put VAPID_PUBLIC_KEY
+#   npx wrangler secret put VAPID_PRIVATE_KEY
