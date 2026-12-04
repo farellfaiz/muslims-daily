@@ -24,7 +24,7 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 
 ### Baru
 - **Mode Mushaf**: satu layar satu halaman mushaf Madinah, dibalik dengan geser ke kanan.
-- Pilih **Gulir atau Mushaf** di Lainnya > Tampilan Al-Qur'an, lengkap dengan gambar contohnya.
+- Pilih **Scroll atau Mushaf** di Lainnya > Tampilan Al-Qur'an, lengkap dengan gambar contohnya.
 - Ketuk ayat di mode Mushaf untuk **terjemahan**, Latin, per kata, mulai baca, bookmark, dan salin.
 - **Layar penuh** lewat tombol di bilah atas, keluar lewat tombol di pojok halaman.
 - **Pilih halaman** lewat judul atau nomor halaman, dari nomor, surat, juz, atau bookmark.

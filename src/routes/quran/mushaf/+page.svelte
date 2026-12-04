@@ -555,7 +555,7 @@
 				<div class="ob">
 					<span class="k">{tr('Tampilan baca', 'Reading view')}</span>
 					<div class="ro"><ReadOpts /></div>
-					<small>{tr('Latin, Terjemahan, dan Per kata tampil saat ayat diketuk. Pindah ke tampilan Gulir lewat Lainnya.', 'Latin, Translation, and Word by word show when you tap a verse. Switch to Scroll view in More.')}</small>
+					<small>{tr('Latin, Terjemahan, dan Per kata tampil saat ayat diketuk. Pindah ke tampilan Scroll lewat Lainnya.', 'Latin, Translation, and Word by word show when you tap a verse. Switch to Scroll view in More.')}</small>
 				</div>
 			</div>
 		</div>

@@ -109,9 +109,9 @@
 		['dark', tr('Gelap', 'Dark'), 'moon']
 	]);
 
-	// Tampilan baca Al-Qur'an: Gulir per surat atau Mushaf satu halaman per layar
+	// Tampilan baca Al-Qur'an: Scroll per surat atau Mushaf satu halaman per layar
 	const VIEWS = $derived([
-		{ v: 'gulir' as const, name: tr('Gulir', 'Scroll'), icon: 'list' as const, sub: tr('Per surat, dengan terjemahan', 'By surah, with translation') },
+		{ v: 'gulir' as const, name: 'Scroll', icon: 'list' as const, sub: tr('Per surat, dengan terjemahan', 'By surah, with translation') },
 		{ v: 'mushaf' as const, name: 'Mushaf', icon: 'book' as const, sub: tr('Satu layar satu halaman', 'One page per screen') }
 	]);
 

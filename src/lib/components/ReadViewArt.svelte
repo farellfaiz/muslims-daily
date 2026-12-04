@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * Gambar kecil untuk pilihan tampilan baca Al-Qur'an (Lainnya > Tampilan).
-	 * Gulir: kartu surat dengan kartus, pil nomor ayat, baris Arab dan terjemahan yang bisa digulir.
+	 * Scroll: kartu surat dengan kartus, pil nomor ayat, baris Arab dan terjemahan yang bisa digulir.
 	 * Mushaf: lembar berbingkai emas dengan baris rata penuh dan medali nomor halaman di garis bawah.
 	 * Warnanya dari token tema, jadi ikut terang/gelap. `on`: ubin terpilih (isi bergerak sedikit).
 	 */
