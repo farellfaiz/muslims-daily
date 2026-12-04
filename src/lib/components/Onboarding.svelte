@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LangFlag from '#lib/components/LangFlag.svelte';
 	import { fade } from 'svelte/transition';
 	import { SKY } from './Hero.svelte';
 	import Flame from './Flame.svelte';
@@ -209,13 +210,13 @@
 						<div class="welcome">
 							<p class="salam ar" lang="ar">السَّلَامُ عَلَيْكُمْ</p>
 							<h1 class="disp">Assalamu'alaikum</h1>
-							<p class="lead">{tr('Teman ibadahmu sehari-hari.', 'Your daily worship companion.')}</p>
+							<p class="lead">{tr('Selamat datang di Muslims Daily, aplikasi yang akan menjadi teman ibadahmu sehari-hari.', 'Welcome to Muslims Daily, the app that will be your daily worship companion.')}</p>
 							<div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
 						</div>
 						<div class="langs" role="group" aria-label={tr('Bahasa', 'Language')}>
 							{#each LANGS as l (l.code)}
 								<button class="lc press" aria-pressed={lang.value.code === l.code} onclick={() => (lang.value = { code: l.code })}>
-									<span class="ab">{l.code.toUpperCase()}</span>
+									<span class="ab"><LangFlag code={l.code} /></span>
 									<span class="lt"><b>{l.label}</b><small>{l.code === 'id' ? tr('Bahasa Indonesia', 'Indonesian') : tr('Bahasa Inggris', 'English')}</small></span>
 								</button>
 							{/each}
@@ -603,14 +604,16 @@
 		padding: 18px 2px 8px;
 		scrollbar-width: none;
 		/* pudar panjang di tepi yang masih menyembunyikan isi, supaya tidak terpotong tajam di bawah pintu */
+		/* --top: batas atas tempat isi boleh tampil (langkah terakhir: di bawah langit perayaan) */
+		--top: 0px;
 		--ft: 0px;
 		--fb: 0px;
 		--a1: 0;
 		--a2: 0;
 		--b1: 0;
 		--b2: 0;
-		-webkit-mask: linear-gradient(180deg, rgb(0 0 0 / calc(1 - var(--a1))) 0, rgb(0 0 0 / calc(1 - var(--a2))) calc(var(--ft) * 0.4), #000 var(--ft), #000 calc(100% - var(--fb)), rgb(0 0 0 / calc(1 - var(--b2))) calc(100% - var(--fb) * 0.4), rgb(0 0 0 / calc(1 - var(--b1))) 100%);
-		mask: linear-gradient(180deg, rgb(0 0 0 / calc(1 - var(--a1))) 0, rgb(0 0 0 / calc(1 - var(--a2))) calc(var(--ft) * 0.4), #000 var(--ft), #000 calc(100% - var(--fb)), rgb(0 0 0 / calc(1 - var(--b2))) calc(100% - var(--fb) * 0.4), rgb(0 0 0 / calc(1 - var(--b1))) 100%);
+		-webkit-mask: linear-gradient(180deg, transparent 0, transparent var(--top), rgb(0 0 0 / calc(1 - var(--a1))) var(--top), rgb(0 0 0 / calc(1 - var(--a2))) calc(var(--top) + var(--ft) * 0.4), #000 calc(var(--top) + var(--ft)), #000 calc(100% - var(--fb)), rgb(0 0 0 / calc(1 - var(--b2))) calc(100% - var(--fb) * 0.4), rgb(0 0 0 / calc(1 - var(--b1))) 100%);
+		mask: linear-gradient(180deg, transparent 0, transparent var(--top), rgb(0 0 0 / calc(1 - var(--a1))) var(--top), rgb(0 0 0 / calc(1 - var(--a2))) calc(var(--top) + var(--ft) * 0.4), #000 calc(var(--top) + var(--ft)), #000 calc(100% - var(--fb)), rgb(0 0 0 / calc(1 - var(--b2))) calc(100% - var(--fb) * 0.4), rgb(0 0 0 / calc(1 - var(--b1))) 100%);
 	}
 	.body::-webkit-scrollbar {
 		display: none;
@@ -628,6 +631,8 @@
 	/* langkah terakhir: isi dimulai di bawah langit perayaan */
 	.fin .body {
 		padding-top: calc(var(--celh) - 86px);
+		/* Isi yang digulir menghilang di garis awal judul, tidak naik menimpa lencana centang dan langit. */
+		--top: calc(var(--celh) - 86px);
 	}
 	.pane {
 		animation: rise 0.35s var(--ease) both;
@@ -711,25 +716,26 @@
 		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
 		box-shadow: inset 0 0 0 1.5px var(--navy);
 	}
+	/* bendera dalam kotak bulat; garis tipis di tepi supaya putih bendera tidak menyatu dengan kartu */
 	.ab {
+		position: relative;
 		flex: none;
 		width: 32px;
 		height: 32px;
 		border-radius: 10px;
-		display: grid;
-		place-items: center;
-		font-size: 11px;
-		font-weight: 800;
-		letter-spacing: 0.04em;
-		background: var(--sunk);
-		color: var(--navy);
-		transition:
-			background 0.2s,
-			color 0.2s;
+		overflow: hidden;
+		opacity: 0.6;
+		transition: opacity 0.2s;
+	}
+	.ab::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px var(--line-strong);
 	}
 	.lc[aria-pressed='true'] .ab {
-		background: var(--navy);
-		color: var(--on-navy);
+		opacity: 1;
 	}
 	.lt {
 		min-width: 0;

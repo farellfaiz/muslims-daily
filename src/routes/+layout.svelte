@@ -25,7 +25,7 @@
 	import { bacaSesi, bacaUI } from '#lib/state/baca.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
 	import { lang } from '#lib/i18n.svelte.ts';
-	import { quiet } from '#lib/transition.ts';
+	import { afterSplash } from '#lib/splash.ts';
 
 	let { children } = $props();
 
@@ -65,26 +65,24 @@
 			if (stopped || i >= ROUTES.length) return;
 			preloadCode(ROUTES[i++]).catch(() => {}).finally(() => idle(next));
 		};
-		const begin = () => setTimeout(() => idle(next), 1500);
+		// ...dan setelah splash hilang, supaya tidak berebut CPU dengan animasi splash
+		let stopSplash = () => {};
+		const begin = () => (stopSplash = afterSplash(() => setTimeout(() => idle(next), 1500)));
 		if (document.readyState === 'complete') begin();
 		else addEventListener('load', begin, { once: true });
 		return () => {
 			stopped = true;
+			stopSplash();
 			removeEventListener('load', begin);
 		};
 	});
 
-	// Pindah halaman yang belum selesai dalam 120 ms: garis loading di atas dan halaman lama sedikit meredup,
-	// jadi layar tidak terasa membeku walau pil navigasi sudah pindah.
-	let waiting = $state(false);
-	$effect(() => {
-		if (!navigating.to) return;
-		const t = setTimeout(() => (waiting = true), 120);
-		return () => {
-			clearTimeout(t);
-			waiting = false;
-		};
-	});
+	// Selama pindah halaman: garis loading di atas dan halaman lama sedikit meredup. Dipasang begitu navigasi
+	// dimulai, tapi baru terlihat setelah 150 ms lewat jeda CSS (pindah yang cepat tidak berkedip). Jedanya
+	// sengaja di CSS, bukan timer JS: pemasangan halaman baru adalah satu tugas panjang di thread utama,
+	// dan timer JS baru jalan setelah tugas itu selesai, jadi indikatornya tidak pernah sempat tampil.
+	// Animasinya transform/opacity (GPU), jadi tetap bergerak selama thread utama sibuk.
+	const waiting = $derived(!!navigating.to);
 
 	onMount(() => {
 		const stop = clock.start();
@@ -149,19 +147,20 @@
 		update.apply(nav.to.url.href);
 	});
 
+	// Sebelum halaman baru dipasang (tugas panjang), sisakan satu frame: pil nav yang mulai bergeser dan
+	// indikator loading sempat diserahkan ke GPU, sehingga keduanya tetap bergerak selama pemasangan.
+	// Tanpa crossfade View Transitions: selama halaman baru dipasang, browser menahan potret statis halaman
+	// lama, jadi layar terlihat membeku tanpa indikator apa pun. Gantinya, halaman lama meredup (main.waiting)
+	// lalu terang kembali begitu halaman baru siap.
 	onNavigate((nav) => {
-		if (!document.startViewTransition || nav.from?.url.pathname === nav.to?.url.pathname) return;
-		// Selama tour, kartu dan sorotannya bergerak sendiri. Crossfade justru memotret kartu lama dan
-		// baru bersamaan sehingga keduanya tampil dobel dan halaman terasa macet.
-		if (tour.active) return;
+		if (nav.from?.url.pathname === nav.to?.url.pathname) return;
 		return new Promise((resolve) => {
-			// Pengaman: bila frame tidak segera digambar, navigasi tetap jalan tanpa animasi.
-			const timer = setTimeout(resolve, 250);
-			quiet(
-				document.startViewTransition(async () => {
+			// pengaman: tab di latar tidak menggambar frame, navigasi tetap jalan
+			const timer = setTimeout(resolve, 100);
+			requestAnimationFrame(() =>
+				setTimeout(() => {
 					clearTimeout(timer);
 					resolve();
-					await nav.complete;
 				})
 			);
 		});
@@ -217,6 +216,7 @@
 	main.waiting {
 		opacity: 0.55;
 		pointer-events: none;
+		transition-delay: 0.15s;
 	}
 	/* garis loading tipis di atas layar, bergerak bolak-balik selama halaman baru dimuat */
 	.nav-load {
@@ -234,28 +234,36 @@
 	}
 	.nav-load.on {
 		opacity: 1;
+		transition-delay: 0.15s;
 	}
+	/* Hanya bergerak saat tampil, dan lewat transform (GPU): animasi left yang jalan terus walau tersembunyi
+	   membuat tata letak dihitung ulang tiap frame di semua halaman. */
 	.nav-load span {
 		position: absolute;
 		top: 0;
 		bottom: 0;
+		left: 0;
 		width: 40%;
 		border-radius: 0 3px 3px 0;
 		background: linear-gradient(90deg, transparent, var(--navy), var(--gold));
+		transform: translateX(-100%);
+	}
+	.nav-load.on span {
 		animation: nav-load 1s ease-in-out infinite;
 	}
 	@keyframes nav-load {
 		from {
-			left: -40%;
+			transform: translateX(-100%);
 		}
 		to {
-			left: 100%;
+			transform: translateX(250%);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.nav-load span {
-			left: 0;
+		.nav-load span,
+		.nav-load.on span {
 			width: 100%;
+			transform: none;
 			animation: none;
 		}
 	}

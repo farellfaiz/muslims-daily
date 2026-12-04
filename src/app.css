@@ -45,8 +45,8 @@
 	--plum-soft: #efe8f6;
 	--peach-wash: #fdf1ea;
 	--peach-line: #f3d3c2;
-	--paper-glass: rgba(250, 246, 241, 0.92);
-	--nav-bg: rgba(34, 56, 79, 0.95);
+	--paper-glass: rgba(250, 246, 241, 0.96);
+	--nav-bg: rgba(34, 56, 79, 0.97);
 	--nav-ink: rgba(250, 246, 241, 0.55);
 	--nav-shadow: rgba(34, 56, 79, 0.7);
 	--nav-active: #faf6f1;
@@ -67,7 +67,8 @@
 	/* Bayangan dan efek kaca: jangan pasang filter (drop-shadow, blur) pada pembungkus yang berisi animasi atau
 	   mask. Safari iOS berhenti menggambar filter itu begitu animasi di dalamnya dikerjakan GPU (bayangan hero
 	   sempat hilang karena ini, v2.2.2). Gambar efeknya di elemen tersendiri tanpa isi beranimasi (lihat .shade
-	   di Hero.svelte). Untuk backdrop-filter, latar elemen harus sudah cukup pekat tanpa blur. */
+	   di Hero.svelte). Jangan pakai backdrop-filter: di iOS blurnya digambar ulang tiap frame saat menggulir;
+	   cukup latar yang hampir pekat (--paper-glass, --nav-bg). */
 	--shadow: 0 1px 0 rgba(34, 56, 79, 0.04), 0 10px 30px -18px rgba(34, 56, 79, 0.35);
 	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -120,8 +121,8 @@
 		--plum-soft: #2b2338;
 		--peach-wash: #2c211d;
 		--peach-line: #54372c;
-		--paper-glass: rgba(15, 26, 38, 0.9);
-		--nav-bg: rgba(30, 47, 66, 0.94);
+		--paper-glass: rgba(15, 26, 38, 0.95);
+		--nav-bg: rgba(30, 47, 66, 0.97);
 		--nav-ink: rgba(233, 238, 244, 0.5);
 		--nav-shadow: rgba(0, 0, 0, 0.6);
 	--nav-active: #33506f;
@@ -174,8 +175,8 @@
 	--plum-soft: #2b2338;
 	--peach-wash: #2c211d;
 	--peach-line: #54372c;
-	--paper-glass: rgba(15, 26, 38, 0.9);
-	--nav-bg: rgba(30, 47, 66, 0.94);
+	--paper-glass: rgba(15, 26, 38, 0.95);
+	--nav-bg: rgba(30, 47, 66, 0.97);
 	--nav-ink: rgba(233, 238, 244, 0.5);
 	--nav-shadow: rgba(0, 0, 0, 0.6);
 	--nav-active: #33506f;
@@ -234,6 +235,22 @@ button {
 a {
 	color: inherit;
 	-webkit-tap-highlight-color: transparent;
+}
+/* Tekan lama pada tombol dan kartu-link terasa seperti app: tanpa pratinjau link Safari (menu Open/Copy Link),
+   tanpa link yang bisa diseret, dan tanpa seleksi teks. Teks bacaan di luar link tetap bisa diseleksi. */
+a,
+button,
+[role='button'],
+img,
+svg {
+	-webkit-touch-callout: none;
+	-webkit-user-drag: none;
+}
+a,
+button,
+[role='button'] {
+	-webkit-user-select: none;
+	user-select: none;
 }
 :focus-visible {
 	outline: 2px solid var(--navy-2);
@@ -298,6 +315,14 @@ a {
 }
 .press:active {
 	transform: scale(0.97);
+}
+/* Di layar sentuh, efek tekan baru mulai setelah jeda singkat (seperti daftar di iOS). Jari yang menyentuh
+   kartu untuk mulai menggulir sempat memicu :active sesaat; tanpa jeda, kartu mengecil lalu kembali, sehingga
+   tampak bergetar saat menggulir. Jeda hanya berlaku saat masuk keadaan tekan; saat dilepas tetap langsung. */
+@media (hover: none) {
+	:active {
+		transition-delay: 90ms !important;
+	}
 }
 .sec-h {
 	display: flex;
@@ -407,19 +432,28 @@ svg.i {
 .tn-teal { --tint: var(--teal-soft); --ink-t: var(--teal-ink); --solid: var(--teal); }
 .tn-coral { --tint: var(--coral-soft); --ink-t: var(--coral-ink); --solid: var(--coral); }
 /* Skeleton saat data belum siap: kilau tipis yang lewat dari kiri ke kanan, supaya layar tidak terasa membeku. */
+/* Kilaunya lapisan tersendiri yang digeser (transform, dikerjakan GPU), bukan background-position yang
+   digambar ulang thread utama tiap frame. Jeda (animation-delay) dipasang di .shimmer, diwarisi kilaunya. */
 .shimmer {
+	position: relative;
 	display: inline-block;
 	vertical-align: middle;
+	overflow: hidden;
 	border-radius: 999px;
-	background: linear-gradient(90deg, var(--sunk) 0%, var(--sunk) 35%, color-mix(in srgb, var(--card) 85%, transparent) 50%, var(--sunk) 65%, var(--sunk) 100%) 0 0 / 300% 100%;
+	background: var(--sunk);
+}
+.shimmer::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card) 85%, transparent), transparent);
+	transform: translateX(-100%);
 	animation: shimmer 1.6s ease-in-out infinite;
+	animation-delay: inherit;
 }
 @keyframes shimmer {
-	from {
-		background-position: 100% 0;
-	}
 	to {
-		background-position: 0 0;
+		transform: translateX(100%);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

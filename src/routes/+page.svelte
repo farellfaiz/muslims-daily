@@ -412,6 +412,9 @@
 		margin: 0 -16px;
 		padding: 2px 16px 10px;
 		overflow-x: auto;
+		/* Hanya geser ke samping. Tingginya mengikuti kartu yang tampil, jadi kartu yang lebih tinggi melebihi
+		   deretan; tanpa ini deretan ikut bisa digulir ke atas-bawah (dan serong) di dalam dirinya sendiri. */
+		overflow-y: hidden;
 		scroll-snap-type: x mandatory;
 		scroll-padding: 0 16px;
 		overscroll-behavior-x: contain;

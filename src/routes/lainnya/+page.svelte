@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LangFlag from '#lib/components/LangFlag.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import PlaceBadge from '#lib/components/PlaceBadge.svelte';
 	import { wilayahById, wilayahName } from '#lib/wilayah.ts';
@@ -269,7 +270,7 @@
 			<span class="thumb" aria-hidden="true"></span>
 			{#each LANGS as l (l.code)}
 				<button role="radio" aria-checked={lang.value.code === l.code} lang={l.code} onclick={() => (lang.value = { code: l.code })}>
-					<span class="code">{l.code.toUpperCase()}</span>{l.label}
+					<span class="code"><LangFlag code={l.code} /></span>{l.label}
 				</button>
 			{/each}
 		</div>
@@ -736,19 +737,26 @@
 	.langs button[aria-checked='true'] {
 		color: var(--ink);
 	}
+	/* bendera dalam pil kecil, sebesar label kode bahasa sebelumnya */
 	.code {
-		padding: 2px 6px;
-		border-radius: 6px;
-		font-size: 10px;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		background: var(--line);
-		color: var(--ink3);
-		transition: all 0.25s var(--ease);
+		position: relative;
+		flex: none;
+		width: 24px;
+		height: 16px;
+		border-radius: 5px;
+		overflow: hidden;
+		opacity: 0.55;
+		transition: opacity 0.25s var(--ease);
+	}
+	.code::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px var(--line-strong);
 	}
 	.langs button[aria-checked='true'] .code {
-		background: var(--navy);
-		color: var(--on-navy);
+		opacity: 1;
 	}
 	.about {
 		display: flex;

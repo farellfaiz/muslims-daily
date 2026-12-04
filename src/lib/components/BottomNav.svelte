@@ -115,8 +115,7 @@
 		height: var(--nav-h);
 		border-radius: 999px;
 		background: var(--nav-bg);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
+		/* tanpa backdrop-filter: latar sudah hampir pekat, sedangkan blur di iOS digambar ulang tiap frame saat menggulir */
 		padding: 7px;
 		box-shadow: 0 18px 40px -16px var(--nav-shadow);
 		view-transition-name: bottom-nav;

@@ -73,6 +73,14 @@
 	}: { now: Date | null; yesterday: DayTimes | null; today: DayTimes | null; tomorrow: DayTimes | null } = $props();
 
 	const ready = $derived(!!(now && yesterday && today && tomorrow));
+	// Matahari/bulan baru boleh bergeser halus setelah tampil di posisinya. Saat hero pertama tampil (atau
+	// kembali ke Beranda) ia langsung memudar di tempatnya, bukan meluncur dari posisi awal.
+	let settled = $state(false);
+	$effect(() => {
+		if (!ready || settled) return;
+		let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => (settled = true))));
+		return () => cancelAnimationFrame(id);
+	});
 	const arc = $derived(ready ? heroArc(now!, yesterday!, today!, tomorrow!, settings.value.imsak) : null);
 	const frac = (d: Date) => (arc ? (+d - +arc.start) / (+arc.end - +arc.start) : 0.5);
 
@@ -201,8 +209,9 @@
 			<div
 				class="body"
 				class:moon={nightView}
-				style:left="{(body[0] / 360) * 100}%"
-				style:top="{ARC_TOP + body[1]}px"
+				class:settled
+				style:--bx={(body[0] / 360) * 100}
+				style:--by="{ARC_TOP + body[1]}px"
 				aria-hidden="true"
 			>
 				{#if nightView && arc}
@@ -357,6 +366,7 @@
 		position: absolute;
 		inset: 34px 26px 0 26px;
 		overflow: hidden;
+		container-type: inline-size;
 		background: var(--sky);
 		color: var(--sky-ink);
 		transition: background 1.2s var(--ease);
@@ -479,10 +489,25 @@
 		border-radius: 50%;
 		background: var(--peach-sun);
 		box-shadow: 0 0 0 12px rgba(237, 160, 125, 0.18);
+		/* Posisi lewat translate (dikerjakan GPU), bukan left/top: posisinya diperbarui tiap detik, jadi transisi
+		   left/top membuat tata letak dihitung ulang di setiap frame selama Beranda terbuka (patah-patah di iOS).
+		   1cqw = 1% lebar .win. */
+		left: 0;
+		top: 0;
+		translate: calc(var(--bx) * 1cqw) var(--by);
+		transition: background 1.2s;
+		animation: body-in 0.6s var(--ease) both;
+	}
+	.body.settled {
 		transition:
-			left 1.2s var(--ease),
-			top 1.2s var(--ease),
+			translate 1.2s var(--ease),
 			background 1.2s;
+	}
+	@keyframes body-in {
+		from {
+			opacity: 0;
+			scale: 0.85;
+		}
 	}
 	.body.moon {
 		width: 40px;
@@ -565,13 +590,15 @@
 		min-height: 1.2em;
 	}
 	/* ---------- memuat ---------- */
-	/* garis busur mengalir pelan, matahari bernapas dengan riak cahaya */
-	.loading .track {
-		animation: march 0.9s linear infinite;
+	/* busur berdenyut pelan, matahari bernapas dengan riak cahaya. Semuanya transform/opacity pada elemen HTML
+	   (dikerjakan GPU); animasi garis di dalam SVG (stroke-dashoffset) dikerjakan thread utama, yang saat
+	   memuat justru paling sibuk. */
+	.loading .path {
+		animation: arc-pulse 1.8s ease-in-out infinite;
 	}
-	@keyframes march {
-		to {
-			stroke-dashoffset: -16;
+	@keyframes arc-pulse {
+		50% {
+			opacity: 0.45;
 		}
 	}
 	.loading .body {
@@ -592,7 +619,6 @@
 	@keyframes breathe {
 		50% {
 			transform: scale(0.9);
-			box-shadow: 0 0 0 18px rgba(237, 160, 125, 0.1);
 		}
 	}
 	@keyframes ripple {

@@ -26,6 +26,8 @@
 			['gesturestart', 'gesturechange'].forEach(function (t) {
 				document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
 			});
+			// Safari iOS hanya menerapkan :active (efek tekan) bila ada pendengar touchstart di halaman.
+			document.addEventListener('touchstart', function () {}, { passive: true });
 		</script>
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -84,10 +86,17 @@
 			}
 			/* Pintu berbentuk ikon aplikasi: garisnya tergambar dulu, lalu terisi langit malam berbintang,
 			   fajar datang (bintang memudar, matahari terbit di puncak bukit). Tiga lentera emas turun dan berayun. */
+			/* Semua animasi splash memakai transform/opacity pada elemen HTML (bukan bagian di dalam SVG), supaya
+			   dikerjakan compositor/GPU. Animasi elemen di dalam SVG (stroke-dashoffset, opacity <rect>, dsb.) di
+			   Safari iOS dihitung thread utama, yang sedang sibuk memuat aplikasi, sehingga gerakannya patah-patah. */
 			#splash .door {
 				position: relative;
 				width: 148px;
 				height: 188px;
+			}
+			#splash .door > div {
+				position: absolute;
+				inset: 0;
 			}
 			#splash .door svg {
 				display: block;
@@ -100,30 +109,66 @@
 			#splash .sky-n,
 			#splash .sky-d,
 			#splash .stars,
-			#splash .sunw {
+			#splash .door .sunw {
 				opacity: 0;
 			}
-			#splash .line {
+			/* Garis pintu tergambar dari bawah ke atas: garisnya diam, penutup selatar kolom naik membukanya.
+			   Hanya satu lapisan yang bergerak; dua lapisan yang bergerak berlawanan arah dibulatkan ke piksel
+			   secara terpisah sehingga garisnya tampak bergetar naik-turun. */
+			#splash .door > .line {
+				inset: -4px;
+				overflow: hidden;
+			}
+			#splash .line > i {
+				position: absolute;
+				inset: 0;
+				background: var(--paper, #faf6f1);
+				transform: translateY(-101%);
+				animation: sp-reveal 1.2s 0.1s cubic-bezier(0.6, 0.1, 0.3, 1) backwards;
+			}
+			#splash .line path {
 				fill: none;
 				stroke: #33506f;
 				stroke-width: 3.4;
 				stroke-linejoin: round;
 				stroke-linecap: round;
-				stroke-dasharray: 640;
-				stroke-dashoffset: 640;
-				animation: sp-draw 1.2s 0.1s cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
 			}
 			#splash .frame,
 			#splash .hill { animation: sp-show 0.4s 1.15s ease forwards; }
 			#splash .sky-n { animation: sp-show 0.5s 1.2s ease forwards; }
-			#splash .stars { animation: sp-show 0.4s 1.35s ease forwards, sp-hide 1s 2.15s ease forwards; }
-			#splash .stars circle { animation: sp-tw 1.8s ease-in-out infinite; }
-			#splash .stars circle:nth-child(2) { animation-delay: 0.5s; }
-			#splash .stars circle:nth-child(3) { animation-delay: 0.9s; }
-			#splash .stars circle:nth-child(4) { animation-delay: 0.3s; }
-			#splash .stars circle:nth-child(5) { animation-delay: 1.2s; }
+			/* satu animasi saja: dua animasi opacity di elemen yang sama tidak bisa dikerjakan GPU */
+			#splash .stars { animation: sp-stars 1.8s 1.35s ease forwards; }
+			#splash .stars i {
+				position: absolute;
+				width: 2.6px;
+				height: 2.6px;
+				margin: -1.3px;
+				border-radius: 50%;
+				background: #fff;
+				animation: sp-tw 1.8s ease-in-out infinite;
+			}
+			#splash .stars i:nth-child(2) { animation-delay: 0.5s; }
+			#splash .stars i:nth-child(3) { animation-delay: 0.9s; }
+			#splash .stars i:nth-child(4) { animation-delay: 0.3s; }
+			#splash .stars i:nth-child(5) { animation-delay: 1.2s; }
 			#splash .sky-d { animation: sp-show 1.3s 1.85s ease forwards; }
-			#splash .sunw { animation: sp-show 0.25s 1.85s forwards, sp-rise 1.7s 1.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+			/* matahari terbit di dalam kotak pemotong persegi (bagian bawah jendela), tertutup bukit di depannya */
+			#splash .door > .sunbox {
+				inset: auto;
+				left: 14px;
+				top: 100px;
+				width: 120px;
+				height: 88px;
+				overflow: hidden;
+			}
+			#splash .door .sunw {
+				position: absolute;
+				left: 29px;
+				top: 3px;
+				width: 62px;
+				height: 62px;
+				animation: sp-show 0.25s 1.85s forwards, sp-rise 1.7s 1.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+			}
 			/* lentera: tergantung dari tepi atas kolom aplikasi */
 			#splash .lamps {
 				position: absolute;
@@ -134,17 +179,31 @@
 				transform: translateX(-50%);
 				pointer-events: none;
 			}
+			/* turun (luar) dan berayun (dalam) di elemen terpisah, masing-masing satu animasi transform:
+			   Safari paling andal mengerjakannya di GPU bila satu elemen tidak mencampur beberapa animasi transform */
 			#splash .lamp {
 				position: absolute;
 				top: 0;
+				animation: sp-drop 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			}
+			#splash .sw {
+				position: relative;
 				transform-origin: 50% 0;
-				animation: sp-drop 1s cubic-bezier(0.2, 0.8, 0.2, 1) both, sp-sway 4s 1s ease-in-out infinite;
+				animation: sp-sway 4s 1s ease-in-out infinite;
 			}
 			#splash .lamp svg { display: block; overflow: visible; }
-			#splash .l1 { left: 16%; animation-delay: 0.15s, 1.15s; }
-			#splash .l2 { left: 72%; animation-delay: 0.35s, 1.75s; }
-			#splash .l3 { left: 56%; animation-delay: 0.5s, 2.25s; opacity: 0.7; }
-			#splash .l1 .flame, #splash .l2 .flame { animation: sp-flick 2.4s ease-in-out infinite; }
+			#splash .l1 { left: 16%; animation-delay: 0.15s; }
+			#splash .l2 { left: 72%; animation-delay: 0.35s; }
+			#splash .l3 { left: 56%; animation-delay: 0.5s; opacity: 0.7; }
+			#splash .l1 .sw { animation-delay: 1.15s; }
+			#splash .l2 .sw { animation-delay: 1.75s; }
+			#splash .l3 .sw { animation-delay: 2.25s; }
+			#splash .flame {
+				position: absolute;
+				border-radius: 50%;
+				background: #eda07d;
+				animation: sp-flick 2.4s ease-in-out infinite;
+			}
 			#splash .word {
 				text-align: center;
 				animation: sp-word 0.8s 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -152,6 +211,11 @@
 			#splash .name {
 				font-family: 'Fraunces Variable', Georgia, serif;
 				font-size: 30px;
+				/* tinggi baris tetap: saat font aplikasi selesai dimuat, ukuran teks berganti dan tanpa ini
+				   pintu di atasnya ikut terdorong naik-turun */
+				line-height: 38px;
+				height: 38px;
+				white-space: nowrap;
 				font-weight: 600;
 				letter-spacing: -0.01em;
 				color: var(--ink, #22384f);
@@ -160,6 +224,9 @@
 				margin-top: 6px;
 				font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 				font-size: 11px;
+				line-height: 14px;
+				height: 14px;
+				white-space: nowrap;
 				font-weight: 700;
 				letter-spacing: 0.16em;
 				text-transform: uppercase;
@@ -181,7 +248,11 @@
 			#splash.out .word {
 				animation-delay: 0.05s;
 			}
-			@keyframes sp-draw { to { stroke-dashoffset: 0; } }
+			@keyframes sp-reveal { from { transform: none; } }
+			@keyframes sp-stars {
+				22%, 44% { opacity: 1; }
+				to { opacity: 0; }
+			}
 			@keyframes sp-show { to { opacity: 1; } }
 			@keyframes sp-hide { to { opacity: 0; } }
 			@keyframes sp-tw { 50% { opacity: 0.3; } }
@@ -193,15 +264,15 @@
 				from { opacity: 0; transform: translateY(-70px); }
 			}
 			@keyframes sp-sway {
-				0%, 100% { rotate: -3deg; }
-				50% { rotate: 3deg; }
+				0%, 100% { transform: rotate(-3deg); }
+				50% { transform: rotate(3deg); }
 			}
 			@keyframes sp-flick { 50% { opacity: 0.55; } }
 			@keyframes sp-word {
 				from { opacity: 0; transform: translateY(10px); }
 			}
 			@keyframes sp-lift {
-				to { translate: 0 -220px; }
+				to { transform: translateX(-50%) translateY(-220px); }
 			}
 			@keyframes sp-sink {
 				to { opacity: 0; transform: translateY(18px); }
@@ -211,8 +282,7 @@
 			}
 			@media (prefers-reduced-motion: reduce) {
 				#splash *, #splash.out .door, #splash.out .word, #splash.out .lamps { animation: none !important; }
-				#splash .frame, #splash .hill, #splash .sky-d, #splash .sunw { opacity: 1; }
-				#splash .line { stroke-dashoffset: 0; }
+				#splash .frame, #splash .hill, #splash .sky-d, #splash .door .sunw { opacity: 1; }
 				#splash.out { animation-duration: 0.3s; animation-delay: 0s; }
 			}
 		</style>
@@ -220,27 +290,25 @@
 	<body data-sveltekit-preload-data="hover">
 		<div id="splash" aria-hidden="true">
 			<div class="lamps">
-				<div class="lamp l1"><svg width="34" height="104" viewBox="0 0 34 104"><line x1="17" y1="0" x2="17" y2="52" stroke="#c9a24a" stroke-width="1.2" /><path d="M17 52l9 9v21q0 9-9 13q-9-4-9-13V61z" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" /><path d="M13.5 95h7L17 102z" fill="#c9a24a" /><circle class="flame" cx="17" cy="76" r="3.6" fill="#eda07d" /></svg></div>
-				<div class="lamp l2"><svg width="40" height="150" viewBox="0 0 40 150"><line x1="20" y1="0" x2="20" y2="84" stroke="#c9a24a" stroke-width="1.2" /><path d="M20 84l11 11v26q0 11-11 16q-11-5-11-16V95z" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" /><path d="M16 137h8L20 145z" fill="#c9a24a" /><circle class="flame" cx="20" cy="114" r="4.2" fill="#eda07d" /></svg></div>
-				<div class="lamp l3"><svg width="26" height="70" viewBox="0 0 26 70"><line x1="13" y1="0" x2="13" y2="32" stroke="#c9a24a" stroke-width="1" /><path d="M13 32l7 7v15q0 7-7 10q-7-3-7-10V39z" fill="none" stroke="#c9a24a" stroke-width="1.4" stroke-linejoin="round" /></svg></div>
+				<div class="lamp l1"><div class="sw"><svg width="34" height="104" viewBox="0 0 34 104"><line x1="17" y1="0" x2="17" y2="52" stroke="#c9a24a" stroke-width="1.2" /><path d="M17 52l9 9v21q0 9-9 13q-9-4-9-13V61z" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" /><path d="M13.5 95h7L17 102z" fill="#c9a24a" /></svg><i class="flame" style="left: 13.4px; top: 72.4px; width: 7.2px; height: 7.2px"></i></div></div>
+				<div class="lamp l2"><div class="sw"><svg width="40" height="150" viewBox="0 0 40 150"><line x1="20" y1="0" x2="20" y2="84" stroke="#c9a24a" stroke-width="1.2" /><path d="M20 84l11 11v26q0 11-11 16q-11-5-11-16V95z" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" /><path d="M16 137h8L20 145z" fill="#c9a24a" /></svg><i class="flame" style="left: 15.8px; top: 109.8px; width: 8.4px; height: 8.4px"></i></div></div>
+				<div class="lamp l3"><div class="sw"><svg width="26" height="70" viewBox="0 0 26 70"><line x1="13" y1="0" x2="13" y2="32" stroke="#c9a24a" stroke-width="1" /><path d="M13 32l7 7v15q0 7-7 10q-7-3-7-10V39z" fill="none" stroke="#c9a24a" stroke-width="1.4" stroke-linejoin="round" /></svg></div></div>
 			</div>
 			<div class="door">
-				<svg viewBox="0 0 148 188">
+				<svg width="0" height="0" style="position: absolute" aria-hidden="true">
 					<defs>
 						<clipPath id="sp-win"><path d="M14 188V104C14 72 30 55 49 41C61 32 69 25 74 15C79 25 87 32 99 41C118 55 134 72 134 104V188Z" /></clipPath>
 						<linearGradient id="sp-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17253f" /><stop offset="1" stop-color="#3b5582" /></linearGradient>
 						<linearGradient id="sp-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e5287" /><stop offset=".55" stop-color="#9a86a8" /><stop offset="1" stop-color="#f1b497" /></linearGradient>
 					</defs>
-					<path class="frame" d="M0 166V98C0 62 19 43 43 28C58 19 68 11 74 0C80 11 90 19 105 28C129 43 148 62 148 98V166Q148 188 126 188H22Q0 188 0 166Z" fill="#33506f" />
-					<g clip-path="url(#sp-win)">
-						<rect class="sky-n" width="148" height="188" fill="url(#sp-night)" />
-						<rect class="sky-d" width="148" height="188" fill="url(#sp-dawn)" />
-						<g class="stars" fill="#fff"><circle cx="46" cy="66" r="1.3" /><circle cx="96" cy="56" r="1.1" /><circle cx="72" cy="86" r="1.4" /><circle cx="36" cy="102" r="1.1" /><circle cx="110" cy="96" r="1.2" /></g>
-						<g class="sunw"><circle cx="74" cy="134" r="31" fill="#eda07d" opacity=".22" /><circle cx="74" cy="134" r="20" fill="#eda07d" /></g>
-						<path class="hill" d="M-14 188V160C16 126 132 126 162 160V188Z" fill="#fdf3ea" />
-					</g>
-					<path class="line" d="M22 188Q0 188 0 166V98C0 62 19 43 43 28C58 19 68 11 74 0C80 11 90 19 105 28C129 43 148 62 148 98V166Q148 188 126 188Z" />
 				</svg>
+				<div class="frame"><svg viewBox="0 0 148 188"><path d="M0 166V98C0 62 19 43 43 28C58 19 68 11 74 0C80 11 90 19 105 28C129 43 148 62 148 98V166Q148 188 126 188H22Q0 188 0 166Z" fill="#33506f" /></svg></div>
+				<div class="sky-n"><svg viewBox="0 0 148 188"><rect width="148" height="188" fill="url(#sp-night)" clip-path="url(#sp-win)" /></svg></div>
+				<div class="sky-d"><svg viewBox="0 0 148 188"><rect width="148" height="188" fill="url(#sp-dawn)" clip-path="url(#sp-win)" /></svg></div>
+				<div class="stars"><i style="left: 46px; top: 66px"></i><i style="left: 96px; top: 56px"></i><i style="left: 72px; top: 86px"></i><i style="left: 36px; top: 102px"></i><i style="left: 110px; top: 96px"></i></div>
+				<div class="sunbox"><svg class="sunw" viewBox="0 0 62 62"><circle cx="31" cy="31" r="31" fill="#eda07d" opacity=".22" /><circle cx="31" cy="31" r="20" fill="#eda07d" /></svg></div>
+				<div class="hill"><svg viewBox="0 0 148 188"><path d="M-14 188V160C16 126 132 126 162 160V188Z" fill="#fdf3ea" clip-path="url(#sp-win)" /></svg></div>
+				<div class="line"><svg viewBox="-4 -4 156 196"><path d="M22 188Q0 188 0 166V98C0 62 19 43 43 28C58 19 68 11 74 0C80 11 90 19 105 28C129 43 148 62 148 98V166Q148 188 126 188Z" /></svg><i></i></div>
 			</div>
 			<div class="word"><div class="name">Muslims Daily</div><div class="tag" id="sp-tag">Teman ibadahmu sehari-hari</div></div>
 		</div>

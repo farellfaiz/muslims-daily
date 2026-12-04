@@ -577,8 +577,7 @@
 		translate: -50% -110%;
 		padding: 8px 16px 0;
 		background: var(--paper-glass);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
+		/* tanpa backdrop-filter: latar sudah hampir pekat, sedangkan blur di iOS digambar ulang tiap frame saat menggulir */
 		box-shadow: 0 10px 20px -16px var(--nav-shadow);
 		transition: translate 0.35s var(--ease);
 	}

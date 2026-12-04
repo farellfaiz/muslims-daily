@@ -20,6 +20,24 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.2.3 (2026-12-04)
+
+### Diubah
+- **Splash** dan animasi di semua halaman kini digerakkan GPU, jadi tetap mulus di iPhone dan Android.
+- **Garis pintu** di splash kini tergambar dari bawah ke atas.
+- **Unduhan untuk offline** dan pemuatan tab lain menunggu splash selesai, supaya animasinya tidak tersendat.
+- **Pindah halaman** selalu menampilkan garis loading, tidak lagi membeku tanpa tanda.
+- **Pilihan bahasa** memakai bendera Indonesia dan Inggris.
+- **Sambutan onboarding** kini memperkenalkan Muslims Daily.
+
+### Diperbaiki
+- **Menggulir** di iPhone lebih ringan: nav bawah dan bilah atas tidak lagi memakai efek blur.
+- **Tekan lama** pada kartu dan tombol tidak lagi memunculkan pratinjau link atau membuat link bisa diseret.
+- **Efek tekan** pada tombol kini terlihat di iPhone, dan kartu tidak lagi bergetar saat mulai digulir.
+- **Ayat hari ini dan Doa pilihan** hanya bisa digeser ke kiri dan kanan.
+- **Matahari di Beranda** langsung muncul di posisinya, tidak lagi meluncur dari samping.
+- **Langkah terakhir onboarding**: isi yang digulir tidak lagi menimpa tanda centang.
+
 ## 2.2.2 (2026-12-02)
 
 ### Diubah

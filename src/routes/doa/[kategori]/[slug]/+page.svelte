@@ -169,8 +169,7 @@
 		margin: 0 -18px;
 		padding: 14px 18px 10px;
 		background: var(--paper-glass);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
+		/* tanpa backdrop-filter: latar sudah hampir pekat, sedangkan blur di iOS digambar ulang tiap frame saat menggulir */
 		border-bottom: 1px solid transparent;
 		transition: border-color 0.2s;
 	}

@@ -10,6 +10,7 @@
  * - sedang dipakai: tampilkan pil "Versi baru siap"; versi baru dipakai saat pindah halaman berikutnya,
  *   saat aplikasi ditinggal ke latar belakang, atau saat pil diketuk.
  */
+import { afterSplash } from '#lib/splash.ts';
 const CHECK_EVERY = 30 * 60 * 1000;
 // selama ini sejak dibuka, muat ulang tidak terasa (splash masih tampil atau baru saja tutup)
 const QUIET_START = 6000;
@@ -76,11 +77,14 @@ class Update {
 		// Didaftarkan sendiri (bukan lewat virtual:pwa-register): pendaftar bawaan memasang muat ulang
 		// otomatis begitu service worker baru sempat "menunggu", padahal kapan memuat ulang diatur di sini.
 		// Didaftarkan setelah halaman selesai dimuat dan browser santai: pemasangan pertama mengunduh ratusan
-		// file precache, jangan sampai berebut jaringan dan CPU dengan pemasangan halaman pertama.
+		// file precache, jangan sampai berebut jaringan dan CPU dengan pemasangan halaman pertama. Juga menunggu
+		// splash hilang: browser cepat dianggap santai selama splash, padahal animasinya butuh CPU dan GPU.
+		let stopSplash = () => {};
 		const afterLoad = (f: () => void) => {
 			const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500));
-			if (document.readyState === 'complete') idle();
-			else addEventListener('load', idle, { once: true });
+			const loaded = () => (stopSplash = afterSplash(idle));
+			if (document.readyState === 'complete') loaded();
+			else addEventListener('load', loaded, { once: true });
 		};
 		afterLoad(() => navigator.serviceWorker
 			.register('/sw.js', { scope: '/' })
@@ -106,6 +110,7 @@ class Update {
 		document.addEventListener('visibilitychange', onVisible);
 		const timer = setInterval(check, CHECK_EVERY);
 		return () => {
+			stopSplash();
 			navigator.serviceWorker.removeEventListener('controllerchange', onControl);
 			document.removeEventListener('visibilitychange', onVisible);
 			clearInterval(timer);
