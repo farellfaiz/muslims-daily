@@ -47,14 +47,13 @@
 	{:else}
 		<button class="act press" disabled={busy} onclick={() => update.check()} aria-label={tr('Cek update', 'Check for updates')}>
 			<span class="ic">
-				{#if ok}
+				{#if busy}
+					<!-- saat mengecek: cincin tipis dengan satu busur yang berputar (border HTML, diputar GPU) -->
+					<span class="ring-spin" aria-hidden="true"></span>
+				{:else if ok}
 					{#key s}<span class="pop"><Icon name="check" size={15} stroke={2.4} /></span>{/key}
 				{:else}
-					<!-- ikon "restore" dipecah dua lapis: hanya panah melingkarnya yang berputar, jarum jam diam -->
-					<span class="spinner" class:spin={busy}>
-						<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6" /><path d="M4 4v4.6h4.6" /></svg>
-					</span>
-					<svg class="i hands" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l2.8 1.8" /></svg>
+					<Icon name="restore" size={15} stroke={2.2} />
 				{/if}
 			</span>
 			{busy ? tr('Mengecek', 'Checking') : tr('Cek update', 'Check')}
@@ -217,22 +216,26 @@
 		display: inline-grid;
 		place-items: center;
 	}
-	.ic > *,
-	.spinner {
-		grid-area: 1 / 1;
+	/* bar melingkar: lintasan pudar + satu busur warna penuh, ikut warna teks tombol */
+	.ring-spin {
 		display: block;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		border: 2.2px solid color-mix(in srgb, currentColor 22%, transparent);
+		border-top-color: currentColor;
+		animation:
+			ring-in 0.25s var(--ease) both,
+			spin 0.8s linear infinite;
 	}
-	.ic svg.i {
-		width: 15px;
-		height: 15px;
-		stroke-width: 2.2;
-	}
-	.spinner.spin {
-		animation: spin 0.9s linear infinite;
+	@keyframes ring-in {
+		from {
+			opacity: 0;
+		}
 	}
 	@keyframes spin {
 		to {
-			transform: rotate(-360deg);
+			transform: rotate(360deg);
 		}
 	}
 	.pop {
@@ -279,8 +282,8 @@
 		.act.go::after {
 			animation: none;
 		}
-		.spinner.spin {
-			animation-duration: 2s;
+		.ring-spin {
+			animation-duration: 0.25s, 2s;
 		}
 	}
 </style>

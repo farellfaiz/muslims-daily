@@ -24,7 +24,7 @@ Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaik
 
 ### Diperbaiki
 - **Cincin mingguan** di Laporan kembali tumbuh melingkar seperti dulu, tapi lebih mulus di HP.
-- Saat cek update, hanya **panah melingkar** di ikon yang berputar, jarum jamnya diam.
+- Saat cek update, ikonnya berganti jadi **bar melingkar** yang berputar.
 
 ## 2.3.3 (2026-12-04)
 
