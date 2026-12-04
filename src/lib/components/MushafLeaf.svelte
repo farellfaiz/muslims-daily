@@ -394,7 +394,7 @@
 		width: 1.2em;
 		height: 1.2em;
 		margin: 0 0.04em;
-		vertical-align: -0.24em;
+		vertical-align: -0.36em;
 		cursor: pointer;
 	}
 	.end :global(svg) {
