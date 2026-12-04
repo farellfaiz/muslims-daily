@@ -14,7 +14,7 @@
 	import { ibadahInfo } from '#lib/ibadahMeta.ts';
 	import { LANGS, lang, placeLabel, prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { nextPrayer } from '#lib/prayer.ts';
-	import { clock, ibadahPrefs, reading, schedule, settings } from '#lib/state/app.svelte.ts';
+	import { clock, ibadahPrefs, reading, schedule, settings, theme, type ThemeMode } from '#lib/state/app.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { TOUR_FULL, TOUR_SHORT, tourSteps, type TourMode } from '#lib/tour.ts';
 
@@ -94,6 +94,13 @@
 			title: tr('Doa dan dzikir', 'Duas and dhikr'),
 			body: tr('Ratusan doa yang bisa disimpan ke koleksi, plus dzikir pagi petang.', 'Hundreds of duas you can save to collections, plus morning and evening dhikr.')
 		}
+	]);
+
+	// Tema di langkah sambutan: langsung berlaku, jadi sisa onboarding sudah tampil sesuai pilihan.
+	const THEMES: [ThemeMode, string, IconName][] = $derived([
+		['system', 'Device', 'device'],
+		['light', tr('Terang', 'Light'), 'sun'],
+		['dark', tr('Gelap', 'Dark'), 'moon']
 	]);
 
 	// Tampilan baca Al-Qur'an: langsung tersimpan saat dipilih, cuplikannya ikut berganti.
@@ -229,6 +236,13 @@
 								<button class="lc press" aria-pressed={lang.value.code === l.code} onclick={() => (lang.value = { code: l.code })}>
 									<span class="ab"><LangFlag code={l.code} /></span>
 									<span class="lt"><b>{l.label}</b><small>{l.code === 'id' ? tr('Bahasa Indonesia', 'Indonesian') : tr('Bahasa Inggris', 'English')}</small></span>
+								</button>
+							{/each}
+						</div>
+						<div class="thm" role="radiogroup" aria-label={tr('Tema tampilan', 'Theme')}>
+							{#each THEMES as [m, name, icon] (m)}
+								<button class="tb press" role="radio" aria-checked={theme.value.mode === m} onclick={() => (theme.value = { mode: m })}>
+									<Icon name={icon} size={15} />{name}
 								</button>
 							{/each}
 						</div>
@@ -784,6 +798,35 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	/* tema: tiga tombol sejajar, gaya sama dengan kartu bahasa */
+	.thm {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 8px;
+		margin-top: 10px;
+	}
+	.tb {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		height: 40px;
+		border-radius: 13px;
+		background: var(--card);
+		box-shadow: inset 0 0 0 1px var(--line);
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--ink2);
+		transition:
+			box-shadow 0.2s var(--ease),
+			background 0.2s var(--ease),
+			color 0.2s var(--ease);
+	}
+	.tb[aria-checked='true'] {
+		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
+		box-shadow: inset 0 0 0 1.5px var(--navy);
+		color: var(--navy);
 	}
 	.trust {
 		display: flex;
