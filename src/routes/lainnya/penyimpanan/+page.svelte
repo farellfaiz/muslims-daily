@@ -143,8 +143,8 @@
 			: tr("Al-Qur'an bisa disimpan setelah inti aplikasi selesai.", 'You can save the Quran once the app essentials are ready.')}
 	</p>
 
-	<div class="label upd-h">{tr('Pembaruan', 'Updates')}</div>
-	<UpdateCheck />
+	<div class="label upd-h">{tr('Update', 'Updates')}</div>
+	<UpdateCheck card />
 </SubPage>
 
 <Sheet bind:open={confirmDel} title={tr('Hapus surat tersimpan?', 'Remove saved surahs?')}>

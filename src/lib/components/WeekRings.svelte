@@ -78,14 +78,6 @@
 	const todayKey = $derived(dateKey(today));
 	const fmt = $derived(dateFormat(locale(), { weekday: 'short' }));
 
-	// cincin tumbuh saat pertama tampil
-	let grown = $state(false);
-	$effect(() => {
-		void points[0]?.key;
-		grown = false;
-		const id = requestAnimationFrame(() => requestAnimationFrame(() => (grown = true)));
-		return () => cancelAnimationFrame(id);
-	});
 </script>
 
 <div class="mh" class:compact={!!head}>
@@ -106,6 +98,9 @@
 <div class="week" use:swipe={{ next: () => go(1), prev: () => go(-1) }}>
 	{#each points as p, i (p.key)}
 		<div class="day" class:today={p.key === todayKey} class:fut={p.key > todayKey}>
+			<!-- cincin berputar masuk saat tampil (tiap pekan baru juga, karena elemennya baru); lihat .ring -->
+			<span class="ring" style:animation-delay="{i * 60}ms">
+			{#if p.key === todayKey}<span class="halo" aria-hidden="true"></span>{/if}
 			<svg viewBox="0 0 48 48" role="img" aria-label="{p.date.toLocaleDateString(locale())}">
 				{#each rings as k, ri (k)}
 					{@const v = value(p, k)}
@@ -122,9 +117,8 @@
 							stroke-width={SW}
 							stroke-linecap="round"
 							pathLength="100"
-							stroke-dasharray="{grown ? Math.max(v * 100, 0.01) : 0} 100"
+							stroke-dasharray="{Math.max(v * 100, 0.01)} 100"
 							transform="rotate(-90 24 24)"
-							style:transition-delay="{i * 70 + ri * 90}ms"
 						/>
 					{/if}
 				{/each}
@@ -139,6 +133,7 @@
 				{/if}
 				{#if center.length}<circle cx="24" cy="24" r={holeR} class="rim" />{/if}
 			</svg>
+			</span>
 			<span class="dl">{fmt.format(p.date)}</span>
 		</div>
 	{/each}
@@ -221,14 +216,31 @@
 		align-items: center;
 		gap: 6px;
 	}
-	svg {
+	/* Cincin masuk lewat transform/opacity pada elemen HTML (dikerjakan GPU). Dulu busurnya tumbuh lewat
+	   transisi stroke-dasharray di dalam SVG: dikerjakan thread utama, tepat saat halaman dipasang, jadi
+	   patah-patah di HP. */
+	.ring {
+		position: relative;
+		display: block;
 		width: 100%;
 		max-width: 46px;
+		animation: ring-in 0.7s var(--ease) both;
+	}
+	@keyframes ring-in {
+		from {
+			opacity: 0;
+			transform: rotate(-90deg) scale(0.6);
+		}
+	}
+	svg {
+		position: relative;
+		width: 100%;
 		height: auto;
 		display: block;
 	}
+	/* perubahan saat mencatat (bukan saat tampil) tetap bergeser halus; hanya satu busur, sesekali */
 	.arc {
-		transition: stroke-dasharray 0.9s var(--ease);
+		transition: stroke-dasharray 0.5s var(--ease);
 	}
 	.fill {
 		transition: fill 0.3s var(--ease);
@@ -288,17 +300,23 @@
 	.today .dl {
 		color: var(--ink);
 	}
-	/* cincin hari ini bersinar pelan */
-	.today svg {
+	/* Cincin hari ini bersinar pelan: bayangan di lapisan sendiri di belakang cincin, yang dianimasikan hanya
+	   opacity-nya. Dulu filter drop-shadow yang dianimasikan, digambar ulang tiap frame (berat di iOS). */
+	.halo {
+		position: absolute;
+		inset: 4%;
+		border-radius: 50%;
+		box-shadow: 0 2px 9px rgb(34 56 79 / 0.3);
 		animation: glow 2.8s ease-in-out infinite;
 	}
 	@keyframes glow {
-		0%,
-		100% {
-			filter: drop-shadow(0 2px 7px rgb(34 56 79 / 0.28));
-		}
 		50% {
-			filter: drop-shadow(0 1px 2px rgb(34 56 79 / 0.08));
+			opacity: 0.25;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.halo {
+			animation: none;
 		}
 	}
 </style>

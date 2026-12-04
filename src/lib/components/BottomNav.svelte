@@ -37,7 +37,7 @@
 	const dotOn = $derived(offline.notice && !ringOn);
 	const moreLabel = $derived(
 		updating
-			? tr('Lainnya, mengunduh pembaruan', 'More, downloading an update')
+			? tr('Lainnya, mengunduh update', 'More, downloading an update')
 			: offline.pill === 'core' || offline.pill === 'quran'
 			? offline.waiting
 				? tr('Lainnya, menunggu internet', 'More, waiting for internet')

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { dateFormat } from '#lib/date.ts';
 	import SubPage from '#lib/components/SubPage.svelte';
-	import UpdateCheck from '#lib/components/UpdateCheck.svelte';
 	import { locale, tr } from '#lib/i18n.svelte.ts';
 
 	let { data } = $props();
@@ -27,7 +26,6 @@
 		"What's new and what changed in each version of Muslims Daily. Notes are in Indonesian."
 	)}
 >
-	<div class="upd"><UpdateCheck /></div>
 	<ol class="tl">
 		{#each data.releases as r, i (r.version)}
 			<li class="rel">
@@ -63,13 +61,10 @@
 </SubPage>
 
 <style>
-	.upd {
-		margin: 18px 0 6px;
-	}
 	/* garis waktu: titik per versi di sisi kiri, versi yang sedang dipakai diberi titik peach */
 	.tl {
 		list-style: none;
-		margin: 0;
+		margin: 18px 0 0;
 		padding: 0 0 0 18px;
 		position: relative;
 	}

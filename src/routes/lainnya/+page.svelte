@@ -1,4 +1,5 @@
 <script lang="ts">
+	import UpdateCheck from '#lib/components/UpdateCheck.svelte';
 	import LangFlag from '#lib/components/LangFlag.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import PlaceBadge from '#lib/components/PlaceBadge.svelte';
@@ -308,17 +309,21 @@
 </div>
 
 <div class="sec-h"><h2>{tr('Tentang', 'About')}</h2></div>
-<section class="card about">
-	<img src="/icons/icon-192.png" alt="" width="56" height="56" />
-	<div>
-		<div class="v">Muslims Daily</div>
-		<p class="sub">
-			{tr(
-				'Aplikasi open source, gratis, tanpa iklan, dan tanpa akun. Semua catatan tersimpan di perangkatmu sendiri.',
-				'Open source and free, with no ads and no account. Everything you log stays on your own device.'
-			)}
-		</p>
+<section class="card about-card">
+	<div class="about">
+		<img src="/icons/icon-192.png" alt="" width="56" height="56" />
+		<div>
+			<div class="v">Muslims Daily</div>
+			<p class="sub">
+				{tr(
+					'Aplikasi open source, gratis, tanpa iklan, dan tanpa akun. Semua catatan tersimpan di perangkatmu sendiri.',
+					'Open source and free, with no ads and no account. Everything you log stays on your own device.'
+				)}
+			</p>
+		</div>
 	</div>
+	<!-- versi dan cek update, menyatu di bawah kartu Tentang -->
+	<UpdateCheck />
 </section>
 <button class="card credits-btn press" onclick={() => creditsDlg?.showModal()}>
 	<Icon name="heart" size={18} />
@@ -757,6 +762,9 @@
 	}
 	.langs button[aria-checked='true'] .code {
 		opacity: 1;
+	}
+	.about-card {
+		overflow: hidden;
 	}
 	.about {
 		display: flex;

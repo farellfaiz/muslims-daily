@@ -31,7 +31,7 @@
 {#if showUpdated}
 	<a class="pill press" href="/lainnya/changelog" transition:fly={{ y: 16, duration: 280 }}>
 		<span class="ic" aria-hidden="true"><Icon name="stars" size={14} /></span>
-		<span class="tx">{tr(`Diperbarui ke v${update.updatedTo}`, `Updated to v${update.updatedTo}`)}</span>
+		<span class="tx">{tr(`Sudah di-update ke v${update.updatedTo}`, `Updated to v${update.updatedTo}`)}</span>
 		<span class="go">{tr('Lihat yang baru', "See what's new")}</span>
 	</a>
 {:else if update.ready}

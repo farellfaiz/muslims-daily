@@ -20,6 +20,16 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.3.1 (2026-12-04)
+
+### Diubah
+- Tombol **Cek update** kini ada di kartu Tentang (Lainnya) dan Penyimpanan offline, dengan animasi status.
+- Tombol cek update di **Changelog** dihapus, cukup di Lainnya.
+- Kata **Pembaruan** jadi Update dan **Pasang** jadi Install, sesuai bahasa yang biasa dipakai.
+
+### Diperbaiki
+- **Cincin mingguan** di Laporan tidak lagi patah-patah saat muncul di HP.
+
 ## 2.3.0 (2026-12-04)
 
 ### Baru
