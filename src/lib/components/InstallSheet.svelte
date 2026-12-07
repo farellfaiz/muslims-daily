@@ -133,12 +133,12 @@
 					{#if isEnglish}
 						<span>
 							On iPhone, the installed app starts with an empty log. Save a
-							<a href="/lainnya/cadangan" onclick={close}>backup</a> here first, then restore it in the app.
+							<a href="/lainnya/data" onclick={close}>backup</a> here first, then restore it in the app.
 						</span>
 					{:else}
 						<span>
 							Di iPhone, aplikasi yang di-install mulai dengan catatan kosong. Simpan
-							<a href="/lainnya/cadangan" onclick={close}>cadangan</a> dulu di sini, lalu pulihkan dari aplikasinya.
+							<a href="/lainnya/data" onclick={close}>cadangan</a> dulu di sini, lalu pulihkan dari aplikasinya.
 						</span>
 					{/if}
 				</p>

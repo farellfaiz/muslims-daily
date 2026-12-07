@@ -18,7 +18,6 @@
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
 	import OfflineCard from '#lib/components/OfflineCard.svelte';
-	import { SURAT_COUNT } from '#lib/offline.ts';
 
 	const INSTALL_SUB = $derived({
 		prompt: tr('Sekali ketuk, tanpa toko aplikasi', 'One tap, no app store'),
@@ -91,17 +90,16 @@
 		}
 	]);
 
-	const offlineSub = $derived(
-		!offline.ready
-			? tr('Masih menyiapkan', 'Still getting ready')
-			: offline.quran >= SURAT_COUNT
-				? tr("Siap offline · Al-Qur'an lengkap", 'Ready offline · full Quran')
-				: tr(`Siap offline · ${offline.quran} surat Al-Qur'an`, `Ready offline · ${offline.quran} Quran surahs`)
-	);
 	const backupSub = $derived(
 		lastBackup
 			? tr(`Terakhir ${formatLong(lastBackup, locale())}`, `Last backup ${formatLong(lastBackup, locale())}`)
 			: tr('Belum pernah dicadangkan', 'Never backed up')
+	);
+	// Baris Data: peringatan cadangan bila perlu, selain itu kapan terakhir dicadangkan dan status offline.
+	const dataSub = $derived(
+		neverBackedUp
+			? tr('Belum pernah dicadangkan', 'Never backed up')
+			: `${backupSub} · ${offline.ready ? tr('siap offline', 'ready offline') : tr('menyiapkan offline', 'getting ready offline')}`
 	);
 
 	const THEMES: [ThemeMode, string, 'device' | 'sun' | 'moon'][] = $derived([
@@ -307,19 +305,11 @@
 </section>
 
 <div class="card list">
-	<a class="row press" href="/lainnya/penyimpanan">
-		<span class="ico"><Icon name="device" size={19} /></span>
+	<a class="row press" data-tour="backup" href="/lainnya/data">
+		<span class="ico" class:t-peach={neverBackedUp}><Icon name="device" size={19} /></span>
 		<span class="grow">
-			<span class="rt">{tr('Penyimpanan offline', 'Offline storage')}</span>
-			<span class="rs">{offlineSub}</span>
-		</span>
-		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
-	</a>
-	<a class="row press" data-tour="backup" href="/lainnya/cadangan">
-		<span class="ico" class:t-peach={neverBackedUp}><Icon name="download" size={19} /></span>
-		<span class="grow">
-			<span class="rt">{tr('Cadangan data', 'Data backup')}</span>
-			<span class="rs" class:warn={neverBackedUp}>{backupSub}</span>
+			<span class="rt">Data</span>
+			<span class="rs" class:warn={neverBackedUp}>{dataSub}</span>
 		</span>
 		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
 	</a>

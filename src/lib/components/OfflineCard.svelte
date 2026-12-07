@@ -68,7 +68,7 @@
 		{#if done}
 			<div class="acts">
 				<button class="ok press" onclick={dismiss}>{tr('Oke, mengerti', 'Got it')}</button>
-				<a class="more press" href="/lainnya/penyimpanan">{tr('Lihat penyimpanan', 'See storage')}<Icon name="chevron" size={14} stroke={2.4} /></a>
+				<a class="more press" href="/lainnya/data">{tr('Lihat penyimpanan', 'See storage')}<Icon name="chevron" size={14} stroke={2.4} /></a>
 			</div>
 		{/if}
 	</section>

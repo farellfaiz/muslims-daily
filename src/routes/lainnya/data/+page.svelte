@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import BackupCard from '#lib/components/BackupCard.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import SubPage from '#lib/components/SubPage.svelte';
@@ -9,6 +10,7 @@
 	import { isEn, tr } from '#lib/i18n.svelte.ts';
 	import { arabicFont } from '#lib/state/app.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
+	import { wipeUserData } from '#lib/state/reset.ts';
 
 	// Ruang yang dipakai app di HP ini (semua cache dan data), dari perkiraan browser.
 	let used = $state<number | null>(null);
@@ -56,12 +58,34 @@
 		confirmDel = false;
 		await offline.deleteQuran();
 	};
+
+	// Hapus semua data: konfirmasi lewat lembar bawah, lalu app dimuat ulang dari awal.
+	let confirmWipe = $state(false);
+	let wiping = $state(false);
+	async function wipe() {
+		wiping = true;
+		await wipeUserData();
+	}
 </script>
 
 <SubPage
-	title={tr('Penyimpanan offline', 'Offline storage')}
-	sub={tr('Yang sudah tersimpan di HP, supaya tetap bisa dibuka tanpa internet.', 'What is saved on your phone, so it still opens without internet.')}
+	title="Data"
+	sub={tr(
+		'Semua data cuma tersimpan di HP ini. Cadangkan, cek yang tersimpan offline, atau mulai lagi dari awal.',
+		'All your data lives only on this phone. Back it up, check what is saved offline, or start fresh.'
+	)}
 >
+	<div class="label sec-h first">{tr('Cadangan', 'Backup')}</div>
+	<p class="sec-s">
+		{tr(
+			'Simpan catatan salat, favorit, dan pengaturan ke file, lalu pulihkan di HP lain.',
+			'Save your prayer log, favorites, and settings to a file, then restore them on another phone.'
+		)}
+	</p>
+	<BackupCard />
+
+	<div class="label sec-h">{tr('Penyimpanan offline', 'Offline storage')}</div>
+	<p class="sec-s">{tr('Yang sudah tersimpan di HP, supaya tetap bisa dibuka tanpa internet.', 'What is saved on your phone, so it still opens without internet.')}</p>
 	<section class="total">
 		<div class="tl">{tr('Dipakai Muslims Daily di HP ini', 'Used by Muslims Daily on this phone')}</div>
 		<div class="tv num">{used === null ? '–' : formatSize(used, en)}</div>
@@ -97,18 +121,28 @@
 						? tr(`Semua ${SURAT_COUNT} surat · ${quranSize}`, `All ${SURAT_COUNT} surahs · ${quranSize}`)
 						: tr(`${offline.quran} dari ${SURAT_COUNT} surat · ${quranSize}`, `${offline.quran} of ${SURAT_COUNT} surahs · ${quranSize}`)}
 				</span>
-				{#if offline.saving}<span class="bar" aria-hidden="true"><span style:width="{pct * 100}%"></span></span>{/if}
+				{#if !all}<span class="bar" aria-hidden="true"><span style:width="{pct * 100}%"></span></span>{/if}
 			</span>
-			{#if all}<span class="ok"><Icon name="checkCircle" size={20} /></span>{/if}
+			{#if all}
+				<span class="ok"><Icon name="checkCircle" size={20} /></span>
+			{:else}
+				<span class="pct num">{Math.round(pct * 100)}%</span>
+			{/if}
 		</div>
 		<div class="acts">
 			{#if !all}
 				<button class="save press" disabled={offline.saving || !offline.ready} onclick={() => offline.saveQuran()}>
-					{offline.saving
-						? offline.waiting
-							? tr('Menunggu internet…', 'Waiting for internet…')
-							: tr('Sedang menyimpan…', 'Saving…')
-						: tr(`Simpan semua · ${leftSize}`, `Save all · ${leftSize}`)}
+					{#if !offline.saving && offline.ready}<Icon name="download" size={16} />{/if}
+					<span>
+						{offline.saving
+							? offline.waiting
+								? tr('Menunggu internet…', 'Waiting for internet…')
+								: tr('Sedang menyimpan…', 'Saving…')
+							: offline.ready
+								? tr('Simpan semua', 'Save all')
+								: tr('Tunggu inti aplikasi', 'Waiting for app essentials')}
+					</span>
+					{#if !offline.saving && offline.ready}<span class="sz num">{leftSize}</span>{/if}
 				</button>
 			{/if}
 			{#if offline.quran > 0 && !offline.saving}
@@ -145,7 +179,33 @@
 
 	<div class="label upd-h">{tr('Update', 'Updates')}</div>
 	<UpdateCheck card />
+
+	<div class="label sec-h">{tr('Hapus data', 'Delete data')}</div>
+	<button class="card wipe-row press" onclick={() => (confirmWipe = true)}>
+		<span class="ico rose"><Icon name="trash" size={19} /></span>
+		<span class="grow">
+			<span class="rt">{tr('Hapus semua data', 'Delete all data')}</span>
+			<span class="rs">{tr('Mulai lagi dari awal di HP ini', 'Start fresh on this phone')}</span>
+		</span>
+		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+	</button>
 </SubPage>
+
+<Sheet bind:open={confirmWipe} title={tr('Hapus semua data?', 'Delete all data?')}>
+	<p class="body">
+		{tr(
+			'Catatan salat dan ibadah, doa favorit, koleksi doa, ayat tersimpan, dan semua pengaturan di HP ini dihapus. Ini tidak bisa dibatalkan.',
+			"Your prayer and worship logs, favorite duas, dua collections, saved verses, and all settings on this phone will be deleted. This can't be undone."
+		)}
+	</p>
+	<p class="body more">
+		{tr("Surat Al-Qur'an yang tersimpan untuk offline tetap ada. Simpan cadangan dulu kalau masih mau dipakai nanti.", 'Quran surahs saved for offline stay. Save a backup first if you want your data later.')}
+	</p>
+	<button class="btn danger press" disabled={wiping} onclick={wipe}>
+		{wiping ? tr('Menghapus…', 'Deleting…') : tr('Hapus semua', 'Delete everything')}
+	</button>
+	<button class="btn ghost press" disabled={wiping} onclick={() => (confirmWipe = false)}>{tr('Batal', 'Cancel')}</button>
+</Sheet>
 
 <Sheet bind:open={confirmDel} title={tr('Hapus surat tersimpan?', 'Remove saved surahs?')}>
 	<p class="body">
@@ -160,7 +220,6 @@
 
 <style>
 	.total {
-		margin-top: 18px;
 		padding: 16px 18px;
 		border-radius: var(--r-md);
 		background: var(--navy);
@@ -237,37 +296,61 @@
 	}
 	.bar {
 		display: block;
-		height: 4px;
-		border-radius: 2px;
+		height: 5px;
+		border-radius: 3px;
 		background: var(--sunk);
-		margin-top: 7px;
+		margin-top: 8px;
 		overflow: hidden;
 	}
 	.bar span {
 		display: block;
 		height: 100%;
+		min-width: 0;
+		border-radius: inherit;
 		background: var(--navy);
 		transition: width 0.3s linear;
+	}
+	.pct {
+		flex: none;
+		align-self: flex-start;
+		margin-top: 2px;
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--ink2);
 	}
 	.acts {
 		display: flex;
 		gap: 8px;
-		padding: 0 14px 14px 66px;
+		padding: 2px 14px 14px 66px;
 	}
 	.acts:empty {
 		display: none;
 	}
 	.save {
 		flex: 1;
-		padding: 10px 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 40px;
+		padding: 0 14px;
 		border-radius: 12px;
-		background: var(--sunk);
-		color: var(--navy);
-		font-size: 13px;
+		background: var(--navy);
+		color: var(--on-navy);
+		font-size: 13.5px;
 		font-weight: 700;
 	}
+	.save .sz {
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--on-navy) 16%, transparent);
+		font-size: 12px;
+		font-weight: 600;
+	}
 	.save:disabled {
-		opacity: 0.6;
+		background: var(--sunk);
+		color: var(--ink2);
+		font-weight: 600;
 	}
 	.del {
 		display: flex;
@@ -287,6 +370,42 @@
 	}
 	.upd-h {
 		margin: 22px 4px 8px;
+	}
+	.sec-h {
+		margin: 26px 4px 4px;
+	}
+	.sec-h.first {
+		margin-top: 18px;
+	}
+	.sec-s {
+		font-size: 12.5px;
+		line-height: 1.5;
+		color: var(--ink2);
+		margin: 0 4px 10px;
+	}
+	.wipe-row {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		text-align: left;
+		padding: 12px 14px 12px 16px;
+		margin-top: 8px;
+		color: inherit;
+	}
+	.ico.rose {
+		background: var(--rose-soft);
+		color: var(--rose);
+	}
+	.go {
+		display: inline-grid;
+		color: var(--ink3);
+	}
+	.body.more {
+		margin-top: 8px;
+	}
+	.btn:disabled {
+		opacity: 0.6;
 	}
 	.note {
 		font-size: 12.5px;

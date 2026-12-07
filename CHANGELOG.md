@@ -20,6 +20,15 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.6.0 (2026-12-08)
+
+### Baru
+- Opsi **Hapus semua data** untuk mulai lagi dari awal, dengan pengingat simpan cadangan dulu.
+
+### Diubah
+- Cadangan, penyimpanan offline, dan hapus data kini satu halaman **Data** di Lainnya.
+- Baris **Al-Qur'an** di penyimpanan offline kini menunjukkan persen tersimpan dan tombolnya lebih jelas.
+
 ## 2.5.2 (2026-12-04)
 
 ### Diperbaiki
