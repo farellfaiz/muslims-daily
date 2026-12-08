@@ -9,6 +9,8 @@ declare global {
 	const __QURAN_BYTES__: number;
 	/** alamat server notifikasi adzan (push/), kosong bila Web Push tidak dipasang */
 	const __PUSH_URL__: string;
+	/** alamat server akun dan sinkron (account/), kosong bila fitur akun dimatikan */
+	const __ACCOUNT_URL__: string;
 	/** kunci VAPID publik server push (base64url) */
 	const __VAPID_PUBLIC_KEY__: string;
 	interface Window {

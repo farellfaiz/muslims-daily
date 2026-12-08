@@ -18,6 +18,9 @@
 	import { backupMeta, doaPrefs, dzikirPrefs, ibadah, ibadahPrefs, quranLast, reading, settings, theme, toast, tracker } from '#lib/state/app.svelte.ts';
 	import { mergeIbadah } from '#lib/ibadah.ts';
 
+	/** compact: tanpa deret angka (sudah tampil di kartu status halaman Data) dan tanpa bingkai kartu. synced: sudah masuk akun. */
+	let { compact = false, synced = false }: { compact?: boolean; synced?: boolean } = $props();
+
 	const sum = $derived(trackerSummary(tracker.value));
 	const favs = $derived(doaPrefs.value.favs.length);
 	const last = $derived(backupMeta.value.lastAt ? new Date(backupMeta.value.lastAt) : null);
@@ -100,7 +103,8 @@
 	}
 </script>
 
-<section class="card group">
+<section class="group" class:card={!compact} class:compact>
+	{#if !compact}
 	<div class="stats">
 		<div class="stat">
 			<span class="n num">{sum.days}</span><span class="u">{tr('hari tercatat', sum.days === 1 ? 'day logged' : 'days logged')}</span>
@@ -112,8 +116,9 @@
 			<span class="n num">{favs}</span><span class="u">{tr('doa favorit', favs === 1 ? 'favorite dua' : 'favorite duas')}</span>
 		</div>
 	</div>
+	{/if}
 
-	<div class="last" class:warn={!last && sum.days > 0}>
+	<div class="last" class:warn={!last && sum.days > 0 && !synced}>
 		<span class="dot"></span>
 		{#if last}{tr('Terakhir dicadangkan', 'Last backed up')} {formatFull(last, locale())}{:else}{tr('Belum pernah dicadangkan', 'Never backed up')}{/if}
 	</div>
@@ -164,10 +169,15 @@
 	<input bind:this={input} type="file" accept="application/json,.json" onchange={pick} hidden />
 
 	<p class="hint">
-		{tr(
-			'Data hanya ada di HP ini. Simpan file cadangan ke Drive atau kirim ke diri sendiri supaya riwayat tidak hilang saat ganti HP.',
-			"Your data only lives on this phone. Save the backup file to Drive or send it to yourself so your history isn't lost when you switch phones."
-		)}
+		{synced
+			? tr(
+					'Data sudah tersimpan di akun. File cadangan cuma perlu untuk memulihkan cadangan lama atau menyimpan salinan sendiri.',
+					'Your data is already saved to your account. A backup file is only for restoring an old backup or keeping your own copy.'
+				)
+			: tr(
+					'Simpan file cadangan ke Drive atau kirim ke diri sendiri supaya riwayat tidak hilang saat ganti HP.',
+					"Save the backup file to Drive or send it to yourself so your history isn't lost when you switch phones."
+				)}
 	</p>
 </section>
 
@@ -175,6 +185,13 @@
 	.group {
 		padding: 16px;
 		margin-bottom: 12px;
+	}
+	.group.compact {
+		padding: 0;
+		margin: 0;
+	}
+	.compact .last {
+		margin-top: 0;
 	}
 	.stats {
 		display: grid;

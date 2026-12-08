@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import UpdateCheck from '#lib/components/UpdateCheck.svelte';
 	import LangFlag from '#lib/components/LangFlag.svelte';
@@ -18,6 +19,7 @@
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
 	import OfflineCard from '#lib/components/OfflineCard.svelte';
+	import { akun } from '#lib/state/akun.svelte.ts';
 
 	const INSTALL_SUB = $derived({
 		prompt: tr('Sekali ketuk, tanpa toko aplikasi', 'One tap, no app store'),
@@ -36,7 +38,8 @@
 	const arFont = $derived(fontByKey(arabicFont.value.key));
 
 	const lastBackup = $derived(backupMeta.value.lastAt ? new Date(backupMeta.value.lastAt) : null);
-	const neverBackedUp = $derived(!lastBackup && trackerSummary(tracker.value).days > 0);
+	// sudah masuk akun: data tersimpan di akun, tidak perlu diingatkan mencadangkan
+	const neverBackedUp = $derived(!akun.value.token && !lastBackup && trackerSummary(tracker.value).days > 0);
 
 	// nama dari data wilayah (label tersimpan dari versi lama bisa saja "Bogor", bukan "Kota Bogor")
 	const place = $derived.by(() => {
@@ -99,7 +102,7 @@
 	const dataSub = $derived(
 		neverBackedUp
 			? tr('Belum pernah dicadangkan', 'Never backed up')
-			: `${backupSub} · ${offline.ready ? tr('siap offline', 'ready offline') : tr('menyiapkan offline', 'getting ready offline')}`
+			: `${akun.value.token ? tr('Tersimpan di akun', 'Saved to your account') : backupSub} · ${offline.ready ? tr('siap offline', 'ready offline') : tr('menyiapkan offline', 'getting ready offline')}`
 	);
 
 	const THEMES: [ThemeMode, string, 'device' | 'sun' | 'moon'][] = $derived([
@@ -305,6 +308,20 @@
 </section>
 
 <div class="card list">
+	{#if __ACCOUNT_URL__}
+		<a class="row press" href="/lainnya/akun">
+			<span class="ico"><Icon name="user" size={19} /></span>
+			<span class="grow">
+				<span class="rt">{tr('Akun', 'Account')}</span>
+				<span class="rs">
+					{akun.value.token && akun.value.user
+						? tr(`Sinkron aktif · ${akun.value.user.email}`, `Syncing · ${akun.value.user.email}`)
+						: tr('Masuk supaya data ikut ke HP lain', 'Sign in to take your data to another phone')}
+				</span>
+			</span>
+			<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+		</a>
+	{/if}
 	<a class="row press" data-tour="backup" href="/lainnya/data">
 		<span class="ico" class:t-peach={neverBackedUp}><Icon name="device" size={19} /></span>
 		<span class="grow">
@@ -313,6 +330,14 @@
 		</span>
 		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
 	</a>
+	<button class="row press" onclick={() => (tour.replay(), goto('/'))}>
+		<span class="ico"><Icon name="sunrise" size={19} /></span>
+		<span class="grow">
+			<span class="rt">{tr('Mulai onboarding lagi', 'Replay onboarding')}</span>
+			<span class="rs">{tr('Ulangi sambutan: nama, ibadah, lokasi, dan akun', 'Go through the welcome again: name, habits, location, and account')}</span>
+		</span>
+		<span class="go"><Icon name="chevron" size={16} stroke={2.2} /></span>
+	</button>
 	<button class="row press" data-tour="tour" onclick={() => tour.start()}>
 		<span class="ico"><Icon name="flag" size={19} /></span>
 		<span class="grow">

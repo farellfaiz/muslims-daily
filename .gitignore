@@ -15,3 +15,5 @@ vite.config.ts.timestamp-*
 # Status lokal Wrangler (server push)
 /push/.wrangler
 /push/.dev.vars
+/account/.wrangler
+/account/.dev.vars

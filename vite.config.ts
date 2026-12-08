@@ -11,13 +11,17 @@ const PUSH = {
 	url: 'https://muslims-daily-push.farellfaiz.workers.dev',
 	key: 'BIfELBdJk2KW-N_r7s3tNezEC7akLky6ABYZ-4ll4RVGg50QnBsp2XLpqrWj8v3K2ieVKwVMoN7BUY4YOJTanLM'
 };
-const env = loadEnv('production', '.', ['PUSH_URL', 'VAPID_PUBLIC_KEY']);
+const env = loadEnv('production', '.', ['PUSH_URL', 'VAPID_PUBLIC_KEY', 'ACCOUNT_URL']);
 const pushUrl = env.PUSH_URL === 'off' ? '' : (env.PUSH_URL || PUSH.url).replace(/\/+$/, '');
+// Server akun dan sinkron (account/). ACCOUNT_URL=off menyembunyikan fitur akun dari aplikasi.
+const ACCOUNT_URL = 'https://muslims-daily-account.farellfaiz.workers.dev';
+const accountUrl = env.ACCOUNT_URL === 'off' ? '' : (env.ACCOUNT_URL || ACCOUNT_URL).replace(/\/+$/, '');
 
 export default defineConfig({
 	define: {
 		__PUSH_URL__: JSON.stringify(pushUrl),
 		__VAPID_PUBLIC_KEY__: JSON.stringify(pushUrl ? env.VAPID_PUBLIC_KEY || PUSH.key : ''),
+		__ACCOUNT_URL__: JSON.stringify(accountUrl),
 		__APP_VERSION__: JSON.stringify(version),
 		__APP_COMMIT__: JSON.stringify(commit()),
 		// ukuran unduhan isi semua surat, untuk lembar tawaran dan halaman Penyimpanan offline

@@ -7,10 +7,13 @@
 	import UpdateCheck from '#lib/components/UpdateCheck.svelte';
 	import { DEFAULT_ARABIC_FONT, fontByKey } from '#lib/arabicFont.ts';
 	import { FONT_CACHE, formatSize, remainingBytes, SURAT_COUNT } from '#lib/offline.ts';
-	import { isEn, tr } from '#lib/i18n.svelte.ts';
-	import { arabicFont } from '#lib/state/app.svelte.ts';
+	import { isEn, locale, tr } from '#lib/i18n.svelte.ts';
+	import { arabicFont, doaPrefs, profile, tracker } from '#lib/state/app.svelte.ts';
 	import { offline } from '#lib/state/offline.svelte.ts';
 	import { wipeUserData } from '#lib/state/reset.ts';
+	import { trackerSummary } from '#lib/backup.ts';
+	import { formatLong } from '#lib/date.ts';
+	import { accountAvailable, akun, startSync, sync, syncNow } from '#lib/state/sync.svelte.ts';
 
 	// Ruang yang dipakai app di HP ini (semua cache dan data), dari perkiraan browser.
 	let used = $state<number | null>(null);
@@ -66,23 +69,95 @@
 		wiping = true;
 		await wipeUserData();
 	}
+
+	// Kartu status: sudah tersimpan di akun, atau masih cuma di HP ini.
+	const synced = $derived(!!akun.value.token);
+	const sum = $derived(trackerSummary(tracker.value));
+	const favs = $derived(doaPrefs.value.favs.length);
+	onMount(() => {
+		if (akun.value.token) {
+			startSync();
+			syncNow();
+		}
+	});
+	const ago = (t: number) => {
+		const min = Math.round((Date.now() - t) / 60_000);
+		if (min < 1) return tr('barusan', 'just now');
+		if (min < 60) return tr(`${min} menit lalu`, `${min} min ago`);
+		const h = Math.round(min / 60);
+		if (h < 24) return tr(`${h} jam lalu`, `${h} h ago`);
+		return formatLong(new Date(t), locale());
+	};
+	const syncLine = $derived(
+		sync.busy
+			? tr('Menyinkronkan…', 'Syncing…')
+			: sync.error === 'offline'
+				? tr('Offline, dikirim saat ada internet', 'Offline, sends once you are online')
+				: sync.at
+					? tr(`Tersinkron ${ago(sync.at)}`, `Synced ${ago(sync.at)}`)
+					: tr('Menunggu sinkron pertama', 'Waiting for the first sync')
+	);
+	let fileOpen = $state(false);
 </script>
 
 <SubPage
 	title="Data"
-	sub={tr(
-		'Semua data cuma tersimpan di HP ini. Cadangkan, cek yang tersimpan offline, atau mulai lagi dari awal.',
-		'All your data lives only on this phone. Back it up, check what is saved offline, or start fresh.'
-	)}
+	sub={synced
+		? tr('Datamu tersimpan di HP ini dan di akun. Cek yang tersimpan offline, atau mulai lagi dari awal.', 'Your data is on this phone and in your account. Check what is saved offline, or start fresh.')
+		: tr(
+				'Semua data cuma tersimpan di HP ini. Cadangkan, cek yang tersimpan offline, atau mulai lagi dari awal.',
+				'All your data lives only on this phone. Back it up, check what is saved offline, or start fresh.'
+			)}
 >
-	<div class="label sec-h first">{tr('Cadangan', 'Backup')}</div>
-	<p class="sec-s">
-		{tr(
-			'Simpan catatan salat, favorit, dan pengaturan ke file, lalu pulihkan di HP lain.',
-			'Save your prayer log, favorites, and settings to a file, then restore them on another phone.'
-		)}
-	</p>
-	<BackupCard />
+	<!-- Kartu status: angka ringkas, lalu di mana datanya tersimpan -->
+	<section class="status rise" class:on={synced}>
+		<div class="sh">
+			<span class="badge" aria-hidden="true">
+				{#if synced}
+					<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6 1.4A3.3 3.3 0 0 0 7 18.5z" /><path d="M9.5 13.8l2 2 3.5-3.8" /></svg>
+				{:else}
+					<Icon name="device" size={20} />
+				{/if}
+			</span>
+			<span class="grow">
+				<span class="st">{synced ? tr('Tersimpan di akun', 'Saved to your account') : tr('Cuma ada di HP ini', 'Only on this phone')}</span>
+				<span class="ss">
+					{#if synced}{akun.value.user?.email} · {syncLine}{:else}{tr('Hilang kalau browser dibersihkan atau ganti HP', 'Lost if the browser is cleared or you switch phones')}{/if}
+				</span>
+			</span>
+		</div>
+		<div class="nums">
+			<div><b class="num">{sum.days}</b><span>{tr('hari tercatat', sum.days === 1 ? 'day logged' : 'days logged')}</span></div>
+			<div><b class="num">{sum.prayers}</b><span>{tr('salat', sum.prayers === 1 ? 'prayer' : 'prayers')}</span></div>
+			<div><b class="num">{favs}</b><span>{tr('doa favorit', favs === 1 ? 'favorite dua' : 'favorite duas')}</span></div>
+		</div>
+		{#if synced}
+			<a class="cta ghost press" href="/lainnya/akun">{profile.value.name ? tr(`Akun ${profile.value.name}`, `${profile.value.name}'s account`) : tr('Kelola akun', 'Manage account')}<Icon name="chevron" size={15} stroke={2.2} /></a>
+		{:else if accountAvailable()}
+			<a class="cta press" href="/lainnya/akun">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6 1.4A3.3 3.3 0 0 0 7 18.5z" /></svg>
+				{tr('Masuk biar otomatis tersimpan', 'Sign in to save automatically')}
+			</a>
+		{/if}
+	</section>
+
+	{#if synced}
+		<!-- Sudah masuk akun: file cadangan cuma untuk memulihkan cadangan lama, jadi dilipat -->
+		<details class="card file" bind:open={fileOpen}>
+			<summary class="press">
+				<span class="ico"><Icon name="download" size={18} /></span>
+				<span class="grow">
+					<span class="rt">{tr('File cadangan', 'Backup file')}</span>
+					<span class="rs">{tr('Pulihkan cadangan lama atau simpan salinan', 'Restore an old backup or keep a copy')}</span>
+				</span>
+				<span class="go" class:open={fileOpen}><Icon name="chevron" size={16} stroke={2.2} /></span>
+			</summary>
+			<div class="fb"><BackupCard compact synced /></div>
+		</details>
+	{:else}
+		<div class="label sec-h">{tr('Cadangan file', 'Backup file')}</div>
+		<section class="card filecard"><BackupCard compact /></section>
+	{/if}
 
 	<div class="label sec-h">{tr('Penyimpanan offline', 'Offline storage')}</div>
 	<p class="sec-s">{tr('Yang sudah tersimpan di HP, supaya tetap bisa dibuka tanpa internet.', 'What is saved on your phone, so it still opens without internet.')}</p>
@@ -199,7 +274,9 @@
 		)}
 	</p>
 	<p class="body more">
-		{tr("Surat Al-Qur'an yang tersimpan untuk offline tetap ada. Simpan cadangan dulu kalau masih mau dipakai nanti.", 'Quran surahs saved for offline stay. Save a backup first if you want your data later.')}
+		{synced
+			? tr("Data di akunmu tidak ikut terhapus, dan HP ini keluar dari akun. Surat Al-Qur'an yang tersimpan untuk offline tetap ada.", "Your account data isn't deleted, and this phone signs out. Quran surahs saved for offline stay.")
+			: tr("Surat Al-Qur'an yang tersimpan untuk offline tetap ada. Simpan cadangan dulu kalau masih mau dipakai nanti.", 'Quran surahs saved for offline stay. Save a backup first if you want your data later.')}
 	</p>
 	<button class="btn danger press" disabled={wiping} onclick={wipe}>
 		{wiping ? tr('Menghapus…', 'Deleting…') : tr('Hapus semua', 'Delete everything')}
@@ -222,14 +299,15 @@
 	.total {
 		padding: 16px 18px;
 		border-radius: var(--r-md);
-		background: var(--navy);
-		color: var(--on-navy);
+		background: var(--navy-soft);
+		color: var(--ink);
 	}
 	.tl {
 		font-size: 12.5px;
 		opacity: 0.85;
 	}
 	.tv {
+		color: var(--navy);
 		font-family: var(--f-disp);
 		font-size: 32px;
 		line-height: 1.2;
@@ -374,8 +452,151 @@
 	.sec-h {
 		margin: 26px 4px 4px;
 	}
-	.sec-h.first {
+	.status {
 		margin-top: 18px;
+		padding: 16px;
+		border-radius: var(--r-md);
+		background: var(--card);
+		box-shadow: var(--shadow);
+		border: 1px solid var(--peach-line);
+	}
+	.status.on {
+		background: var(--navy);
+		color: var(--on-navy);
+		border-color: transparent;
+	}
+	.sh {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.badge {
+		width: 40px;
+		height: 40px;
+		flex: none;
+		border-radius: 13px;
+		display: grid;
+		place-items: center;
+		background: var(--peach-soft);
+		color: var(--peach-ink);
+	}
+	.on .badge {
+		background: color-mix(in srgb, var(--on-navy) 16%, transparent);
+		color: var(--on-navy);
+	}
+	.badge svg {
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.st {
+		display: block;
+		font-size: 15.5px;
+		font-weight: 700;
+	}
+	.ss {
+		display: block;
+		margin-top: 1px;
+		font-size: 12.5px;
+		color: var(--ink2);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.on .ss {
+		color: inherit;
+		opacity: 0.8;
+	}
+	.nums {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.nums div {
+		padding: 10px 12px;
+		border-radius: 13px;
+		background: var(--sunk);
+	}
+	.on .nums div {
+		background: color-mix(in srgb, var(--on-navy) 10%, transparent);
+	}
+	.nums b {
+		display: block;
+		font-family: var(--f-disp);
+		font-size: 23px;
+		font-weight: 600;
+		line-height: 1.1;
+		color: var(--navy);
+	}
+	.on .nums b {
+		color: inherit;
+	}
+	.nums span {
+		display: block;
+		margin-top: 2px;
+		font-size: 11.5px;
+		color: var(--ink2);
+	}
+	.on .nums span {
+		color: inherit;
+		opacity: 0.75;
+	}
+	.cta {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		margin-top: 14px;
+		min-height: 44px;
+		border-radius: 13px;
+		background: var(--navy);
+		color: var(--on-navy);
+		font-size: 14px;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.cta svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linejoin: round;
+	}
+	.cta.ghost {
+		background: color-mix(in srgb, var(--on-navy) 12%, transparent);
+	}
+	.filecard {
+		padding: 16px;
+	}
+	.file {
+		margin-top: 12px;
+		overflow: hidden;
+	}
+	.file summary {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 12px 14px 12px 16px;
+		list-style: none;
+		cursor: pointer;
+	}
+	.file summary::-webkit-details-marker {
+		display: none;
+	}
+	.go.open {
+		transform: rotate(90deg);
+	}
+	.go {
+		transition: transform 0.25s var(--ease);
+	}
+	.fb {
+		padding: 4px 16px 16px;
 	}
 	.sec-s {
 		font-size: 12.5px;

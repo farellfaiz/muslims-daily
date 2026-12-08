@@ -1,0 +1,23 @@
+# Server akun dan sinkron Muslims Daily. Panduan pasang: account/README.md
+name = "muslims-daily-account"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# Akun Cloudflare yang sama dengan push/ dan project Pages muslims-daily.
+account_id = "e12eed6ed5a64a8f46a9572021119989"
+
+# Bersihkan sesi, state OAuth, dan hitungan percobaan yang kedaluwarsa, sehari sekali.
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+ALLOWED_ORIGINS = "https://app.muslimsdaily.id,http://localhost:4173,http://localhost:5174"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "muslims-daily-account"
+# Isi dengan database_id dari `npx wrangler d1 create muslims-daily-account`.
+database_id = "f072a08d-6d87-402b-bbf4-d5fb7cb93b9e"
+
+# Rahasia (jangan ditulis di sini), pasang dengan:
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET

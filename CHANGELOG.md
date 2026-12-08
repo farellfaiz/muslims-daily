@@ -20,6 +20,20 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.7.0 (2026-12-08)
+
+### Baru
+- **Akun** opsional: masuk pakai email dan password, atau lewat Google.
+- **Sinkron** antar-HP: catatan, doa favorit, ayat tersimpan, dan pengaturan ikut ke HP lain di akun yang sama.
+- Catatan dari banyak perangkat **digabung**, aman walau sering gonta-ganti tablet, HP, dan laptop.
+- Onboarding kini menanyakan **nama panggilan** dan menawarkan masuk akun, boleh dilewati.
+- Langkah terakhir onboarding menyapa dengan **Hi, nama kamu**.
+- Tombol **Mulai onboarding lagi** di Lainnya, di atas Tour.
+
+### Diubah
+- Halaman **Data** kini menunjukkan apakah datamu tersimpan di akun atau cuma di HP ini.
+- Kalau sudah masuk akun, **file cadangan** dilipat dan pengingat cadangan tidak muncul lagi.
+
 ## 2.6.0 (2026-12-08)
 
 ### Baru

@@ -48,6 +48,10 @@ class Tour {
 		this.step = 0;
 		this.choosing = false;
 	}
+	/** Buka lagi onboarding (dari Lainnya): tampil di Beranda seperti saat pertama kali. Isinya memakai pilihan yang sudah ada. */
+	replay() {
+		seen.value = { ...seen.value, offered: false };
+	}
 	/** Tolak tawaran: tidak ditawarkan lagi, tetap bisa dibuka dari Lainnya. */
 	decline() {
 		seen.value = { ...seen.value, offered: true };

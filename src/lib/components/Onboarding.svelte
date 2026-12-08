@@ -10,23 +10,36 @@
 	import ReadViewArt from './ReadViewArt.svelte';
 	import ThemeArt from './ThemeArt.svelte';
 	import ReadViewPreview from './ReadViewPreview.svelte';
+	import AuthForm from './AuthForm.svelte';
+	import { onMount } from 'svelte';
+	import { accountMessage } from '#lib/accountText.ts';
+	import { accountAvailable, akun, codeOf, finishGoogle, googleReturn } from '#lib/state/sync.svelte.ts';
 	import { formatTime, tzLabel } from '#lib/date.ts';
 	import { IBADAH, type IbadahPrefs } from '#lib/ibadah.ts';
 	import { ibadahInfo } from '#lib/ibadahMeta.ts';
 	import { LANGS, lang, placeLabel, prayerName, tr } from '#lib/i18n.svelte.ts';
 	import { nextPrayer } from '#lib/prayer.ts';
-	import { clock, ibadahPrefs, reading, schedule, settings, theme, type ThemeMode } from '#lib/state/app.svelte.ts';
+	import { clock, ibadahPrefs, profile, reading, schedule, settings, theme, type ThemeMode } from '#lib/state/app.svelte.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 	import { TOUR_FULL, TOUR_SHORT, tourSteps, type TourMode } from '#lib/tour.ts';
 
 	/**
 	 * Perkenalan layar penuh saat aplikasi pertama dibuka: bahasa, isi aplikasi, ibadah yang mau dijaga,
-	 * tampilan baca Al-Qur'an, lokasi, lalu ringkasan dan pilihan tour. Langit di pintu berganti tiap langkah dan mataharinya berjalan
+	 * tampilan baca Al-Qur'an, lokasi, nama panggilan dan akun (opsional), lalu sapaan dan pilihan tour. Langit di pintu berganti tiap langkah dan mataharinya berjalan
 	 * dari Subuh sampai Maghrib; di langkah terakhir langit Maghrib memenuhi bagian atas layar sebagai perayaan.
 	 * Rancangan: design/prototype/onboarding-sambutan.html.
 	 */
 	// Langkah Al-Qur'an di antara Dzuhur dan Ashar: siang yang mulai hangat.
-	const SKIES = [SKY.subuh.g, SKY.dhuha.g, SKY.dzuhur.g, 'linear-gradient(180deg,#9EC3E6 0%,#D2D8E0 60%,#EDE3D8 100%)', SKY.ashar.g, SKY.maghrib.g];
+	// Langkah akun di antara Ashar dan Maghrib: sore keemasan.
+	const SKIES = [
+		SKY.subuh.g,
+		SKY.dhuha.g,
+		SKY.dzuhur.g,
+		'linear-gradient(180deg,#9EC3E6 0%,#D2D8E0 60%,#EDE3D8 100%)',
+		SKY.ashar.g,
+		'linear-gradient(180deg,#E8B98E 0%,#F1D2B4 55%,#F6E6D6 100%)',
+		SKY.maghrib.g
+	];
 	// Posisi matahari tiap langkah, dalam persen ukuran matahari dari titik tengahnya.
 	const SUN = [
 		[-125, 35],
@@ -34,11 +47,13 @@
 		[-30, -150],
 		[40, -135],
 		[100, -75],
+		[122, -10],
 		[135, 55]
 	];
 	const IBADAH_STEP = 2;
 	const QURAN_STEP = 3;
 	const LOCATION_STEP = 4;
+	const ACCOUNT_STEP = 5;
 	const LAST = SKIES.length - 1;
 
 	// Bintang dan konfeti ditaruh deterministik (seperti Hero) supaya tidak berubah tiap render.
@@ -52,7 +67,25 @@
 		round: i % 2 === 1
 	}));
 
-	let step = $state(0);
+	// Kembali dari login Google (halaman sempat pindah ke Google): lanjutkan di langkah akun.
+	const fromGoogle = typeof location !== 'undefined' && /(^|[#&])(code|error)=/.test(location.hash);
+	let step = $state(fromGoogle ? ACCOUNT_STEP : 0);
+	let authBusy = $state(false);
+	let authError = $state('');
+	const signedIn = $derived(!!akun.value.token);
+	onMount(() => {
+		const g = googleReturn();
+		if (g?.error) authError = accountMessage(g.error);
+		if (g?.code) {
+			authBusy = true;
+			finishGoogle(g.code)
+				.catch((e) => (authError = accountMessage(codeOf(e))))
+				.finally(() => (authBusy = false));
+		}
+	});
+	// Nama panggilan langsung tersimpan (dan ikut ke akun bila nanti masuk).
+	const setName = (v: string) => (profile.value = { ...profile.value, name: v.slice(0, 40) });
+	const hello = $derived(profile.value.name.trim().split(/\s+/)[0]);
 	let root = $state<HTMLDivElement>();
 	let body = $state<HTMLDivElement>();
 	// tepi area gulir: pudar atas/bawah hanya bila ada isi yang tersembunyi, pintu menyusut saat digulir
@@ -261,7 +294,7 @@
 							</button>
 						</div>
 						<div class="trust">
-							<span><Icon name="heart" size={13} />{tr('Tanpa akun', 'No account')}</span>
+							<span><Icon name="heart" size={13} />{tr('Akun opsional', 'Account optional')}</span>
 							<span><Icon name="device" size={13} />{tr('Tetap jalan offline', 'Works offline')}</span>
 						</div>
 					{:else if step === 1}
@@ -274,7 +307,7 @@
 								</li>
 							{/each}
 						</ul>
-						<p class="note">{tr('Tanpa akun. Semua catatan cuma tersimpan di HP kamu.', 'No account needed. Everything stays on your phone.')}</p>
+						<p class="note">{tr('Akun opsional. Tanpa masuk pun, semua catatan tersimpan di HP kamu.', 'An account is optional. Without one, everything stays on your phone.')}</p>
 					{:else if step === IBADAH_STEP}
 						<h1 class="disp">{tr('Mau jaga apa dulu?', 'What do you want to keep up?')}</h1>
 						<div class="picker">
@@ -304,9 +337,45 @@
 						<h1 class="disp">{tr('Kamu di mana?', 'Where are you?')}</h1>
 						<p class="lead">{tr('Jadwal salat dan arah kiblat dihitung dari sini.', 'Prayer times and the qibla are calculated from here.')}</p>
 						<LocationForm />
+					{:else if step === ACCOUNT_STEP}
+						<h1 class="disp">{tr('Kenalan dulu, yuk', "Let's get acquainted")}</h1>
+						<label class="nick">
+							<span class="label">{tr('Mau dipanggil siapa?', 'What should we call you?')}</span>
+							<input
+								value={profile.value.name}
+								oninput={(e) => setName(e.currentTarget.value)}
+								autocomplete="nickname"
+								autocapitalize="words"
+								maxlength="40"
+								placeholder={tr('Nama panggilan', 'Your name')}
+							/>
+						</label>
+						{#if accountAvailable()}
+							<div class="acc">
+								<h2>{tr('Simpan ke akun', 'Save to an account')}</h2>
+								<p class="lead">
+									{tr(
+										'Biar catatan dan pengaturanmu ikut ke HP lain, tablet, atau laptop. Boleh dilewati.',
+										'So your logs and settings follow you to another phone, tablet, or laptop. You can skip this.'
+									)}
+								</p>
+								{#if signedIn && akun.value.user}
+									<div class="in" in:fly={{ y: 8, duration: 260 }}>
+										<span class="inck"><Icon name="check" size={14} stroke={2.6} /></span>
+										<span>
+											<b>{tr('Sudah masuk', 'Signed in')}</b>
+											<small>{akun.value.user.email}</small>
+										</span>
+									</div>
+								{:else}
+									<AuthForm back="/" askName={false} bind:busy={authBusy} bind:error={authError} />
+								{/if}
+							</div>
+						{/if}
 					{:else}
 						<div class="done">
-							<h1 class="disp">{tr('Sudah siap', "You're all set")}</h1>
+							<h1 class="disp">{hello ? tr(`Hi, ${hello}`, `Hi, ${hello}`) : tr('Sudah siap', "You're all set")}</h1>
+							{#if hello}<p class="ready">{tr('Semuanya sudah siap.', "You're all set.")}</p>{/if}
 							{#if next}
 								<div class="np">
 									<span class="label">{tr('Salat berikutnya', 'Next prayer')}</span>
@@ -360,7 +429,9 @@
 				<div class="dots" aria-hidden="true">
 					{#each SKIES as _, i (i)}<span class:on={i === step}></span>{/each}
 				</div>
-				<button class="go press" onclick={goNext}>{tr('Lanjut', 'Next')}</button>
+				<button class="go press" class:alt={step === ACCOUNT_STEP && !signedIn && accountAvailable()} disabled={authBusy} onclick={goNext}>
+					{step === ACCOUNT_STEP && !signedIn && accountAvailable() ? tr('Lewati dulu', 'Skip for now') : tr('Lanjut', 'Next')}
+				</button>
 			{:else}
 				<button class="go wide start press" onclick={startTour}>
 					<span class="pi" aria-hidden="true"><Icon name="play" size={13} /></span>
@@ -493,7 +564,8 @@
 	/* langkah ibadah dan lokasi butuh ruang, jadi pintunya mengecil; menyusut lagi saat isinya digulir */
 	.door.s2,
 	.door.s3,
-	.door.s4 {
+	.door.s4,
+	.door.s5 {
 		height: clamp(84px, 15dvh, 124px);
 	}
 	.door.shrunk {
@@ -916,6 +988,92 @@
 		margin-top: 1px;
 		font-size: 12.5px;
 		line-height: 1.4;
+		color: var(--ink2);
+	}
+
+	/* langkah akun: nama panggilan, lalu masuk (opsional) */
+	.nick {
+		display: grid;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.nick input {
+		width: 100%;
+		min-height: 52px;
+		padding: 0 16px;
+		border-radius: 14px;
+		border: 1.5px solid transparent;
+		background: var(--sunk);
+		color: var(--ink);
+		font: inherit;
+		font-family: var(--f-disp);
+		font-size: 20px;
+		transition:
+			border-color 0.2s,
+			background 0.2s,
+			box-shadow 0.2s;
+	}
+	.nick input::placeholder {
+		color: var(--ink3);
+		font-family: var(--f-body);
+		font-size: 16px;
+	}
+	.nick input:focus {
+		outline: none;
+		border-color: var(--navy);
+		background: var(--card);
+		box-shadow: 0 0 0 4px var(--navy-soft);
+	}
+	.acc {
+		margin-top: 22px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+	}
+	.acc h2 {
+		font-family: var(--f-disp);
+		font-size: 19px;
+		font-weight: 500;
+	}
+	.acc .lead {
+		margin: 4px 0 14px;
+	}
+	.in {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 16px;
+		border-radius: 16px;
+		background: var(--teal-soft);
+	}
+	.inck {
+		flex: none;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--teal);
+		color: #fff;
+	}
+	.in b {
+		display: block;
+		font-size: 14.5px;
+	}
+	.in small {
+		display: block;
+		font-size: 12.5px;
+		color: var(--ink2);
+	}
+	.go.alt {
+		background: var(--sunk);
+		color: var(--ink);
+	}
+	.go:disabled {
+		opacity: 0.6;
+	}
+	.ready {
+		margin-top: 4px;
+		font-size: 14px;
 		color: var(--ink2);
 	}
 

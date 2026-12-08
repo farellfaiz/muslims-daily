@@ -26,6 +26,7 @@
 	import { offline } from '#lib/state/offline.svelte.ts';
 	import { lang } from '#lib/i18n.svelte.ts';
 	import { afterSplash } from '#lib/splash.ts';
+	import { syncTrack } from '#lib/state/persisted.svelte.ts';
 
 	let { children } = $props();
 
@@ -51,6 +52,15 @@
 	let needOffline = $state(false);
 	$effect(() => {
 		if (offline.offerPending) needOffline = true;
+	});
+
+	// Sinkron akun: kodenya hanya diunduh bila ada akun yang masuk di HP ini.
+	onMount(() => {
+		if (syncTrack.on && __ACCOUNT_URL__)
+			import('#lib/state/sync.svelte.ts').then((m) => {
+				m.startSync();
+				m.syncNow();
+			});
 	});
 
 	// Kode tab utama dimuat diam-diam saat app santai, supaya pindah tab tidak menunggu unduhan dulu.

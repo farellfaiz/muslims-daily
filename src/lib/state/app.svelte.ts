@@ -84,6 +84,9 @@ export const quranLast = new Persisted<{ s: number; a: number }>('quran', { s: 0
 /** Pengaturan dzikir: versi setelah salat (bawaan Ringkas), jumlah tasbih, getar, geser otomatis. */
 export const dzikirPrefs = new Persisted<DzikirPrefs>('dzikirPrefs', DEFAULT_DZIKIR_PREFS);
 
+/** Nama panggilan pengguna (opsional), dipakai untuk menyapa. Ikut sinkron akun. */
+export const profile = new Persisted<{ name: string }>('profile', { name: '' });
+
 /** Hitungan dzikir pagi dan petang hari ini. */
 export const dzikirProgress = new Persisted<DzikirProgress>('dzikir', emptyProgress());
 
