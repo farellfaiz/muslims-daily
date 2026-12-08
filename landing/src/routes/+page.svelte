@@ -14,8 +14,8 @@
 	const title = $derived(tr('Muslims Daily: teman ibadahmu sehari-hari', 'Muslims Daily: your daily Muslim companion'));
 	const description = $derived(
 		tr(
-			"Jadwal salat, catatan ibadah, doa, dzikir, Al-Qur'an, dan kiblat dalam satu aplikasi. Ringan, tanpa akun, tanpa iklan, dan tetap jalan tanpa internet.",
-			"Prayer times, a worship log, duas, dhikr, the Qur'an, and qibla in one app. Light, no account, no ads, and it keeps working offline."
+			"Jadwal salat, catatan ibadah, doa, dzikir, Al-Qur'an, dan kiblat dalam satu aplikasi. Ringan, tanpa iklan, dan tetap jalan tanpa internet.",
+			"Prayer times, a worship log, duas, dhikr, the Qur'an, and qibla in one app. Light, no ads, and it keeps working offline."
 		)
 	);
 </script>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { isEn, tr } from '#lib/i18n.svelte.ts';
+	import { tr } from '#lib/i18n.svelte.ts';
 	import { motionOn, onFrame, range, reveal, styler } from '#lib/scroll.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
@@ -10,14 +10,14 @@
 	*/
 	const WORDS = $derived(
 		tr(
-			'Nggak pakai akun, iklan, atau pelacak. Catatan ibadahmu cuma ada di HP-mu sendiri.',
-			'No accounts, ads, or trackers. Your worship log lives only on your phone.'
+			'Tanpa iklan, tanpa pelacak. Catatan ibadahmu tetap milikmu sendiri.',
+			'No ads, no trackers. Your worship log stays yours.'
 		).split(' ')
 	);
-	// Indeks kata yang disorot: akun, iklan, pelacak (ID) / accounts, ads, trackers (EN).
-	const HOT = $derived(new Set(isEn() ? [1, 2, 4] : [2, 3, 5]));
+	// Indeks kata yang disorot: iklan, pelacak (ID) / ads, trackers (EN). Urutannya sama di kedua bahasa.
+	const HOT = new Set([1, 3]);
 
-	const FACTS: { key: 'lokasi' | 'backup' | 'kode'; icon: IconName; title: string; text: string }[] = $derived([
+	const FACTS: { key: 'lokasi' | 'sinkron' | 'kode'; icon: IconName; title: string; text: string }[] = $derived([
 		{
 			key: 'lokasi',
 			icon: 'pin',
@@ -28,12 +28,12 @@
 			)
 		},
 		{
-			key: 'backup',
-			icon: 'file',
-			title: tr('Backup satu file', 'One-file backup'),
+			key: 'sinkron',
+			icon: 'cloud',
+			title: tr('Ganti HP, catatan ikut', 'New phone, same log'),
 			text: tr(
-				'Simpan catatan salat dan ibadah lainnya ke satu file JSON, lalu restore di HP lain tanpa ada centang yang hilang.',
-				'Save your prayer and worship records to one JSON file, then restore on another phone without losing a single check.'
+				'Masuk pakai Google atau email, catatan dan pengaturan ikut ke HP, tablet, atau laptop lain. Nggak mau pakai akun? Tetap bisa pindah lewat file backup.',
+				'Sign in with Google or email, and your log and settings follow you to another phone, tablet, or laptop. Rather not sign in? You can still move it with a backup file.'
 			)
 		},
 		{
@@ -87,11 +87,11 @@
 							<span class="down">↓</span>
 							<span class="chip mono hot"><Icon name="pin" size={13} /> -6.2088, 106.8456</span>
 							<span class="note">{tr('dibulatkan dulu', 'rounded first')}</span>
-						{:else if f.key === 'backup'}
+						{:else if f.key === 'sinkron'}
 							<div class="phones">
 								<span class="dev"><span class="phone"></span><span class="note">{tr('HP lama', 'Old phone')}</span></span>
 								<span class="hop">
-									<span class="chip file"><Icon name="file" size={13} /> {tr('File backup', 'Backup file')}</span>
+									<span class="chip file"><Icon name="cloud" size={13} /> {tr('Akun', 'Account')}</span>
 									<span class="arrow">→</span>
 								</span>
 								<span class="dev"><span class="phone new"></span><span class="note">{tr('HP baru', 'New phone')}</span></span>
@@ -99,7 +99,7 @@
 						{:else}
 							<pre class="code"><code><span class="k">localStorage</span>.setItem(
   <span class="s">'md:tracker'</span>, …)
-<span class="c">// {tr('tanpa server', 'no server')}</span></code></pre>
+<span class="c">// {tr('sinkron kalau masuk', 'synced if signed in')}</span></code></pre>
 						{/if}
 					</div>
 					<h3>{f.title}</h3>

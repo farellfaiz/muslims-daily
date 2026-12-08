@@ -29,8 +29,8 @@
 			shot: shot('tracker-sedekah'),
 			title: tr('Catatan sedekah', 'Charity log'),
 			text: tr(
-				'Cukup tandai sudah, nominalnya opsional. Totalnya terkumpul per bulan dan cuma tersimpan di HP kamu.',
-				'Just mark it done, the amount is optional. Totals add up per month and stay on your phone.'
+				'Cukup tandai sudah, nominalnya opsional. Totalnya terkumpul per bulan, cuma kamu yang bisa lihat.',
+				'Just mark it done, the amount is optional. Totals add up per month, and only you can see them.'
 			)
 		},
 		{
