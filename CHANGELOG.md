@@ -20,6 +20,15 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.7.1 (2026-12-08)
+
+### Diubah
+- Langkah **Simpan ke akun** di onboarding kini menampilkan contoh sinkron antara tablet dan HP.
+- Pilihan **Google** dan email di onboarding kini dua ubin kecil berdampingan.
+- **Nama panggilan** kini diisi langsung di sapaan langkah terakhir, dan terisi sendiri dari akun.
+- Di halaman **Akun**, form email baru muncul setelah tombol email diketuk.
+- Ubin **tema** di onboarding kini tanpa ikon, dan catatan lokasi tidak lagi tampil di onboarding.
+
 ## 2.7.0 (2026-12-08)
 
 ### Baru

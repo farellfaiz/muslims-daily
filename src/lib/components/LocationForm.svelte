@@ -49,6 +49,8 @@
 		const p = wilayahById(s.place)?.prov ?? '';
 		return s.place === 'jakarta' ? tr('Seluruh wilayah', 'Whole region') : p;
 	});
+	// hint: catatan privasi lokasi. Onboarding mematikannya (adzan belum mungkin menyala di sana; penjelasan lengkap ada di halaman Adzan).
+	let { hint = true }: { hint?: boolean } = $props();
 </script>
 
 <!-- lokasi terpilih: lambang daerahnya (skeleton selama dimuat), nama, dan provinsi -->
@@ -80,6 +82,7 @@
 		onchange={pickCity}
 	/>
 </div>
+{#if hint}
 <p class="hint">
 	<span class="hi" aria-hidden="true"><Icon name="device" size={15} /></span>
 	<span>
@@ -89,7 +92,7 @@
 		)}
 	</span>
 </p>
-
+{/if}
 <style>
 	.grow {
 		flex: 1;

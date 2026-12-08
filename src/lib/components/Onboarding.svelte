@@ -85,7 +85,6 @@
 	});
 	// Nama panggilan langsung tersimpan (dan ikut ke akun bila nanti masuk).
 	const setName = (v: string) => (profile.value = { ...profile.value, name: v.slice(0, 40) });
-	const hello = $derived(profile.value.name.trim().split(/\s+/)[0]);
 	let root = $state<HTMLDivElement>();
 	let body = $state<HTMLDivElement>();
 	// tepi area gulir: pudar atas/bawah hanya bila ada isi yang tersembunyi, pintu menyusut saat digulir
@@ -131,10 +130,10 @@
 	]);
 
 	// Tema di langkah sambutan: langsung berlaku, jadi sisa onboarding sudah tampil sesuai pilihan.
-	const THEMES: [ThemeMode, string, IconName][] = $derived([
-		['system', 'Device', 'device'],
-		['light', tr('Terang', 'Light'), 'sun'],
-		['dark', tr('Gelap', 'Dark'), 'moon']
+	const THEMES: [ThemeMode, string][] = $derived([
+		['system', 'Device'],
+		['light', tr('Terang', 'Light')],
+		['dark', tr('Gelap', 'Dark')]
 	]);
 
 	const themeNow = $derived(THEMES.find((t) => t[0] === theme.value.mode) ?? THEMES[0]);
@@ -156,9 +155,14 @@
 		if (draft.tracked.length) ibadahPrefs.value = { ...draft, setup: true };
 		else if (ibadahPrefs.value.setup) ibadahPrefs.value = { ...ibadahPrefs.value, tracked: [], setup: false };
 	}
+	// Versi tanpa fitur akun melewati langkah akun.
+	const skip = (n: number) => n === ACCOUNT_STEP && !accountAvailable();
 	function goNext() {
 		if (step === IBADAH_STEP) saveIbadah();
-		step++;
+		step += skip(step + 1) ? 2 : 1;
+	}
+	function goBack() {
+		step -= skip(step - 1) ? 2 : 1;
 	}
 	const kept = $derived(ibadahPrefs.value.setup ? IBADAH.filter((k) => ibadahPrefs.value.tracked.includes(k)) : []);
 
@@ -229,7 +233,7 @@
 
 		<div class="bar">
 			{#if step > 0}
-				<button class="back press" aria-label={tr('Sebelumnya', 'Previous')} onclick={() => step--}><Icon name="back" size={18} /></button>
+				<button class="back press" aria-label={tr('Sebelumnya', 'Previous')} onclick={goBack}><Icon name="back" size={18} /></button>
 			{:else}
 				<span></span>
 			{/if}
@@ -277,7 +281,7 @@
 									{#key themeNow[0]}<span class="sw" in:fly={{ y: 10, duration: 260 }} out:fade={{ duration: 120 }}><ThemeArt mode={themeNow[0]} /></span>{/key}
 								</span>
 								<span class="lt">
-									<span class="st">{#key themeNow[0]}<b in:fly={{ y: 8, duration: 240 }} out:fade={{ duration: 100 }}><Icon name={themeNow[2]} size={13} />{themeNow[1]}</b>{/key}</span>
+									<span class="st">{#key themeNow[0]}<b in:fly={{ y: 8, duration: 240 }} out:fade={{ duration: 100 }}>{themeNow[1]}</b>{/key}</span>
 									<small>{tr('Tema', 'Theme')}</small>
 								</span>
 								<span class="pips" aria-hidden="true">{#each THEMES as t (t[0])}<i class:on={t[0] === themeNow[0]}></i>{/each}</span>
@@ -336,46 +340,58 @@
 					{:else if step === LOCATION_STEP}
 						<h1 class="disp">{tr('Kamu di mana?', 'Where are you?')}</h1>
 						<p class="lead">{tr('Jadwal salat dan arah kiblat dihitung dari sini.', 'Prayer times and the qibla are calculated from here.')}</p>
-						<LocationForm />
+						<LocationForm hint={false} />
 					{:else if step === ACCOUNT_STEP}
-						<h1 class="disp">{tr('Kenalan dulu, yuk', "Let's get acquainted")}</h1>
-						<label class="nick">
-							<span class="label">{tr('Mau dipanggil siapa?', 'What should we call you?')}</span>
-							<input
-								value={profile.value.name}
-								oninput={(e) => setName(e.currentTarget.value)}
-								autocomplete="nickname"
-								autocapitalize="words"
-								maxlength="40"
-								placeholder={tr('Nama panggilan', 'Your name')}
-							/>
-						</label>
-						{#if accountAvailable()}
-							<div class="acc">
-								<h2>{tr('Simpan ke akun', 'Save to an account')}</h2>
-								<p class="lead">
-									{tr(
-										'Biar catatan dan pengaturanmu ikut ke HP lain, tablet, atau laptop. Boleh dilewati.',
-										'So your logs and settings follow you to another phone, tablet, or laptop. You can skip this.'
-									)}
-								</p>
-								{#if signedIn && akun.value.user}
-									<div class="in" in:fly={{ y: 8, duration: 260 }}>
-										<span class="inck"><Icon name="check" size={14} stroke={2.6} /></span>
-										<span>
-											<b>{tr('Sudah masuk', 'Signed in')}</b>
-											<small>{akun.value.user.email}</small>
-										</span>
-									</div>
-								{:else}
-									<AuthForm back="/" askName={false} bind:busy={authBusy} bind:error={authError} />
-								{/if}
+						<h1 class="disp">{tr('Simpan ke akun', 'Save to an account')}</h1>
+						<p class="lead">{tr('Ganti-ganti tablet, HP, atau laptop? Catatanmu ikut ke mana pun kamu masuk.', 'Switching between tablet, phone, and laptop? Your logs follow wherever you sign in.')}</p>
+						<!-- pratinjau: centang Maghrib di tablet, titik menyeberang, lalu centang yang sama muncul di HP -->
+						<div class="syn">
+							<svg viewBox="0 0 300 144" aria-hidden="true">
+								<path class="sy-arc" d="M138 30Q170 -2 204 22" />
+								<circle class="sy-trav" r="3.6" />
+								{#each [{ x: 18, y: 30, w: 136, h: 102, r: 12, cx: 40, gap: 23, cy: 76, cr: 8, fs: 9 }, { x: 204, y: 14, w: 80, h: 122, r: 15, cx: 218, gap: 13, cy: 70, cr: 5.4, fs: 8 }] as d, j (j)}
+									<rect class="sy-dev" x={d.x} y={d.y} width={d.w} height={d.h} rx={d.r} />
+									<text class="sy-th" x={d.x + 12} y={d.y + 24} font-size={d.fs}>{tr('Hari ini', 'Today')}</text>
+									{#each ['S', 'D', 'A', 'M', 'I'] as l, i (l)}
+										<circle class="sy-dot" class:done={i < 3} class:fa={i === 3 && !j} class:fb={i === 3 && j} cx={d.cx + i * d.gap} cy={d.cy} r={d.cr} />
+										<text class="sy-l" x={d.cx + i * d.gap} y={d.cy + d.cr + 11}>{l}</text>
+									{/each}
+									<rect class="sy-bar" x={d.x + 12} y={d.y + d.h - 16} width={d.w - 24} height="4" rx="2" />
+									<rect class="sy-bar on" class:fa={!j} class:fb={!!j} x={d.x + 12} y={d.y + d.h - 16} width={d.w - 24} height="4" rx="2" />
+								{/each}
+							</svg>
+						</div>
+						{#if signedIn && akun.value.user}
+							<div class="in" in:fly={{ y: 8, duration: 260 }}>
+								<span class="inck"><Icon name="check" size={14} stroke={2.6} /></span>
+								<span>
+									<b>{tr('Sudah masuk', 'Signed in')}</b>
+									<small>{akun.value.user.email}</small>
+								</span>
 							</div>
+						{:else}
+							<div class="auth"><AuthForm back="/" rows bind:busy={authBusy} bind:error={authError} /></div>
+							<p class="note">{tr('Boleh dilewati. Bisa masuk kapan saja di Lainnya > Akun.', 'Optional. You can sign in anytime from More > Account.')}</p>
 						{/if}
 					{:else}
 						<div class="done">
-							<h1 class="disp">{hello ? tr(`Hi, ${hello}`, `Hi, ${hello}`) : tr('Sudah siap', "You're all set")}</h1>
-							{#if hello}<p class="ready">{tr('Semuanya sudah siap.', "You're all set.")}</p>{/if}
+							<!-- sapaan sekaligus kolom nama; lebarnya mengikuti isi lewat salinan teks tak terlihat -->
+							<h1 class="disp hin">
+								Hi, <label class="nm">
+									<span class="nmw" aria-hidden="true">{profile.value.name || tr('nama kamu', 'your name')}</span>
+									<input
+										value={profile.value.name}
+										oninput={(e) => setName(e.currentTarget.value)}
+										autocomplete="nickname"
+										autocapitalize="words"
+										maxlength="40"
+										aria-label={tr('Nama panggilan', 'Your name')}
+										placeholder={tr('nama kamu', 'your name')}
+										size="1"
+									/>
+								</label>
+							</h1>
+							<p class="ready">{tr('Semuanya sudah siap.', "You're all set.")}</p>
 							{#if next}
 								<div class="np">
 									<span class="label">{tr('Salat berikutnya', 'Next prayer')}</span>
@@ -991,53 +1007,222 @@
 		color: var(--ink2);
 	}
 
-	/* langkah akun: nama panggilan, lalu masuk (opsional) */
-	.nick {
-		display: grid;
-		gap: 8px;
-		margin-top: 14px;
+	/* nama di sapaan langkah terakhir: input selebar isinya, garis putus-putus tipis */
+	.hin {
+		white-space: nowrap;
 	}
-	.nick input {
-		width: 100%;
-		min-height: 52px;
-		padding: 0 16px;
-		border-radius: 14px;
-		border: 1.5px solid transparent;
-		background: var(--sunk);
-		color: var(--ink);
+	.nm {
+		display: inline-grid;
+		grid-template-columns: minmax(0, auto);
+		max-width: calc(100% - 2.2em);
+		vertical-align: baseline;
+	}
+	.nmw,
+	.nm input {
+		grid-area: 1 / 1;
+		min-width: 2ch;
+		padding: 0 2px;
 		font: inherit;
-		font-family: var(--f-disp);
-		font-size: 20px;
-		transition:
-			border-color 0.2s,
-			background 0.2s,
-			box-shadow 0.2s;
+		line-height: inherit;
+		letter-spacing: inherit;
+		white-space: pre;
 	}
-	.nick input::placeholder {
+	.nmw {
+		visibility: hidden;
+		overflow: hidden;
+	}
+	.nm input {
+		width: 100%;
+		min-width: 0;
+		border: 0;
+		border-bottom: 1.5px dashed color-mix(in srgb, var(--navy) 35%, transparent);
+		background: none;
+		color: inherit;
+		text-align: center;
+		transition: border-color 0.2s;
+	}
+	.nm input::placeholder {
 		color: var(--ink3);
-		font-family: var(--f-body);
-		font-size: 16px;
 	}
-	.nick input:focus {
+	.nm input:focus {
 		outline: none;
-		border-color: var(--navy);
-		background: var(--card);
-		box-shadow: 0 0 0 4px var(--navy-soft);
+		border-bottom: 1.5px solid var(--navy);
 	}
-	.acc {
-		margin-top: 22px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
+	/* panggung pratinjau sinkron: senada dengan pratinjau mushaf di langkah Al-Qur'an */
+	.syn {
+		margin-top: 14px;
+		padding: 12px 10px 8px;
+		border-radius: var(--r-md);
+		background:
+			radial-gradient(70% 60% at 58% 0%, rgb(237 160 125 / 0.2), transparent 70%),
+			linear-gradient(180deg, color-mix(in srgb, var(--sky) 45%, var(--card)) 0%, var(--paper) 80%);
+		border: 1px solid var(--line);
+		box-shadow: var(--shadow);
 	}
-	.acc h2 {
+	.syn svg {
+		display: block;
+		width: 100%;
+		max-width: 340px;
+		height: auto;
+		margin: 0 auto;
+		overflow: visible;
+	}
+	.sy-dev {
+		fill: var(--card);
+		stroke: var(--line-strong);
+		stroke-width: 1.4;
+	}
+	.sy-th {
+		fill: var(--ink);
 		font-family: var(--f-disp);
-		font-size: 19px;
-		font-weight: 500;
 	}
-	.acc .lead {
-		margin: 4px 0 14px;
+	.sy-l {
+		fill: var(--ink3);
+		font-size: 7px;
+		font-weight: 700;
+		text-anchor: middle;
+	}
+	.sy-dot {
+		fill: var(--card);
+		stroke: var(--line-strong);
+		stroke-width: 1.3;
+	}
+	.sy-dot.done,
+	.sy-dot.fa,
+	.sy-dot.fb {
+		fill: var(--teal);
+		stroke: var(--teal);
+	}
+	.sy-bar {
+		fill: var(--sunk);
+	}
+	.sy-bar.on {
+		fill: var(--teal);
+		transform-box: fill-box;
+		transform: scaleX(0.6);
+	}
+	.sy-arc {
+		fill: none;
+		stroke: var(--navy);
+		stroke-opacity: 0.4;
+		stroke-width: 1.5;
+		stroke-dasharray: 2 5;
+		stroke-linecap: round;
+	}
+	.sy-trav {
+		fill: var(--peach-sun);
+		stroke: var(--card);
+		stroke-width: 1.4;
+		offset-path: path('M138 30Q170 -2 204 22');
+		offset-rotate: 0deg;
+		animation: sy-strav 4.4s var(--ease) infinite;
+	}
+	.sy-dot.fa {
+		animation: sy-fa 4.4s var(--ease) infinite;
+	}
+	.sy-dot.fb {
+		animation: sy-fb 4.4s var(--ease) infinite;
+	}
+	.sy-bar.on.fa {
+		animation: sy-bar-a 4.4s var(--ease) infinite;
+	}
+	.sy-bar.on.fb {
+		animation: sy-bar-b 4.4s var(--ease) infinite;
+	}
+	@keyframes sy-strav {
+		0%,
+		22% {
+			offset-distance: 0%;
+			opacity: 0;
+		}
+		28% {
+			opacity: 1;
+		}
+		50% {
+			offset-distance: 100%;
+			opacity: 1;
+		}
+		56%,
+		100% {
+			offset-distance: 100%;
+			opacity: 0;
+		}
+	}
+	@keyframes sy-fa {
+		0%,
+		8% {
+			fill: var(--card);
+			stroke: var(--line-strong);
+		}
+		16%,
+		92% {
+			fill: var(--teal);
+			stroke: var(--teal);
+		}
+		100% {
+			fill: var(--card);
+			stroke: var(--line-strong);
+		}
+	}
+	@keyframes sy-fb {
+		0%,
+		50% {
+			fill: var(--card);
+			stroke: var(--line-strong);
+		}
+		58%,
+		92% {
+			fill: var(--teal);
+			stroke: var(--teal);
+		}
+		100% {
+			fill: var(--card);
+			stroke: var(--line-strong);
+		}
+	}
+	@keyframes sy-bar-a {
+		0%,
+		8% {
+			transform: scaleX(0.6);
+		}
+		16%,
+		92% {
+			transform: scaleX(0.8);
+		}
+		100% {
+			transform: scaleX(0.6);
+		}
+	}
+	@keyframes sy-bar-b {
+		0%,
+		50% {
+			transform: scaleX(0.6);
+		}
+		58%,
+		92% {
+			transform: scaleX(0.8);
+		}
+		100% {
+			transform: scaleX(0.6);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sy-trav,
+		.sy-dot.fa,
+		.sy-dot.fb,
+		.sy-bar.on.fa,
+		.sy-bar.on.fb {
+			animation: none;
+		}
+		.sy-trav {
+			opacity: 0;
+		}
+	}
+	.auth {
+		margin-top: 12px;
 	}
 	.in {
+		margin-top: 12px;
 		display: flex;
 		align-items: center;
 		gap: 12px;

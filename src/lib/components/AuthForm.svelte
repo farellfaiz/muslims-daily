@@ -8,22 +8,28 @@
 
 	/**
 	 * Masuk atau daftar: tombol Google, lalu email dan password. Dipakai di Lainnya > Akun dan di onboarding.
-	 * back: halaman tujuan sepulang dari Google. askName: tampilkan kolom nama panggilan saat daftar
-	 * (onboarding sudah menanyakannya sendiri). Nama disimpan di `profile`, ikut sinkron.
+	 * back: halaman tujuan sepulang dari Google. askName: tampilkan kolom nama panggilan saat daftar; namanya
+	 * disimpan di `profile` (ikut sinkron) dan jadi sapaan di langkah terakhir onboarding.
+	 * rows: Google dan email berupa dua ubin kecil berdampingan, untuk onboarding.
 	 */
 	let {
 		back = '/lainnya/akun',
 		askName = true,
+		rows = false,
 		busy = $bindable(false),
 		error = $bindable(''),
 		ondone
-	}: { back?: '/lainnya/akun' | '/'; askName?: boolean; busy?: boolean; error?: string; ondone?: () => void } = $props();
+	}: { back?: '/lainnya/akun' | '/'; askName?: boolean; rows?: boolean; busy?: boolean; error?: string; ondone?: () => void } = $props();
 
 	let mode = $state<'login' | 'daftar'>('login');
 	let email = $state('');
 	let password = $state('');
 	let name = $state(profile.value.name);
 	let showPass = $state(false);
+	// Form email baru muncul setelah tombolnya diketuk, supaya pilihan awal cukup dua tombol sejajar.
+	let showEmail = $state(false);
+	// Di onboarding form muncul di bawah layar: geser pelan supaya kelihatan.
+	const reveal = (n: HTMLElement) => void requestAnimationFrame(() => n.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }));
 	const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	async function submit(e: SubmitEvent) {
@@ -47,17 +53,34 @@
 	}
 </script>
 
-<button class="google press" disabled={busy} onclick={() => ((busy = true), location.assign(googleUrl(back)))}>
-	<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
-		<path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" />
-		<path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z" />
-		<path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
-		<path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
-	</svg>
-	<span>{tr('Lanjut dengan Google', 'Continue with Google')}</span>
-</button>
-
-<div class="or"><span>{tr('atau pakai email', 'or use email')}</span></div>
+{#snippet gIcon()}<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"> <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" /> <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z" /> <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" /> <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" /> </svg>{/snippet}
+{#snippet mIcon()}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4.5 7.5l7.5 5.5 7.5-5.5" /></svg>{/snippet}
+{#if rows}
+	<div class="rows">
+		<button class="item press" disabled={busy} onclick={() => ((busy = true), location.assign(googleUrl(back)))}>
+			<span class="door">{@render gIcon()}</span>
+			<span class="tx"><span class="n">Google</span><span class="d">{tr('Tanpa password', 'No password')}</span></span>
+		</button>
+		<button class="item press" class:on={showEmail} aria-expanded={showEmail} disabled={busy} onclick={() => (showEmail = !showEmail)}>
+			<span class="door">{@render mIcon()}</span>
+			<span class="tx"><span class="n">Email</span><span class="d">{tr('Pakai password', 'With a password')}</span></span>
+		</button>
+	</div>
+{:else}
+	<div class="opts">
+		<button class="google press" disabled={busy} onclick={() => ((busy = true), location.assign(googleUrl(back)))}>
+			{@render gIcon()}<span>{tr('Lanjut dengan Google', 'Continue with Google')}</span>
+		</button>
+		{#if !showEmail}
+			<button class="google press" disabled={busy} onclick={() => (showEmail = true)}>
+				{@render mIcon()}<span>{tr('Lanjut dengan email', 'Continue with email')}</span>
+			</button>
+		{/if}
+	</div>
+{/if}
+{#if showEmail}
+<div class="reveal" {@attach reveal}>
+{#if !rows}<div class="or"><span>{tr('atau pakai email', 'or use email')}</span></div>{/if}
 
 <div class="seg" role="tablist" style:--i={mode === 'login' ? 0 : 1}>
 	<span class="thumb" aria-hidden="true"></span>
@@ -118,6 +141,8 @@
 		{#if !busy}<Icon name="arrowR" size={17} stroke={2.2} />{/if}
 	</button>
 </form>
+</div>
+{/if}
 
 <style>
 	.google {
@@ -140,6 +165,112 @@
 	}
 	.google:disabled {
 		opacity: 0.6;
+	}
+	.opts {
+		display: grid;
+		gap: 10px;
+	}
+	/* baris seperti daftar ibadah di onboarding: pintu lengkung kecil, nama, keterangan */
+	/* dua ubin berdampingan, seperti pilihan tampilan Al-Qur'an di onboarding */
+	.rows {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+	.rows + .reveal {
+		margin-top: 14px;
+	}
+	.item {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 10px;
+		border-radius: 14px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		box-shadow: var(--shadow);
+		color: var(--ink);
+		text-align: left;
+		transition:
+			border-color 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			background 0.25s var(--ease);
+	}
+	.item.on {
+		background: color-mix(in srgb, var(--navy-soft) 60%, var(--card));
+		border-color: transparent;
+		box-shadow: inset 0 0 0 1.5px var(--navy);
+	}
+	.item:disabled {
+		opacity: 0.6;
+	}
+	.door {
+		position: relative;
+		width: 34px;
+		height: 40px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		padding-top: 5px;
+		border-radius: 999px 999px 9px 9px;
+		background: linear-gradient(180deg, var(--card) -30%, var(--navy-soft) 85%);
+		border: 1px solid var(--line);
+		color: var(--navy);
+	}
+	.door :global(svg) {
+		width: 17px;
+		height: 17px;
+	}
+	.tx {
+		min-width: 0;
+		display: grid;
+	}
+	.door::after {
+		content: '';
+		position: absolute;
+		inset: 3px;
+		border-radius: inherit;
+		border: 1px solid currentColor;
+		opacity: 0.16;
+	}
+	.door .ic {
+		stroke: var(--navy);
+	}
+	.n {
+		font-weight: 700;
+		font-size: 14.5px;
+	}
+	.d {
+		font-size: 12px;
+		line-height: 1.35;
+		color: var(--ink2);
+	}
+	.opts {
+		display: grid;
+		gap: 10px;
+	}
+	.ic {
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: var(--ink2);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.reveal {
+		animation: reveal 0.28s var(--ease) both;
+	}
+	@keyframes reveal {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.reveal {
+			animation: none;
+		}
 	}
 	.or {
 		display: flex;

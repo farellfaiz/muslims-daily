@@ -83,8 +83,10 @@ function begin(s: Session) {
 	akun.value = { token: s.token, user: s.user };
 	meta.value = { revs: {}, fresh: true, at: 0, since: 0 };
 	setDirty([...SYNC_KEYS]);
-	// nama panggilan belum diisi: pakai nama depan dari akun (mis. dari Google)
-	if (!profile.value.name.trim() && s.user.name) profile.apply({ ...profile.value, name: s.user.name.split(' ')[0] });
+	// Nama panggilan belum diisi: pakai nama dari akun. Dari Google cuma nama depannya; nama yang diisi saat
+	// daftar dengan email sudah berupa nama panggilan, jadi dipakai utuh.
+	const n = s.user.name.trim();
+	if (!profile.value.name.trim() && n) profile.apply({ ...profile.value, name: s.user.google ? n.split(/\s+/)[0] : n });
 	syncTrack.on = true;
 	startSync();
 	return syncNow();
