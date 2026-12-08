@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Muslims Daily, ikon sekarang (satu warna)</title>
+  <g id="symbol" transform="translate(0 -2) scale(2.56) translate(50 51) scale(1.1) translate(-50 -51)">
+    <path fill="#000000" fill-rule="evenodd" d="M26 80 Q23 80 23 77 V52 C23 40 33 34 41 30 C46 27.5 49 25 50 22 C51 25 54 27.5 59 30 C67 34 76.5 40 76.5 52 V77 Q76.5 80 73.5 80 Z M30.5 80 V54 C30.5 46 38 41.5 44 38.5 C47 37 49 36 50 34.5 C51 36 53 37 56 38.5 C62 41.5 69 46 69 54 V80 Z"/>
+    <circle cx="49.6" cy="64.5" r="13.3" fill="#000000"/>
+    <path d="M30.5 80 V74 C40 67 54 63.5 69 64.5 V80 Z" fill="#000000"/>
+  </g>
+</svg>

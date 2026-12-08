@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Muslims Daily, konsep A: busur hari</title>
+  <g id="symbol" fill="#000000" transform="translate(0 -10)">
+    <circle cx="40" cy="170" r="20"/>
+    <circle cx="65.8" cy="107.8" r="20"/>
+    <circle cx="128" cy="82" r="30"/>
+    <circle cx="190.2" cy="107.8" r="20"/>
+    <circle cx="216" cy="170" r="20"/>
+    <rect x="20" y="198" width="216" height="24" rx="12"/>
+  </g>
+</svg>

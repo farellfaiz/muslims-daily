@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Muslims Daily, konsep A: busur hari</title>
+  <defs>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#ffffff"/>
+      <circle cx="187.4" cy="116.6" r="40" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="symbol" fill="#000000">
+    <path mask="url(#gap)" d="M32 176 A96 96 0 0 1 224 176 H196 A68 68 0 0 0 60 176 Z"/>
+    <circle cx="187.4" cy="116.6" r="28"/>
+    <rect x="16" y="188" width="224" height="20" rx="10"/>
+  </g>
+</svg>

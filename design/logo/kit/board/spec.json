@@ -1,0 +1,34 @@
+{
+  "brand": "Muslims Daily",
+  "tagline": "Your daily Muslim companion",
+  "brief": "PWA open source pendamping ibadah harian: jadwal dan catatan salat, doa, dzikir, Al-Qur'an, kiblat. Untuk muslim yang ingin mulai memperbaiki ibadah. Logo harus tenang, elegan, akrab, dan tetap terbaca di 16 px.",
+  "adjectives": ["tenang", "elegan", "akrab", "berirama harian"],
+  "criteria": "Terbaca di 16 px dalam satu warna, menjaga ekuitas pintu bawang navy dan matahari peach, tidak jatuh ke klise bulan sabit.",
+  "industry": "consumer-app",
+  "nav": ["Jadwal", "Doa", "Al-Qur'an"],
+  "brand_color": "#33506F",
+  "greyscale": false,
+  "final": true,
+  "designer": "Muslims Daily",
+  "deck_title": "Muslims Daily — logo final",
+  "concepts": [
+    {
+      "name": "Pintu fajar",
+      "symbol": "../master/md-symbol-color.svg",
+      "lockup": "../master/md-horizontal-color.svg",
+      "stacked": "../master/md-stacked-color.svg",
+      "symbol_on_tile": "../master/md-symbol-reversed-color.svg",
+      "stacked_on_tile": "../master/md-stacked-reversed-color.svg",
+      "symbol_on_dark": "../master/md-symbol-reversed-color.svg",
+      "lockup_on_dark": "../master/md-horizontal-reversed-color.svg",
+      "stacked_on_dark": "../master/md-stacked-reversed-color.svg",
+      "idea": "Pintu bawang yang menyimpan fajar di kakinya: setiap hari dimulai dari pintu ibadah.",
+      "rationale": [
+        "Evolusi dari ikon lama: siluet pintu dan matahari peach tetap dikenali",
+        "Satu bentuk padat dengan satu lubang, terbaca di 16 px dan dalam satu warna",
+        "Fajar sebagai ruang negatif, bukan gambar tambahan"
+      ]
+    }
+  ],
+  "recommendation": "Pakai simbol untuk ikon app dan favicon, lockup horizontal untuk header dan README, lockup bertumpuk untuk format persegi."
+}
