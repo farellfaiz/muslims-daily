@@ -8,6 +8,7 @@
 	import { tandaAyat } from '#lib/state/baca.svelte.ts';
 	import { toggleTanda } from '#lib/baca.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
+	import { suratArti } from '#lib/trData.ts';
 
 	const place = (t: Surat['tempat']) => tr(t, TEMPAT_EN[t]);
 
@@ -38,7 +39,7 @@
 		name="description"
 		content={tr(
 			"Al-Qur'an 114 surat dengan terjemahan Kemenag, transliterasi, dan arti per kata. Bisa dibaca tanpa internet.",
-			'All 114 surahs of the Quran with Indonesian translation (Kemenag), transliteration, and word-by-word meanings. Works offline.'
+			'All 114 surahs of the Quran with English translation (Saheeh International), transliteration, and word-by-word meanings. Works offline.'
 		)}
 	/>
 </svelte:head>
@@ -139,7 +140,7 @@
 				<StarNum n={s.n} />
 				<span class="grow">
 					<span class="rt">{s.nama}</span>
-					<span class="rs">{s.arti} · <span class="num">{s.ayat}</span> {tr('ayat', 'verses')} · {place(s.tempat)}</span>
+					<span class="rs">{suratArti(s)} · <span class="num">{s.ayat}</span> {tr('ayat', 'verses')} · {place(s.tempat)}</span>
 				</span>
 				<span class="ar" lang="ar">{s.arab}</span>
 			</a>
@@ -152,7 +153,7 @@
 <p class="credit">
 	{tr(
 		'Teks Utsmani dan arti per kata dari quran.com. Terjemahan ayat dari Kementerian Agama RI.',
-		'Uthmani text and word-by-word meanings from quran.com. Verse translations from the Indonesian Ministry of Religious Affairs.'
+		'Uthmani text and word-by-word meanings from quran.com. English verse translation: Saheeh International, via quran.com.'
 	)}
 </p>
 

@@ -15,6 +15,7 @@
 	import { addVerse, hasTanda, toggleTanda, vkey } from '#lib/baca.ts';
 	import { dateKey } from '#lib/date.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
+	import { ayatTr, suratArti } from '#lib/trData.ts';
 
 	let { data } = $props();
 
@@ -162,7 +163,7 @@
 	}
 	async function copyAyat(i: number) {
 		menuFor = null;
-		const text = `${texts[i]}\n\n${ayat[i].t}\n\n(QS. ${s.nama}: ${i + 1})`;
+		const text = `${texts[i]}\n\n${ayatTr(ayat[i])}\n\n(QS. ${s.nama}: ${i + 1})`;
 		try {
 			await navigator.clipboard.writeText(text);
 			toast.say(tr('Ayat disalin', 'Verse copied'));
@@ -265,7 +266,7 @@
 			<div class="arab" lang="ar">سورة {s.arab}</div>
 		</div>
 		<h1 class="disp">{s.nama}</h1>
-		<div class="meta">{s.arti} · {tr(s.tempat, TEMPAT_EN[s.tempat])} · Juz <span class="num">{firstJuz}{lastJuz !== firstJuz ? `–${lastJuz}` : ''}</span></div>
+		<div class="meta">{suratArti(s)} · {tr(s.tempat, TEMPAT_EN[s.tempat])} · Juz <span class="num">{firstJuz}{lastJuz !== firstJuz ? `–${lastJuz}` : ''}</span></div>
 		<span class="sr-only">{tr(`Surat ke-${s.n}, ${s.ayat} ayat`, `Surah ${s.n}, ${s.ayat} verses`)}</span>
 	</header>
 {/snippet}
@@ -360,7 +361,7 @@
 					</p>
 					{#if opt.lat}<p class="lat">{latins[i]}</p>{/if}
 				{/if}
-				{#if opt.tr}<p class="tr">{v.t}</p>{/if}
+				{#if opt.tr}<p class="tr">{ayatTr(v)}</p>{/if}
 			</article>
 		{/each}
 	</section>

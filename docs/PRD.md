@@ -129,7 +129,7 @@ Legenda: **Selesai** = sudah ada di `main`. **Nanti** = belum dikerjakan.
 ### 4.12 Bahasa (Selesai)
 - Antarmuka Indonesia (bawaan) atau English, dipilih di Lainnya > Tampilan dan langsung berganti tanpa muat ulang.
 - Teks ditulis berpasangan di tempatnya: `tr('Jadwal salat', 'Prayer times')` (`src/lib/i18n.svelte.ts`). Nama salat dalam bahasa Inggris: Fajr, Dhuhr, Asr, Maghrib, Isha.
-- **Isi doa, dzikir, dan terjemahan Al-Qur'an tetap berbahasa Indonesia** karena sumbernya berbahasa Indonesia; ini disebutkan di bawah pilihan bahasa.
+- **Terjemahan ikut bahasa terpilih.** Al-Qur'an: Kemenag (Indonesia) atau Saheeh International (Inggris), arti per kata Inggris dari quran.com. Dzikir pagi petang dan dzikir setelah salat: Hisnul Muslim edisi Inggris (hisnmuslim.com) dan Saheeh International untuk ayat. Doa NU Online, doa buku Kemenag, dan Wirdul Lathif belum punya terjemahan Inggris terbuka, jadi diterjemahkan Muslims Daily dari teks Arab dan terjemahan Indonesianya (`src/lib/data/doa-en.json`, `wirdul-en.json`, `dzikir-en.json`) dan ditulis jujur di kredit. Keterangan sumber dan subtitle kartu doa tetap bahasa Indonesia.
 - Halaman diprerender dalam bahasa Indonesia; pengguna bahasa Inggris melihat teks Inggris begitu aplikasi hidup di browser.
 
 ### 4.13 Mode gelap (Selesai)
@@ -212,7 +212,7 @@ Keputusan yang pernah dibahas, termasuk yang ditolak, supaya tidak diulang.
 | Selisih jadwal dengan masjid setempat | Kepercayaan pengguna turun | Pilihan metode dan mazhab, plus koreksi manual per salat |
 | Kompas HP tidak akurat | Arah salat keliru | Derajat dan arah mata angin selalu tampil; panduan kalibrasi |
 | Versi lama tersimpan service worker | Pengguna melihat versi lama sekali | Pembaruan otomatis; muat ulang berikutnya sudah versi baru |
-| Antarmuka Inggris, isi Indonesia | Pengguna asing tidak memahami terjemahan | Dijelaskan di bawah pilihan bahasa; terjemahan Inggris butuh sumber terbuka |
+| Terjemahan Inggris doa disusun sendiri | Ada salah tafsir kecil | Diterjemahkan dari teks Arab, ayat utuh memakai Saheeh International, kredit jujur; koreksi lewat issue |
 
 ## 10. Roadmap
 
@@ -222,7 +222,7 @@ Keputusan yang pernah dibahas, termasuk yang ditolak, supaya tidak diulang.
 3. Verifikasi konten doa dan dzikir oleh orang yang paham.
 
 **Fitur**
-- Terjemahan Inggris untuk ayat (mis. dari quran.com) dan doa, bila ada sumber terbuka.
+- Cek ulang terjemahan Inggris doa oleh orang yang paham.
 - Pengingat dzikir pagi dan petang (bersama notifikasi adzan).
 - Riwayat dzikir di tracker.
 - Hapus doa dari koleksi langsung di daftar koleksi.

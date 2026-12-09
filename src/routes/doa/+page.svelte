@@ -7,6 +7,7 @@
 	import { countUp } from '#lib/countUp.ts';
 	import { doaPrefs } from '#lib/state/app.svelte.ts';
 	import { isEn, tr } from '#lib/i18n.svelte.ts';
+	import { catShort } from '#lib/trData.ts';
 
 	let { data } = $props();
 	const favCount = $derived(doaPrefs.value.favs.length);
@@ -138,7 +139,7 @@
 				<span class="cico"><CatIcon slug={c.slug} /></span>
 				<span class="cs num">{duas(c.count)}</span>
 			</span>
-			<span class="ct">{#each lines(c.short) as p, j}{#if j}{' '}{/if}<span class="tw">{p}</span>{/each}</span>
+			<span class="ct">{#each lines(catShort(c)) as p, j}{#if j}{' '}{/if}<span class="tw">{p}</span>{/each}</span>
 			{#if NOTE[c.slug]}<span class="cn">{tr(...NOTE[c.slug])}</span>{/if}
 			<CatMark slug={c.slug} alt={i % 4 === 1 || i % 4 === 2} />
 		</a>

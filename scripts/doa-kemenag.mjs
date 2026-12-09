@@ -52,6 +52,7 @@ function quranPart(p) {
 	const arabic = [];
 	const latin = [];
 	const tr = [];
+	const trEn = [];
 	for (let a = a1; a <= a2; a++) {
 		const ayat = s.ayat[a - 1];
 		if (!ayat) throw new Error(`${p.quran}: ayat ${a} tidak ada`);
@@ -67,9 +68,16 @@ function quranPart(p) {
 		// latin per kata quran.com diubah ke gaya NU Online supaya seragam dengan doa lain
 		latin.push(toNuLatin(words.map((w) => [w[0], w[1]]), to === ayat.w.length));
 		tr.push(ayat.t);
+		trEn.push(ayat.e);
 	}
 	if (partial && !p.translation) throw new Error(`${p.quran}: potongan ayat wajib punya translation`);
-	return { arabic: arabic.join(' '), latin: cap(latin.join(' ')), translation: quote(p.translation ?? tr.join(' ')) };
+	return {
+		arabic: arabic.join(' '),
+		latin: cap(latin.join(' ')),
+		translation: quote(p.translation ?? tr.join(' ')),
+		// Saheeh International untuk ayat utuh; potongan ayat diterjemahkan di src/lib/data/doa-en.json
+		...(partial ? {} : { translationEn: quote(trEn.join(' ')) })
+	};
 }
 
 const slugify = (s) =>

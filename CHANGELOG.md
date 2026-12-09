@@ -20,6 +20,17 @@ Setiap commit yang mengubah aplikasi:
 
 Commit yang hanya menyentuh dokumen, landing page, atau skrip tidak wajib menaikkan versi aplikasi, cukup dicatat bila penting.
 
+## 2.8.0 (2026-12-09)
+
+### Baru
+- **Terjemahan Inggris** untuk Al-Qur'an, doa, dan dzikir: saat bahasa English dipilih, terjemahan ikut berganti, bukan cuma menunya.
+- Al-Qur'an memakai terjemahan **Saheeh International**, lengkap dengan arti per kata dan arti nama surat dalam bahasa Inggris.
+- Dzikir pagi petang dan setelah salat memakai **Hisnul Muslim edisi Inggris**.
+- **Judul doa** dan nama kategori juga tampil dalam bahasa Inggris.
+
+### Diubah
+- Doa dan Wirdul Lathif yang belum punya terjemahan Inggris terbuka kini **diterjemahkan Muslims Daily** dari teks Arabnya, dan ini disebutkan di kredit.
+
 ## 2.7.1 (2026-12-08)
 
 ### Diubah

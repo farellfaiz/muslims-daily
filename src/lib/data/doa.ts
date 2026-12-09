@@ -8,7 +8,12 @@
  * - doa-kemenag.json: dari buku "Kumpulan Doa Sehari-hari" Kemenag RI (2013), disusun dengan
  *   `node scripts/doa-kemenag.mjs`. Doa yang sudah ada di NU Online tidak dimasukkan.
  * Jangan sunting file JSON itu secara manual; perbaiki di sumbernya lalu jalankan ulang skripnya.
+ *
+ * Terjemahan Inggris (untuk antarmuka berbahasa Inggris) ada di doa-en.json: judul, subjudul, dan terjemahan
+ * per bacaan, disusun Muslims Daily karena belum ada terjemahan Inggris terbuka untuk doa-doa ini.
+ * Ayat utuh pada doa Kemenag memakai Saheeh International lewat data Al-Qur'an (translationEn di doa-kemenag.json).
  */
+
 
 export const SOURCES = {
 	nu: { name: 'NU Online', url: 'https://quran.nu.or.id/doa' },
@@ -23,7 +28,7 @@ export const SOURCES = {
 export type SourceKey = keyof typeof SOURCES;
 
 /** Satu bacaan doa, atau subjudul pemisah pada doa yang panjang. */
-export type Part = { arabic: string; latin: string; translation: string } | { heading: string };
+export type Part = { arabic: string; latin: string; translation: string; translationEn?: string } | { heading: string; headingEn?: string };
 export type Reading = Extract<Part, { arabic: string }>;
 
 export const isReading = (p: Part): p is Reading => 'arabic' in p;
@@ -34,6 +39,8 @@ export interface Category {
 	name: string;
 	/** nama tanpa awalan "Doa", mis. "Keseharian" */
 	short: string;
+	nameEn: string;
+	shortEn: string;
 	count: number;
 }
 
@@ -43,6 +50,8 @@ export interface DoaItem {
 	slug: string;
 	category: string;
 	title: string;
+	/** judul Inggris (doa-en.json) */
+	titleEn?: string;
 	/** jumlah bacaan (tanpa subjudul) */
 	readings: number;
 	words: number;
@@ -58,6 +67,7 @@ export interface Doa {
 	slug: string;
 	category: string;
 	title: string;
+	titleEn?: string;
 	parts: Part[];
 	/** keterangan sumber */
 	note: string;
@@ -78,10 +88,36 @@ export interface DailyDoa {
 	id: number;
 	href: string;
 	category: string;
+	categoryEn: string;
 	title: string;
+	titleEn?: string;
 	arabic: string;
 	translation: string;
+	translationEn?: string;
 }
+
+/** Nama kategori dalam bahasa Inggris: [lengkap, pendek]. */
+export const CATEGORY_EN: Record<string, [string, string]> = {
+	'doa-keseharian': ['Everyday Duas', 'Everyday'],
+	'doa-pagi-petang': ['Morning & Evening Duas', 'Morning & Evening'],
+	'doa-rezeki': ['Duas for Provision', 'Provision'],
+	'doa-tolak-bala': ['Duas for Protection', 'Protection'],
+	'doa-kesehatan': ['Duas for Health', 'Health'],
+	'doa-perjalanan': ['Travel Duas', 'Travel'],
+	'doa-ilmu': ['Duas for Knowledge', 'Knowledge'],
+	'doa-waktu-tertentu': ['Duas for Special Times', 'Special Times'],
+	'doa-kualitas-diri': ['Duas for Self-Improvement', 'Self-Improvement'],
+	'doa-ampunan': ['Duas for Forgiveness & Repentance', 'Forgiveness & Repentance'],
+	'doa-pernikahan-rumah-tangga': ['Duas for Marriage & Family', 'Marriage & Family'],
+	'doa-hamil-dan-persalinan': ['Duas for Pregnancy & Childbirth', 'Pregnancy & Childbirth'],
+	'doa-wudhu': ['Wudu Duas', 'Wudu'],
+	'doa-para-nabi-di-al-quran': ['Duas of the Prophets in the Quran', 'Prophets in the Quran'],
+	'doa-al-quran': ['Duas from the Quran', 'From the Quran'],
+	'doa-baca-al-quran': ['Duas for Reading the Quran', 'Reading the Quran'],
+	'doa-shalat': ['Salat Duas', 'Salat'],
+	'doa-haji-umrah': ['Hajj & Umrah Duas', 'Hajj & Umrah'],
+	'doa-kematian': ['Duas for the Deceased', 'Death & the Deceased']
+};
 
 export const doaHref = (d: { category: string; slug: string }) => `/doa/${d.category}/${d.slug}`;
 

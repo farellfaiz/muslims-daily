@@ -7,8 +7,8 @@
  * bacaan dari hadis masih draf yang perlu dicek orang yang paham (src: 'draf').
  */
 
-/** [teks Arab, transliterasi, arti], sama dengan bentuk Word di doa.ts */
-export type Word = [ar: string, lat: string, arti: string];
+/** [teks Arab, transliterasi, arti, arti Inggris (opsional)], sama dengan bentuk Word di doa.ts */
+export type Word = [ar: string, lat: string, arti: string, en?: string];
 export interface PerKataEntry {
 	src: 'quran' | 'draf';
 	w: Word[];

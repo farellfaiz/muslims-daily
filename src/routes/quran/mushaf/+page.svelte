@@ -16,6 +16,7 @@
 	import { clock, ibadah, ibadahPrefs, quranLast, reading, toast } from '#lib/state/app.svelte.ts';
 	import { bacaLast, bacaSesi, bacaUI, mulaiBaca, tandaAyat } from '#lib/state/baca.svelte.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
+	import { ayatTr, suratArti } from '#lib/trData.ts';
 	import { tour } from '#lib/state/tour.svelte.ts';
 
 	let { data } = $props();
@@ -453,7 +454,7 @@
 	async function copyAyat() {
 		if (!selV) return;
 		try {
-			await navigator.clipboard.writeText(`${selV.ar}\n\n${selV.v.t}\n\n(QS. ${selName}: ${selV.a})`);
+			await navigator.clipboard.writeText(`${selV.ar}\n\n${ayatTr(selV.v)}\n\n(QS. ${selName}: ${selV.a})`);
 			toast.say(tr('Ayat disalin', 'Verse copied'));
 		} catch {
 			toast.say(tr('Tidak bisa menyalin', "Couldn't copy"));
@@ -610,7 +611,7 @@
 					<p class="aar" lang="ar" style:font-size="{opt.size}px">{selV.ar}</p>
 					{#if opt.lat}<p class="alat">{selV.lat}</p>{/if}
 				{/if}
-				{#if opt.tr}<p class="atr">{selV.v.t}</p>{/if}
+				{#if opt.tr}<p class="atr">{ayatTr(selV.v)}</p>{/if}
 				{#if !opt.tr && !opt.lat && !opt.wbw}
 					<p class="src">{tr('Terjemahan, Latin, dan Per kata sedang disembunyikan. Nyalakan lewat ikon pengaturan.', 'Translation, Latin, and Word by word are hidden. Turn them on with the settings icon.')}</p>
 				{/if}
@@ -669,7 +670,7 @@
 				{@const p = pageOf(starts, s.n, 1)}
 				<button class="li" class:cur={cur.some(([x, y]) => x === s.n && y === 1) || (p <= page && pageOf(starts, s.n, s.ayat) >= page)} onclick={() => jumpTo(p)}>
 					<span class="n">{@render star()}<b class="num">{s.n}</b></span>
-					<span class="m"><b>{s.nama}</b><span>{s.arti} · <span class="num">{s.ayat}</span> {tr('ayat', 'verses')}</span></span>
+					<span class="m"><b>{s.nama}</b><span>{suratArti(s)} · <span class="num">{s.ayat}</span> {tr('ayat', 'verses')}</span></span>
 					<span class="p">{tr('Hal', 'p.')} <span class="num">{p}</span></span>
 				</button>
 			{/each}

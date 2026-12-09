@@ -131,10 +131,10 @@
 		],
 		[
 			'Hisnul Muslim',
-			tr('Edisi Indonesia', 'Indonesian edition'),
+			tr('Edisi Indonesia & Inggris', 'Indonesian & English editions'),
 			tr(
-				'Terjemahan dzikir pagi petang (alih bahasa H. Mahrus Ali). Teks Arab dari hisnmuslim.com.',
-				'Translation of the morning and evening dhikr (translated by H. Mahrus Ali). Arabic text from hisnmuslim.com.'
+				'Terjemahan dzikir (edisi Indonesia alih bahasa H. Mahrus Ali). Teks Arab dan edisi Inggris dari hisnmuslim.com.',
+				'Dhikr translations (Indonesian edition by H. Mahrus Ali). Arabic text and the English edition from hisnmuslim.com.'
 			)
 		],
 		[
@@ -171,7 +171,18 @@
 		[
 			'quran.com',
 			tr("Teks Al-Qur'an", 'Quran text'),
-			tr('Teks Utsmani, transliterasi, dan arti per kata.', 'Uthmani text, transliteration, and word-by-word meanings.')
+			tr(
+				'Teks Utsmani, transliterasi, arti per kata, dan terjemahan Inggris Saheeh International.',
+				'Uthmani text, transliteration, word-by-word meanings, and the Saheeh International English translation.'
+			)
+		],
+		[
+			'Muslims Daily',
+			tr('Terjemahan Inggris doa', 'English dua translations'),
+			tr(
+				'Doa dan wirid tanpa terjemahan Inggris terbuka, diterjemahkan dari teks Arabnya.',
+				'Duas and wird with no open English translation, translated from the Arabic.'
+			)
 		],
 		[
 			'Kementerian Agama RI',
@@ -302,7 +313,7 @@
 			{/each}
 		</div>
 		<p class="hint">
-			{tr("Isi doa, dzikir, dan terjemahan Al-Qur'an tetap berbahasa Indonesia.", 'Duas, dhikr, and Quran translations stay in Indonesian.')}
+			{tr("Terjemahan doa, dzikir, dan Al-Qur'an ikut berganti.", 'Translations of duas, dhikr, and the Quran switch too.')}
 		</p>
 	</div>
 </section>

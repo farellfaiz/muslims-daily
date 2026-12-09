@@ -31,6 +31,8 @@ export interface SalatItem {
 	arabic: string;
 	latin: string;
 	translation: string;
+	/** terjemahan Inggris dari dzikir-en.json, ditempel di /data/dzikir.json */
+	translationEn?: string;
 }
 
 export const SALAT: SalatItem[] = [

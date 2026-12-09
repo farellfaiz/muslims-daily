@@ -2,7 +2,7 @@
  * Al-Qur'an: tipe data dan fungsi bantu.
  *
  * Data dibuat oleh scripts/quran-data.mjs dari quran.com (teks Utsmani, transliterasi, dan arti per kata)
- * dengan terjemahan Kementerian Agama RI. Daftar surat (static/data/surat.json) kecil dan ikut precache;
+ * dengan terjemahan Kementerian Agama RI dan, untuk bahasa Inggris, Saheeh International. Daftar surat (static/data/surat.json) kecil dan ikut precache;
  * isi tiap surat (static/data/quran/<n>.json) diunduh saat dibuka lalu disimpan untuk offline.
  */
 import type { Word } from './perKata.ts';
@@ -14,6 +14,8 @@ export interface Surat {
 	arab: string;
 	/** arti nama surat */
 	arti: string;
+	/** arti nama surat dalam bahasa Inggris (quran.com) */
+	artiEn?: string;
 	ayat: number;
 	tempat: 'Makkiyah' | 'Madaniyah';
 }
@@ -24,7 +26,9 @@ export const TEMPAT_EN: Record<Surat['tempat'], string> = { Makkiyah: 'Meccan', 
 export interface Ayat {
 	/** terjemahan Kemenag */
 	t: string;
-	/** [teks Utsmani, transliterasi, arti] per kata */
+	/** terjemahan Saheeh International, untuk tampilan berbahasa Inggris */
+	e?: string;
+	/** [teks Utsmani, transliterasi, arti, arti Inggris] per kata */
 	w: Word[];
 }
 
@@ -40,8 +44,8 @@ export interface DailyAyat {
 	to: number;
 	/** nama latin surat */
 	surat: string;
-	/** teks Utsmani dan terjemahan Kemenag per ayat */
-	ayat: { ar: string; t: string }[];
+	/** teks Utsmani, terjemahan Kemenag, dan Saheeh International per ayat */
+	ayat: { ar: string; t: string; e?: string }[];
 }
 
 export const SURAT_URL = '/data/surat.json';
@@ -116,7 +120,7 @@ export function searchSurat(list: Surat[], query: string): Surat[] {
 		if (keys.includes(name)) exact.push(s);
 		// "kahfi" juga cocok dengan "Al-Kahf"
 		else if (keys.some((x) => name.startsWith(x) || (name.length >= 3 && x.startsWith(name)))) first.push(s);
-		else if (keys.some((x) => name.includes(x)) || fold(s.arti).includes(arti)) rest.push(s);
+		else if (keys.some((x) => name.includes(x)) || fold(s.arti).includes(arti) || (s.artiEn && fold(s.artiEn).includes(arti))) rest.push(s);
 	}
 	return exact.concat(first, rest);
 }

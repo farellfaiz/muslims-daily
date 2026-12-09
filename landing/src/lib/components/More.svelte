@@ -125,7 +125,7 @@
 					<div class="swap"><b>{tr('Jadwal salat', 'Prayer times')}</b><span>⇄</span><span>{tr('Prayer times', 'Jadwal salat')}</span></div>
 				</div>
 				<h3>{tr('Indonesia atau English', 'Indonesian or English')}</h3>
-				<p>{tr('Menu bisa ganti bahasa, terjemahan doa tetap bahasa Indonesia.', 'Menus can switch language, dua translations stay in Indonesian.')}</p>
+				<p>{tr("Menu, terjemahan doa, dzikir, dan Al-Qur'an ikut bahasa yang kamu pilih.", 'Menus and the translations of duas, dhikr, and the Quran follow the language you pick.')}</p>
 			</article>
 			<article class="card small rv" use:reveal style:--d="180ms">
 				<div class="viz stack" aria-hidden="true">

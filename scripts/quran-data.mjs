@@ -6,17 +6,20 @@
 //   static/data/surat.json        daftar 114 surat (kecil, ikut precache)
 //   static/data/juz.json          30 juz: [surat, ayat awal, ayat akhir] per bagian (kecil, ikut precache)
 //   static/data/quran/<n>.json    isi tiap surat: teks Utsmani per kata, transliterasi,
-//                                 arti per kata, dan terjemahan Kemenag per ayat
+//                                 arti per kata (Indonesia dan Inggris), terjemahan Kemenag dan
+//                                 Saheeh International per ayat
 //                                 (diunduh saat surat dibuka, lalu disimpan untuk offline)
 //
 // Sumber: api.quran.com v4. Teks Utsmani dan arti per kata bahasa Indonesia dari quran.com,
-// terjemahan ayat: Kementerian Agama RI (resource 33). Jangan menyunting teks Arab secara manual.
+// terjemahan ayat: Kementerian Agama RI (resource 33) dan Saheeh International (resource 20, untuk
+// tampilan berbahasa Inggris), arti per kata Inggris dari quran.com. Jangan menyunting teks Arab secara manual.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const API = 'https://api.quran.com/api/v4';
 const TRANSLATION = 33; // Indonesian Islamic Affairs Ministry (Kemenag)
+const TRANSLATION_EN = 20; // Saheeh International
 const OUT = join(import.meta.dirname, '..', 'static', 'data');
 
 async function get(url, tries = 4) {
@@ -43,24 +46,41 @@ const clean = (s) =>
 async function surah(n) {
 	const ayat = [];
 	for (let page = 1; ; page++) {
-		const q = new URLSearchParams({
-			language: 'id',
-			words: 'true',
-			word_fields: 'text_uthmani',
-			translations: String(TRANSLATION),
-			per_page: '50',
-			page: String(page)
-		});
-		const j = await get(`${API}/verses/by_chapter/${n}?${q}`);
-		for (const v of j.verses) {
+		const q = (language, translations) =>
+			new URLSearchParams({
+				language,
+				words: 'true',
+				word_fields: 'text_uthmani',
+				translations,
+				per_page: '50',
+				page: String(page)
+			});
+		// arti per kata ikut parameter language, jadi Inggris perlu permintaan kedua
+		const [j, je] = await Promise.all([
+			get(`${API}/verses/by_chapter/${n}?${q('id', `${TRANSLATION},${TRANSLATION_EN}`)}`),
+			get(`${API}/verses/by_chapter/${n}?${q('en', String(TRANSLATION_EN))}`)
+		]);
+		j.verses.forEach((v, i) => {
+			const ve = je.verses[i];
+			if (ve?.verse_key !== v.verse_key) throw new Error(`${v.verse_key}: urutan ayat Inggris tidak cocok`);
 			const words = v.words.filter((w) => w.char_type_name === 'word');
+			const wordsEn = ve.words.filter((w) => w.char_type_name === 'word');
+			if (wordsEn.length !== words.length) throw new Error(`${v.verse_key}: jumlah kata Inggris tidak cocok`);
 			const t = v.translations.find((x) => x.resource_id === TRANSLATION);
+			const e = v.translations.find((x) => x.resource_id === TRANSLATION_EN);
 			if (!t) throw new Error(`terjemahan ${v.verse_key} tidak ada`);
+			if (!e) throw new Error(`terjemahan Inggris ${v.verse_key} tidak ada`);
 			ayat.push({
 				t: clean(t.text),
-				w: words.map((w) => [w.text_uthmani, w.transliteration?.text ?? '', clean(w.translation?.text ?? '')])
+				e: clean(e.text),
+				w: words.map((w, k) => [
+					w.text_uthmani,
+					w.transliteration?.text ?? '',
+					clean(w.translation?.text ?? ''),
+					clean(wordsEn[k].translation?.text ?? '')
+				])
 			});
-		}
+		});
 		if (!j.pagination.next_page) break;
 	}
 	return ayat;
@@ -88,12 +108,15 @@ if (!process.argv.includes('--juz')) await all();
 async function all() {
 	const { chapters } = await get(`${API}/chapters?language=id`);
 	if (chapters.length !== 114) throw new Error(`jumlah surat ${chapters.length}`);
+	const { chapters: chaptersEn } = await get(`${API}/chapters?language=en`);
+	const artiEn = new Map(chaptersEn.map((c) => [c.id, c.translated_name.name]));
 
 	const list = chapters.map((c) => ({
 		n: c.id,
 		nama: c.name_simple,
 		arab: c.name_arabic,
 		arti: c.translated_name.name,
+		artiEn: artiEn.get(c.id),
 		ayat: c.verses_count,
 		tempat: c.revelation_place === 'makkah' ? 'Makkiyah' : 'Madaniyah'
 	}));

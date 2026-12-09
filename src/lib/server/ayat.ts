@@ -64,7 +64,7 @@ export async function dailyAyat(): Promise<DailyAyat[]> {
 				from,
 				to,
 				surat: info.nama,
-				ayat: ayat.map((v) => ({ ar: quranText(v.w.map((w) => w[0]).join(' ')), t: v.t }))
+				ayat: ayat.map((v) => ({ ar: quranText(v.w.map((w) => w[0]).join(' ')), t: v.t, e: v.e }))
 			};
 		})
 	);

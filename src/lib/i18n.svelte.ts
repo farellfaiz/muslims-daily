@@ -6,7 +6,7 @@ import { Persisted } from './state/persisted.svelte.ts';
  *
  * Teks ditulis berpasangan langsung di tempatnya: tr('Jadwal salat', 'Prayer times').
  * Karena membaca state, teks ikut berganti begitu bahasa diubah, tanpa muat ulang.
- * Yang TIDAK diterjemahkan: isi doa, dzikir, dan terjemahan Al-Qur'an (sumbernya berbahasa Indonesia).
+ * Isi doa, dzikir, dan Al-Qur'an punya terjemahan Inggris di datanya sendiri; pilih dengan trText().
  *
  * Halaman diprerender dalam bahasa Indonesia; pengguna bahasa Inggris melihat teks Inggris
  * begitu aplikasi hidup di browser.
@@ -19,6 +19,9 @@ export const isEn = () => lang.value.code === 'en';
 
 /** Pilih teks sesuai bahasa aktif. */
 export const tr = (id: string, en: string) => (lang.value.code === 'en' ? en : id);
+
+/** Teks dari data yang punya versi Inggris opsional: Inggris bila bahasa Inggris dan versinya ada. */
+export const trText = (id: string, en: string | undefined) => (lang.value.code === 'en' && en ? en : id);
 
 /** Locale untuk Intl (tanggal, angka). */
 export const locale = () => (lang.value.code === 'en' ? 'en-GB' : 'id-ID');

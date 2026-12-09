@@ -4,8 +4,10 @@
  */
 import nuRaw from '#lib/data/doa.json';
 import kemenagRaw from '#lib/data/doa-kemenag.json';
+import enRaw from '#lib/data/doa-en.json';
 import { DOA_NOTES } from '#lib/data/doaNotes.ts';
 import {
+	CATEGORY_EN,
 	doaHref,
 	isReading,
 	normalize,
@@ -24,6 +26,7 @@ interface RawDoa {
 	slug: string;
 	category: string;
 	title: string;
+	titleEn?: string;
 	parts: Part[];
 	source: SourceKey;
 	/** NU Online: keterangan sumber + tim di bawah garis "----" */
@@ -51,11 +54,29 @@ for (const c of KEMENAG.categories) {
 	categories.splice(at < 0 ? categories.length : at + 1, 0, c);
 }
 
+/** Terjemahan Inggris per doa: judul dan teks per indeks bagian (subjudul atau terjemahan bacaan). */
+const EN = enRaw as Record<string, { title?: string; parts?: Record<string, string> }>;
+
+/** Tempelkan judul, subjudul, dan terjemahan Inggris ke doa. */
+function withEn<T extends Omit<RawDoa, 'source'>>(d: T): T & { titleEn?: string } {
+	const en = EN[d.slug];
+	if (!en) return d;
+	return {
+		...d,
+		titleEn: en.title,
+		parts: d.parts.map((p, i) => {
+			const t = en.parts?.[i];
+			if (!t) return p;
+			return 'heading' in p ? { ...p, headingEn: t } : { ...p, translationEn: t };
+		})
+	};
+}
+
 const DATA = {
 	categories,
 	doa: [
-		...NU.doa.map((d) => ({ ...d, source: 'nu' as const })),
-		...KEMENAG.doa.map((d) => ({ ...d, source: 'kemenag' as const }))
+		...NU.doa.map((d) => ({ ...withEn(d), source: 'nu' as const })),
+		...KEMENAG.doa.map((d) => ({ ...withEn(d), source: 'kemenag' as const }))
 	] satisfies RawDoa[]
 };
 
@@ -65,6 +86,8 @@ const wordsOf = (d: RawDoa) => readingsOf(d).reduce((n, p) => n + wordCount(p.ar
 export const CATEGORIES: Category[] = DATA.categories.map((c) => ({
 	...c,
 	short: shortName(c.name),
+	nameEn: CATEGORY_EN[c.slug]?.[0] ?? c.name,
+	shortEn: CATEGORY_EN[c.slug]?.[1] ?? shortName(c.name),
 	count: DATA.doa.filter((d) => d.category === c.slug).length
 }));
 
@@ -82,10 +105,20 @@ export const ITEMS: DoaItem[] = DATA.doa.map((d) => {
 		slug: d.slug,
 		category: d.category,
 		title: d.title,
+		titleEn: d.titleEn,
 		readings: r.length,
 		words: wordsOf(d),
 		note: DOA_NOTES[d.slug],
-		search: normalize([d.title, cat.short, clip(r.map((p) => `${p.translation} ${p.latin}`).join(' '), 600)].join(' '))
+		search: normalize(
+			[
+				d.title,
+				d.titleEn ?? '',
+				cat.short,
+				cat.shortEn,
+				clip(r.map((p) => `${p.translation} ${p.latin}`).join(' '), 600),
+				clip(r.map((p) => p.translationEn ?? '').join(' '), 300)
+			].join(' ')
+		)
 	};
 });
 
@@ -111,6 +144,7 @@ export function getDoa(category: string, slug: string): Doa | undefined {
 		slug: d.slug,
 		category: d.category,
 		title: d.title,
+		titleEn: d.titleEn,
 		parts: d.parts,
 		source: d.source,
 		url: d.url ?? null,
@@ -132,9 +166,12 @@ export const DAILY: DailyDoa[] = DATA.doa.flatMap((d: RawDoa) => {
 			id: d.id,
 			href: doaHref(d),
 			category: categoryBySlug(d.category)!.short,
+			categoryEn: categoryBySlug(d.category)!.shortEn,
 			title: d.title,
+			titleEn: d.titleEn,
 			arabic: r[0].arabic,
-			translation: r[0].translation
+			translation: r[0].translation,
+			translationEn: r[0].translationEn
 		}
 	];
 });

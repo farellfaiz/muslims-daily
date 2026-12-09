@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { tr } from '#lib/i18n.svelte.ts';
+	import { isEn, tr } from '#lib/i18n.svelte.ts';
+	import { catShort, doaTitle } from '#lib/trData.ts';
 	import { onMount } from 'svelte';
 	import CatIcon from './CatIcon.svelte';
 	import CatMark from './CatMark.svelte';
@@ -43,7 +44,9 @@
 		if (new URLSearchParams(location.search).has('cari')) input?.focus();
 	});
 
-	const catName = $derived(Object.fromEntries(categories.map((c) => [c.slug, c.short])));
+	const catName = $derived(Object.fromEntries(categories.map((c) => [c.slug, catShort(c)])));
+	// subtitle kartu (doaNotes.ts) hanya ada dalam bahasa Indonesia
+	const noteOf = (d: DoaItem) => (isEn() ? undefined : d.note);
 	const catOrder = $derived(Object.fromEntries(categories.map((c, i) => [c.slug, i])));
 	const order = $derived(new Map(items.map((d, i) => [d.id, i])));
 
@@ -66,7 +69,7 @@
 
 	const SORTS: Record<DoaPrefs['sort'], (a: DoaItem, b: DoaItem) => number> = {
 		kat: (a, b) => catOrder[a.category] - catOrder[b.category] || order.get(a.id)! - order.get(b.id)!,
-		az: (a, b) => a.title.localeCompare(b.title, 'id'),
+		az: (a, b) => doaTitle(a).localeCompare(doaTitle(b), isEn() ? 'en' : 'id'),
 		short: (a, b) => a.words - b.words,
 		long: (a, b) => b.words - a.words
 	};
@@ -145,8 +148,8 @@
 						<Icon name="heart" />
 					</button>
 				</div>
-				<h2 class="t disp">{nobreak(d.title)}</h2>
-				{#if d.note}<p class="sub">{nobreak(d.note)}</p>{/if}
+				<h2 class="t disp">{nobreak(doaTitle(d))}</h2>
+				{#if noteOf(d)}<p class="sub">{nobreak(noteOf(d)!)}</p>{/if}
 				{#if showCategory}
 					<div class="meta"><span class="ell">{catName[d.category]}</span></div>
 				{/if}
@@ -160,8 +163,8 @@
 			<a class="drow" href={doaHref(d)}>
 				<StarNum n={i + 1} />
 				<div class="grow min">
-					<p class="t">{d.title}</p>
-					{#if d.note}<p class="rsub">{d.note}</p>{/if}
+					<p class="t">{doaTitle(d)}</p>
+					{#if noteOf(d)}<p class="rsub">{noteOf(d)}</p>{/if}
 					{#if showCategory || readToday.has(d.id)}
 						<div class="meta">
 							{#if showCategory}<span class="ell">{catName[d.category]}</span>{/if}

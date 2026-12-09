@@ -76,7 +76,7 @@
 				name: 'Asr',
 				dot: 'Asr',
 				title: 'Dua collection',
-				text: '260 duas with Arabic, transliteration, Indonesian translation, and sources. Search forgives spelling: dhuha or duha both work.'
+				text: '260 duas with Arabic, transliteration, English translation, and sources. Search forgives spelling: dhuha or duha both work.'
 			}
 		},
 		{
@@ -90,7 +90,7 @@
 				name: 'Maghrib',
 				dot: 'Maghrib',
 				title: "Al-Qur'an",
-				text: 'All 114 surahs with transliteration, the Indonesian Kemenag translation, and word-by-word meanings. Tap Start reading, and the verses you pass are logged in the tracker.'
+				text: 'All 114 surahs with transliteration, the Saheeh International translation, and word-by-word meanings. Tap Start reading, and the verses you pass are logged in the tracker.'
 			}
 		},
 		{

@@ -14,7 +14,7 @@
 		TASBIH_SLUGS,
 		type DzikirPrefs
 	} from '#lib/salatVersi.ts';
-	import { isEn, prayerName as nameOf, tr } from '#lib/i18n.svelte.ts';
+	import { isEn, prayerName as nameOf, tr, trText } from '#lib/i18n.svelte.ts';
 	import { loadPerKata, perKataKey, type PerKata } from '#lib/perKata.ts';
 	import { dateKey } from '#lib/date.ts';
 	import {
@@ -44,6 +44,7 @@
 		arabic: string;
 		latin: string;
 		translation: string;
+		translationEn?: string;
 		group?: 'dzikir' | 'doa' | 'quran';
 		source?: string;
 		benefit?: string;
@@ -471,7 +472,7 @@
 		{#if pk}
 			<Words words={pk.w} lat={opt.lat} size={opt.size} />
 			<p class="wsrc">{tr('Arti per kata dari quran.com', 'Word-by-word meanings from quran.com')}</p>
-			{#if opt.tr}<p class="tr">{d.translation}</p>{/if}
+			{#if opt.tr}<p class="tr">{trText(d.translation, d.translationEn)}</p>{/if}
 		{:else}
 			<p class="ar" style:font-size="{opt.size}px">{d.arabic}</p>
 			{#if opt.wbw && !perKata && !perKataFailed}
@@ -481,7 +482,7 @@
 				</div>
 			{/if}
 			{#if opt.lat}<p class="lat">{d.latin}</p>{/if}
-			{#if opt.tr}<p class="tr">{d.translation}</p>{/if}
+			{#if opt.tr}<p class="tr">{trText(d.translation, d.translationEn)}</p>{/if}
 		{/if}
 
 		{#if d.source || d.benefit}
@@ -557,11 +558,12 @@
 		{#if versi === 'ringkas'}
 			{tr(
 				"Disusun dari bab dzikir setelah salam dalam Hisnul Muslim. Teks Arab dari Sahih Bukhari, Sahih Muslim, dan Al-Qur'an.",
-				"Compiled from the after-salam dhikr chapter of Hisnul Muslim. Arabic text from Sahih Bukhari, Sahih Muslim, and the Qur'an."
+				"Compiled from the after-salam dhikr chapter of Hisnul Muslim. Arabic text from Sahih Bukhari, Sahih Muslim, and the Qur'an. English translation from the English edition of Hisnul Muslim (hisnmuslim.com) and Saheeh International."
 			)}
 		{:else}
 			{tr('Versi Al-Azhar (Syifa Budi). Teks dari', 'Al-Azhar version (Syifa Budi). Text from')}
 			<a href={data.source.url} target="_blank" rel="noopener">{data.source.name}</a>.
+			{#if isEn()}English translation from Hisnul Muslim (hisnmuslim.com) and Saheeh International where they match; the rest by Muslims Daily.{/if}
 		{/if}
 	</p>
 {:else if pagiVersi === 'wirdul'}
@@ -572,12 +574,13 @@
 		)}
 		<a href={wirdul.source.url} target="_blank" rel="noopener">{wirdul.source.name}</a>
 		({wirdul.source.team.join('; ')}).
+		{#if isEn()}English translation by Muslims Daily; verses follow Saheeh International.{/if}
 	</p>{/if}
 {:else}
 	<p class="credit">
 		{tr(
 			"Susunan Hisnul Muslim. Teks Arab dari hisnmuslim.com dan Al-Qur'an; terjemahan dari Hisnul Muslim edisi Indonesia; transliterasi disusun Muslims Daily.",
-			"Arranged as in Hisnul Muslim. Arabic text from hisnmuslim.com and the Qur'an; translation from the Indonesian edition of Hisnul Muslim; transliteration by Muslims Daily."
+			"Arranged as in Hisnul Muslim. Arabic text from hisnmuslim.com and the Qur'an; English translation from the English edition of Hisnul Muslim (hisnmuslim.com) and Saheeh International; transliteration by Muslims Daily."
 		)}
 	</p>
 {/if}

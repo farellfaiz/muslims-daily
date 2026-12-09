@@ -21,7 +21,8 @@
 	import { clock, ibadahPrefs, schedule, settings, tracker } from '#lib/state/app.svelte.ts';
 	import { addDays, dateKey } from '#lib/date.ts';
 	import { currentStreak } from '#lib/tracker.ts';
-	import { locale, tr, placeLabel } from '#lib/i18n.svelte.ts';
+	import { locale, tr, trText, placeLabel } from '#lib/i18n.svelte.ts';
+	import { doaTitle, readingTr, ayatTr } from '#lib/trData.ts';
 
 	// Pool doa pilihan diunduh terpisah (/data/daily.json, disimpan service worker), bukan ditanam di HTML
 	// beranda; pilihannya bergantung tanggal di perangkat, jadi baru bisa ditentukan di browser.
@@ -238,7 +239,7 @@
 			<p class="ar" lang="ar">
 				{#each ayat.ayat as v, i (i)}{v.ar} <span class="end">﴿{arabicNum(ayat.from + i)}﴾</span> {/each}
 			</p>
-			<p class="tr">{ayat.ayat.map((v) => v.t).join(' ')}</p>
+			<p class="tr">{ayat.ayat.map(ayatTr).join(' ')}</p>
 		</a>
 	{:else if !ayatFail}
 		<!-- memuat: kerangka kartu ayat dengan kilau, bentuknya sama supaya tidak ada lompatan saat isi datang -->
@@ -257,10 +258,10 @@
 	{/if}
 	{#if featured}
 		<a class="card feature press" draggable="false" href={featured.href} aria-label={tr('Doa pilihan', 'Featured dua')}>
-			<div class="label">{featured.category}</div>
+			<div class="label">{trText(featured.category, featured.categoryEn)}</div>
 			<p class="ar" lang="ar">{featured.arabic}</p>
-			<div class="disp ft">{featured.title}</div>
-			<p class="tr">{featured.translation}</p>
+			<div class="disp ft">{doaTitle(featured)}</div>
+			<p class="tr">{readingTr(featured)}</p>
 		</a>
 	{/if}
 </div>

@@ -10,6 +10,6 @@ export function forTime(list: Dzikir[], time: DzikirTime): (Dzikir & { text: Dzi
 		.filter((d) => !d.only || d.only === time)
 		.map((d) => ({
 			...d,
-			text: time === 'petang' && d.petang ? d.petang : { arabic: d.arabic, latin: d.latin, translation: d.translation }
+			text: time === 'petang' && d.petang ? d.petang : { arabic: d.arabic, latin: d.latin, translation: d.translation, translationEn: d.translationEn }
 		}));
 }

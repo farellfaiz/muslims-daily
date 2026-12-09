@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { BISMILLAH, TEMPAT_EN, arabicNum, hasBismillah, quranText, type Surat, type SuratData } from '#lib/quran.ts';
 	import { tr } from '#lib/i18n.svelte.ts';
+	import { suratArti } from '#lib/trData.ts';
 	import { vkey } from '#lib/baca.ts';
 	import { arabicFont } from '#lib/state/app.svelte.ts';
 
@@ -204,7 +205,7 @@
 								<span class="md r" aria-hidden="true">{@render star()}<b class="num">{r.s.ayat}</b></span>
 								<span class="sx">
 									<b class="nm">سورة {r.s.arab}</b>
-									<span class="shi" lang="id"><b>{r.s.nama}</b> · {r.s.arti} · {tr(r.s.tempat, TEMPAT_EN[r.s.tempat])}</span>
+									<span class="shi" lang="id"><b>{r.s.nama}</b> · {suratArti(r.s)} · {tr(r.s.tempat, TEMPAT_EN[r.s.tempat])}</span>
 								</span>
 							</div>
 							{#if hasBismillah(r.s.n)}<p class="bsm">{BISMILLAH}</p>{/if}

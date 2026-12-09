@@ -23,7 +23,7 @@
 - **Al-Qur'an**: 114 surat dan tab juz, teks Utsmani, latin, terjemahan, arti per kata, lompat ke ayat, dan lanjutkan dari posisi terakhir.
 - **Kiblat**: arah dan jarak ke Ka'bah, dengan kompas yang menyala saat HP sudah menghadap kiblat.
 - **Notifikasi adzan** per salat, bisa dengan pengingat beberapa menit sebelumnya.
-- **Dua bahasa**: antarmuka Indonesia atau English.
+- **Dua bahasa**: Indonesia atau English, termasuk terjemahan doa, dzikir, dan Al-Qur'an.
 - **Onboarding dan tour aplikasi** untuk pengguna baru, splash screen, dan ajakan install ke home screen.
 - **Dark mode**: Terang (bawaan), Gelap, atau ikut pengaturan HP.
 - **Backup**: simpan semua data ke satu file JSON lalu restore di HP lain. Datanya digabung, tidak menimpa.

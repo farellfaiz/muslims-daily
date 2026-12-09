@@ -32,8 +32,9 @@ describe('data arti per kata', () => {
 		// kata-kata (boleh digabung jadi frasa) harus persis teks Arab di aplikasi
 		expect(e.w.map((w) => w[0]).join(' ')).toBe(tokens(arabic).join(' '));
 		for (const w of e.w) {
-			expect(w).toHaveLength(3);
-			for (const v of w) expect(v.trim()).not.toBe('');
+			// ayat punya arti Inggris (quran.com) di kolom keempat; draf hadis hanya bahasa Indonesia
+			expect(w).toHaveLength(e.src === 'quran' ? 4 : 3);
+			for (const v of w) expect(v?.trim()).not.toBe('');
 			expect(w.join('')).not.toContain('—');
 		}
 		expect(['quran', 'draf']).toContain(e.src);

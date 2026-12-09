@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { tr } from '#lib/i18n.svelte.ts';
+	import { isEn, tr } from '#lib/i18n.svelte.ts';
+	import { catShort, doaTitle, headingText, readingTr } from '#lib/trData.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
 	import KoleksiSheet from '#lib/components/KoleksiSheet.svelte';
@@ -14,6 +15,8 @@
 	const cat = $derived(data.category);
 	const readings = $derived(doa.parts.filter(isReading));
 	const src = $derived(SOURCES[doa.source]);
+	const title = $derived(doaTitle(doa));
+	const hasEn = $derived(readings.some((p) => p.translationEn));
 	const srcLine = $derived(
 		doa.source === 'kemenag'
 			? `${tr(SOURCES.kemenag.book, SOURCES.kemenag.bookEn)}${doa.page ? tr(`, hlm. ${doa.page}`, `, p. ${doa.page}`) : ''}`
@@ -57,8 +60,8 @@
 
 	const shareText = $derived(
 		[
-			doa.title,
-			...doa.parts.map((p) => (isReading(p) ? [p.arabic, p.latin, p.translation && `"${p.translation}"`].filter(Boolean).join('\n\n') : `— ${p.heading} —`)),
+			title,
+			...doa.parts.map((p) => (isReading(p) ? [p.arabic, p.latin, p.translation && `"${readingTr(p)}"`].filter(Boolean).join('\n\n') : `— ${headingText(p)} —`)),
 			`${tr('Sumber', 'Source')}: ${srcLine}`
 		].join('\n\n')
 	);
@@ -75,7 +78,7 @@
 	async function share() {
 		if (!navigator.share) return copy();
 		try {
-			await navigator.share({ title: doa.title, text: shareText, url: location.href });
+			await navigator.share({ title, text: shareText, url: location.href });
 		} catch {
 			/* dibatalkan pengguna */
 		}
@@ -85,14 +88,14 @@
 <svelte:window onscroll={() => (scrolled = scrollY > 10)} />
 
 <svelte:head>
-	<title>{doa.title} · Muslims Daily</title>
-	<meta name="description" content="{doa.title}: {readings[0]?.translation ?? ''}" />
+	<title>{title} · Muslims Daily</title>
+	<meta name="description" content="{title}: {readings[0] ? readingTr(readings[0]) : ''}" />
 </svelte:head>
 
 <div class="dhead" class:scrolled>
 	<div class="bar">
 		<button class="back press" aria-label={tr('Kembali', 'Back')} onclick={back}><Icon name="back" /></button>
-		<a class="label grow catl" href="/doa/{cat.slug}">{cat.short}</a>
+		<a class="label grow catl" href="/doa/{cat.slug}">{catShort(cat)}</a>
 		<button class="fav" class:on={isFav} aria-label={tr('Favorit', 'Favorite')} aria-pressed={isFav} onclick={fav}><Icon name="heart" /></button>
 	</div>
 	<div class="opts" role="group" aria-label={tr('Pilihan tampilan bacaan', 'Reading display options')}>
@@ -105,7 +108,7 @@
 	</div>
 </div>
 
-<h1 class="disp title rise">{doa.title}</h1>
+<h1 class="disp title rise">{title}</h1>
 <div class="meta">
 	{#if readings.length > 1}<span class="num">{tr(`${readings.length} bacaan`, `${readings.length} readings`)}</span><span class="dot"></span>{/if}
 	<span>{src.name}</span>
@@ -120,11 +123,11 @@
 					<div class="block"><div class="label">{tr('Transliterasi', 'Transliteration')}</div><p class="lat">{p.latin}</p></div>
 				{/if}
 				{#if opt.tr && p.translation}
-					<div class="block"><div class="label">{tr('Terjemahan', 'Translation')}</div><p class="tr">{p.translation}</p></div>
+					<div class="block"><div class="label">{tr('Terjemahan', 'Translation')}</div><p class="tr">{readingTr(p)}</p></div>
 				{/if}
 			</section>
 		{:else}
-			<h2 class="sub disp">{p.heading}</h2>
+			<h2 class="sub disp">{headingText(p)}</h2>
 		{/if}
 	{/each}
 </article>
@@ -134,6 +137,11 @@
 	<div class="grow">
 		<div class="label">{tr('Sumber & keterangan', 'Source & notes')}</div>
 		{#if doa.note}<p class="note">{doa.note}</p>{/if}
+		{#if isEn() && hasEn}
+			<p class="note">
+				English translation by Muslims Daily, from the Arabic and the source's Indonesian translation. Whole Quran verses follow Saheeh International.
+			</p>
+		{/if}
 		{#if doa.team.length}
 			<ul class="team">
 				{#each doa.team as t (t)}<li>{t}</li>{/each}
