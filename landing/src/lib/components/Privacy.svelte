@@ -30,7 +30,7 @@
 		{
 			key: 'sinkron',
 			icon: 'cloud',
-			title: tr('Ganti HP, catatan ikut', 'New phone, same log'),
+			title: tr('Sinkron antarperangkat', 'Syncs across devices'),
 			text: tr(
 				'Masuk pakai Google atau email, catatan dan pengaturan ikut ke HP, tablet, atau laptop lain. Nggak mau pakai akun? Tetap bisa pindah lewat file backup.',
 				'Sign in with Google or email, and your log and settings follow you to another phone, tablet, or laptop. Rather not sign in? You can still move it with a backup file.'

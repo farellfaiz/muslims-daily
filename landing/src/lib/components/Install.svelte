@@ -214,8 +214,8 @@
 			</div>
 			<p class="vary">
 				{tr(
-					'Ilustrasi saja. Tampilan dan menu browser bisa sedikit berbeda di perangkatmu.',
-					'Illustration only. Screens and browser menus may look a little different on your device.'
+					'Tampilan dan menu browser di perangkatmu bisa sedikit berbeda.',
+					'Screens and browser menus may look a little different on your device.'
 				)}
 			</p>
 			</div>
